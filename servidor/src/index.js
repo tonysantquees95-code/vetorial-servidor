@@ -33,6 +33,7 @@ import { ehRotaDeLogo, tratarLogo } from "./ferramentas/logo.js";
 import { ehRotaDeCatalogo, tratarCatalogo } from "./catalogo/rotas.js";
 import { ehRotaDeCardapio, tratarCardapio } from "./catalogo/cardapio.js";
 import { ehRotaDeSiteVitrine, tratarSiteVitrine } from "./sitevitrine/rotas.js";
+import { ehRotaDoCriador, tratarCriador, apagarProjetosVencidos } from "./criador/rotas.js";
 import { ehRotaVoxix, tratarVoxix } from "./voxix/rotas.js";
 import { ehRotaCofre, tratarCofre } from "./vindex/cofre.js";
 import { ehRotaIcone, tratarIcone } from "./icone.js";
@@ -118,6 +119,7 @@ export default {
       if (ehRotaBaixar(caminho)) return await tratarBaixar(req, env, url, { entregar: (u) => atualizacao(u, env, ctx), registrar: (e, r, app) => registrarDownload(e, r, app) });
       if (ehRotaDeCardapio(caminho)) return await tratarCardapio(req, envIA, url, caminho);
       if (ehRotaDeCatalogo(caminho)) return await tratarCatalogo(req, env, url, caminho);
+      if (ehRotaDoCriador(caminho)) return await tratarCriador(req, env, url, caminho);
       if (ehRotaDeSiteVitrine(caminho)) return await tratarSiteVitrine(req, env, url, caminho);
       if (ehRotaDeLogo(caminho)) return await tratarLogo(req, env, url, caminho);
       if (ehRotaDeLinks(caminho)) return await tratarLinks(req, env, url, caminho);
@@ -162,6 +164,7 @@ export default {
     await limpezaDeSessoes(env);
     await limparTrafego(env);
     try { await limparDrive(env); } catch (e) { console.error("drive limpeza", e); }
+    try { await apagarProjetosVencidos(env); } catch (e) { console.error("criador limpeza", e); }
     try { await limparAgenda(env); } catch (e) { console.error("agenda limpeza", e); }
     await env.DB.prepare("DELETE FROM cobranca_avisos WHERE criado < ?").bind(Date.now() - 30 * 86400000).run();
   },

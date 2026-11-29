@@ -174,6 +174,8 @@ export async function entrar(env, { email, senha, dispositivo, encerrar, remover
   // primeira entrada na Vênus (ou no Vindex, que faz parte do mesmo teste): é aqui que os 7 dias começam. Site, Vyntem, Vortex e Voxix não gastam o teste.
   // origem "site" = a pessoa entrou pela página de login do site (que usa o login padrão da Vênus), sem abrir a Vênus
   if (origem !== "site" && APPS_QUE_COMECAM_O_TESTE.has(app)) await comecarTeste(env, u.loja, agora);
+  // o criador de sites só publica depois que a conta entrou na própria Vênus (app, Windows ou web)
+  if (origem !== "site" && app.startsWith("venus")) await env.DB.prepare("UPDATE usuarios SET entrou_venus = ? WHERE id = ? AND entrou_venus = 0").bind(agora, u.id).run();
   const token = await assinar(env, { sub: u.id, sid, dev: devId }, { agora });
   return { token, sessao: sid, dispositivo: devId, app, usuario: { id: u.id, email: u.email, nome: u.nome } };
 }
