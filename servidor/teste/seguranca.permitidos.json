@@ -22,5 +22,11 @@
     "arquivo": "src/vortex/steam.js",
     "trecho": "specs.openid.net",
     "motivo": "é o identificador (namespace) do protocolo OpenID, definido pela especificação como http; nenhuma conexão é feita a esse endereço"
+  },
+  {
+    "regra": "html",
+    "arquivo": "site/criar/estudio.js",
+    "trecho": "",
+    "motivo": "tela do criador: HTML montado com textos fixos; tudo que vem da pessoa ou do servidor passa por esc() ou por lista fechada, e a página tem CSP sem script solto"
   }
 ]

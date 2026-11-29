@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://venus-servidor.tonysantquees95.workers.dev; img-src 'self' data: blob:; media-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vênus · criar meu site</title>
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Manrope:wght@400;600;800&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap">
+<link rel="stylesheet" href="estudio.css">
+</head>
+<body>
+<div class="fundo"></div>
+<div id="app">
+ <header id="topo" class="vidro"><canvas id="orbe-topo" width="132" height="132" aria-hidden="true"></canvas><div><b>Vênus</b><small id="estado" role="status">Veja cada mudança na hora</small><div id="barra"><i></i></div></div><span id="passo"></span></header>
+ <main id="corpo">
+  <section id="painel" class="vidro"><div id="opcoes"></div><div id="rodape"></div></section>
+  <section id="palco" class="vidro" aria-label="Prévia do site"><div id="ferr"></div><div id="area"><div id="moldura"><div id="tela"></div></div></div><button id="pedido" hidden></button></section>
+ </main>
+</div>
+<div id="cena" role="dialog" aria-modal="true" aria-label="Aviso da Vênus"></div>
+<script src="../config.js"></script>
+<script src="../baixar.js"></script>
+<script type="module" src="estudio.js"></script>
+</body>
+</html>

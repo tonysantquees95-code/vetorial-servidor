@@ -1,3 +1,5 @@
+import { M, textosDe } from "../site/criar/modelos.mjs";
+import { paginaDoSite } from "../servidor/src/criador/pagina.js";
 // Telas do site que o teste visual visita: [nome, página, passos].
 const REAIS = ["venus", "vindex", "vortex", "vyntem", "voxix", "velox"];
 const APPS = ["venus", "vindex", "vyntem"]; // a home só mostra apps de negócio
@@ -5,10 +7,69 @@ const ABA = (p, id) => p.locator("#abas button").nth(APPS.indexOf(id));
 const ESPERA = (p) => p.waitForTimeout(350);
 const pagina = (nome, arq) => [nome, arq, async (p) => { await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("on", "in", "visivel"))); }];
 
+// Criador de sites: o servidor é simulado (a internet de verdade fica bloqueada no teste visual).
+const API_CRIADOR = "https://venus-servidor.tonysantquees95.workers.dev/**";
+async function criador(p, { projeto = null, situacao = {}, publicado = false } = {}) {
+  const resumo = (pj) => ({ projeto: pj, publicado, link: publicado ? "https://venus-servidor.exemplo/m/pizza-da-ana-com-um-nome-bem-comprido" : null, mudancasPendentes: false, conta: { email: "ana.com.um.email.comprido@exemplo.com", nome: "Ana" }, fotos: {}, situacao: { entrouNaVenus: false, venus: true, noAr: publicado, pausado: false, apagaEm: null, ...situacao } });
+  let salvo = projeto;
+  await p.route(API_CRIADOR, (rota) => {
+    const q = rota.request();
+    if (!q.url().includes("/criador/")) return rota.abort();
+    if (q.method() === "PUT") salvo = q.postDataJSON().projeto;
+    rota.fulfill({ status: 200, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "GET,POST,PUT" }, contentType: "application/json", body: JSON.stringify(resumo(salvo)) });
+  });
+  const base = new URL(p.url()).origin;
+  await p.goto("about:blank");
+  await p.goto(`${base}/criar/#vid=token-de-teste`);
+  await p.waitForFunction(() => /salvo|Você entrou/.test(document.querySelector("#estado")?.textContent || ""), null, { timeout: 8000 });
+  await p.waitForTimeout(300);
+}
+const fotosCarregadas = async (p) => {
+  await p.waitForTimeout(500);
+  const ruins = await p.evaluate(() => [...document.querySelector("#tela").shadowRoot.querySelectorAll("img")].filter((i) => i.getBoundingClientRect().top < innerHeight && i.loading !== "lazy" && i.complete && !i.naturalWidth).map((i) => i.src));
+  if (ruins.length) throw new Error(`foto da prévia não carregou: ${ruins[0]}`);
+};
+const proximo = async (p, vezes = 1) => { for (let i = 0; i < vezes; i++) { await p.locator("[data-seguir]").click(); await p.waitForTimeout(150); } };
+async function projetoDeTeste(modelo) {
+  return { modelo, nome: "Pizzaria da Ana", zap: "(51) 99999-8888", t: textosDe(modelo), itens: M[modelo].itens, capa: "foto", minhaCapa: "", cor: "orig", fonte: "Original", menu: "Original", sup: "Original", cantos: "Original", botao: "Original", logo: { marca: "p:0", enviado: "", mi: "Loja", mf: "0", fundoL: "Degradê", ml: "Ícone e letras", me: "Forte", letras: "", mc1: "#f4a6e0", mc2: "#8b7bff", mc3: "#111016" } };
+}
+const noFim = async (p, modelo, extra) => { await criador(p, { projeto: await projetoDeTeste(modelo), ...extra }); await fotosCarregadas(p); };
+const CRIADOR = [
+  ["criar-inicio", "criar/", async (p) => { await p.waitForTimeout(600); await fotosCarregadas(p); if (!/R\$ 49,90/.test(await p.locator("#opcoes").innerText())) throw new Error("o aviso inicial precisa dizer o preço"); }],
+  ["criar-conta", "criar/", async (p) => { await proximo(p); if (!/Entrar com Vetorial ID/.test(await p.locator("#rodape").innerText())) throw new Error("falta o botão de entrar"); }],
+  ["criar-modelo", "criar/", async (p) => { await criador(p); await p.locator('[data-k="k"][data-v="moda"]').click(); await fotosCarregadas(p); }],
+  ["criar-textos", "criar/", async (p) => { await criador(p); await proximo(p); await fotosCarregadas(p); }],
+  ["criar-catalogo", "criar/", async (p) => { await criador(p); await proximo(p, 2); }],
+  ["criar-logo", "criar/", async (p) => { await criador(p); await proximo(p, 3); await p.locator('[data-k="aba"][data-v="Criar o meu"]').click(); }],
+  ["criar-visual", "criar/", async (p) => { await criador(p); await proximo(p, 4); await p.locator('[data-k="cor"][data-v="5"]').click(); }],
+  ["criar-falta-venus", "criar/", async (p) => { await noFim(p, "comida"); if (!/Conhecer a Vênus/.test(await p.locator("#rodape").innerText())) throw new Error("sem entrar na Vênus não aparece publicar"); }],
+  ["criar-apresentacao", "criar/", async (p) => { await noFim(p, "beleza"); await proximo(p); await p.locator("[data-pularcena]").click(); await p.locator("[data-jaentrei]").waitFor(); }],
+  ["criar-publicar", "criar/", async (p) => { await noFim(p, "servicos", { situacao: { entrouNaVenus: true } }); await proximo(p); if (!/Marque que você conferiu/.test(await p.locator("#recado").innerText())) throw new Error("publicar sem conferir precisa avisar"); }],
+  ["criar-no-ar", "criar/", async (p) => { await noFim(p, "loja", { publicado: true, situacao: { entrouNaVenus: true } }); await p.locator("[data-tirardoar]").click(); }],
+  ["criar-pausado", "criar/", async (p) => { await noFim(p, "moda", { publicado: true, situacao: { entrouNaVenus: true, venus: false, noAr: false, pausado: true, apagaEm: 1803000000000 } }); }],
+  ...["comida", "moda", "beleza", "servicos", "loja"].map((modelo) => [`site-publicado-${modelo}`, "criar/", async (p) => {
+    const pj = await projetoDeTeste(modelo);
+    const r = paginaDoSite(pj, { slug: "pizzaria-da-ana", whats: "5551999998888" });
+    const html = await r.text();
+    const base = new URL(p.url()).origin;
+    await p.route(`${base}/m/pizzaria-da-ana`, (rota) => rota.fulfill({ status: 200, headers: Object.fromEntries(r.headers), body: html }));
+    await p.goto(`${base}/m/pizzaria-da-ana`);
+    await p.waitForTimeout(700);
+    await p.locator(".item .add").first().click();
+    await p.locator("#pedido").waitFor({ state: "visible", timeout: 3000 });
+    if ((await p.locator(".chips [data-filtro]").count()) > 1) {
+      await p.locator(".chips [data-filtro]").nth(1).click();
+      if (!(await p.locator(".item[hidden]").count())) throw new Error("o filtro de categorias não escondeu nada");
+    }
+    await p.evaluate(() => scrollTo(0, 0));
+  }]),
+];
+
 export default {
   porta: 4191,
   cenarios: [
     ["home", "", async () => {}],
+    ...CRIADOR,
     ["rodape-legal", "", async (p) => {
       for (const [href, txt] of [["privacidade.html", "Privacidade"], ["termos.html", "Termos e reembolso"], ["mailto:vetorialtech.dev@gmail.com", "vetorialtech.dev@gmail.com"]]) {
         if ((await p.locator(`footer a[href="${href}"]`).count()) < 1) throw new Error(`o rodapé deveria ter o link ${txt}`);

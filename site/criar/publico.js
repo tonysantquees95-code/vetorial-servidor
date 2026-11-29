@@ -20,7 +20,9 @@
     pedido.set(i, (pedido.get(i) || 0) + 1);
     const bt = item.querySelector(".add");
     if (!rotulos.has(i)) rotulos.set(i, bt.textContent);
-    bt.textContent = rotulos.get(i) + " (" + pedido.get(i) + ")";
+    // rótulo curto, para o botão não crescer e estourar nas telas estreitas
+    bt.textContent = pedido.get(i) + " ✓";
+    bt.setAttribute("aria-label", rotulos.get(i) + ": " + pedido.get(i) + " no pedido");
     atualizar();
   }
   barra.addEventListener("click", () => {

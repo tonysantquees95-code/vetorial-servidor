@@ -54,6 +54,12 @@
 
 - Voxix dentro do Vortex (`servidor/src/voxix/presenca.js`, migração 0049): trocar @ (`PUT /voxix/perfil/apelido`, 1 vez a cada 30 dias, conferido num único `UPDATE … WHERE apelido_trocado` e pelo UNIQUE; o @ largado fica reservado 60 dias só para a pessoa), privacidade (`PUT /voxix/privacidade`: `amigos` padrão = quem já conversou comigo ou divide comunidade, `todos`, `invisivel`; quem me bloqueou nunca vê), "jogando agora" (`PUT /voxix/jogando` a cada ~60 s; some em 3 min sem aviso; soma tempo por jogo, até 100 jogos por pessoa), conquistas (`PUT /voxix/conquistas`, só id+nome limpos) e o perfil público `GET /voxix/pessoas/<apelido>` (3 mais jogados + conquistas + jogando agora se permitido) e `GET /voxix/presenca?apelidos=`. As mensagens são ligadas à conta, não ao @, então o histórico sobrevive à troca; o app precisa reagrupar as conversas pelo @ novo. Testes em `servidor/teste/voxix-presenca.test.mjs`.
 
+## Criador de sites (`/criar/`)
+- `site/criar/modelos.mjs` é o ÚNICO gerador dos 5 modelos e dos logos: a prévia no navegador e a página publicada (`src/criador/pagina.js`) usam o mesmo arquivo. Modelo, logo ou campo novo: mexa nele e na lista de campos aceitos em `src/criador/projeto.js`.
+- Nunca aceite HTML, CSS ou SVG do navegador. Foto enviada é só JPEG/PNG/WEBP conferida pelos primeiros bytes.
+- Publicar exige `usuarios.entrou_venus` (entrada na própria Vênus) e acesso à Vênus. Sem acesso o site pausa na hora; a faxina diária apaga o projeto 90 dias depois.
+- O site publicado usa `/criar/site.css`, `/criar/publico.css`, `/criar/publico.js` e `/criar/img/`: não renomeie sem pensar nos sites no ar.
+
 ## Teste de segurança (igual em todos os apps da suíte)
 - `servidor/teste/seguranca-repo.test.mjs` roda junto com os outros testes e na publicação: se falhar, a publicação para. Confere o repositório inteiro: segredo escrito no código (chaves, tokens, senhas), arquivo que nunca pode ser versionado (.env, chaves de assinatura), CSP do Tauri sem `unsafe-eval`/curinga, manifesto do Android (debug, tráfego http, componente exposto sem permissão, `QUERY_ALL_PACKAGES`), `eval`, HTML montado com texto (`innerHTML`), endereço `http://` fora da máquina local, segredo no log, HTTPS desligado e WebView com acesso perigoso.
 - Exceção justificada = uma linha em `seguranca.permitidos.json` (regra, arquivo, trecho e MOTIVO de verdade); sem motivo, não vale. Texto digitado pela pessoa ou vindo de site/servidor nunca entra em HTML sem escapar (`textContent` ou `esc()`).

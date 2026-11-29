@@ -178,3 +178,14 @@ test("endereço repetido e nome reservado ganham final diferente", async () => {
   const c = await conta(env, "c@exemplo.com"); await entrarNaVenus(env, c);
   await salvar(env, c, projeto({ nome: "Admin" })); assert.match((await publicar(env, c)).j.link, /\/m\/admin-[a-f0-9]{4}$/);
 });
+
+test("tela do criador: CSP sem script solto e nada pronto de fora vira HTML", () => {
+  const html = readFileSync(new URL("../../site/criar/index.html", import.meta.url), "utf8");
+  assert.match(html, /script-src 'self';/);
+  assert.ok(!/<script(?![^>]*\ssrc=)[^>]*>/i.test(html), "sem script escrito dentro da página");
+  const js = readFileSync(new URL("../../site/criar/estudio.js", import.meta.url), "utf8");
+  // a mensagem do login só é aceita da origem do nosso servidor e da janela que abrimos
+  assert.ok(js.includes("e.origin!==origem||e.source!==janela"));
+  // o token que chega pelo endereço sai dele na hora
+  assert.ok(js.includes("history.replaceState"));
+});
