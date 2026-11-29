@@ -45,7 +45,7 @@
       const m = document.createElement("small"); m.textContent = "/mês"; n.appendChild(m); v.appendChild(n);
     });
     const aviso = $("promo");
-    if (aviso && l && l.promocao) { aviso.hidden = false; aviso.textContent = `🎉 Promoção de lançamento: a suíte completa por ${reais(l.promocao.precoCentavos)}/mês. Quem assinar até ${new Date(l.promocao.fim).toLocaleDateString("pt-BR")} mantém esse preço por ${l.promocao.meses} meses.`; }
+    if (aviso && l && l.promocao) { aviso.hidden = false; aviso.textContent = `Promoção de lançamento: a suíte completa por ${reais(l.promocao.precoCentavos)}/mês. Quem assinar até ${new Date(l.promocao.fim).toLocaleDateString("pt-BR")} mantém esse preço por ${l.promocao.meses} meses.`; }
   }
 
   function estado(l) {
@@ -55,7 +55,7 @@
     if (!l || l.plano === "sem_loja") { e.className = "aviso"; e.textContent = "Sua conta está pronta. Abra a Vênus e entre."; return; }
     if (l.plano === "dono") { e.className = "aviso ok"; e.textContent = "Conta do dono da Vetorial Tech: acesso total, sem limites."; $("acoes").hidden = true; return; }
     if (l.testeAindaNaoComecou && !l.diasPagosRestantes) { e.className = "aviso ok"; e.textContent = "Sua conta está pronta. Os 7 dias grátis ainda não começaram: eles começam na sua primeira entrada na Vênus."; return; }
-    if (l.emTeste) { e.className = "aviso ok"; e.innerHTML = `🎁 Você está nos <b>7 dias grátis</b> com Vênus e Vindex: faltam ${Number(l.diasDeTesteRestantes) || 0} dia(s).`; return; }
+    if (l.emTeste) { e.className = "aviso ok"; e.innerHTML = `Você está nos <b>7 dias grátis</b> com Vênus e Vindex: faltam ${Number(l.diasDeTesteRestantes) || 0} dia(s).`; return; }
     if (l.acesso) { e.className = "aviso ok"; e.textContent = `Assinatura ativa: ${pacote}. Faltam ${l.diasPagosRestantes} dia(s) pagos.`; return; }
     e.className = "aviso al"; e.textContent = "O seu período grátis acabou. Escolha um pacote para continuar.";
   }
