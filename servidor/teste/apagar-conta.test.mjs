@@ -111,6 +111,7 @@ test("assinatura com cobrança automática: não apaga; sem resposta do Mercado 
   responder({ results: [{ external_reference: "ass_1", status: "authorized" }] });
   let r = await apagar(env, a);
   assert.deepEqual([r.s, r.j.codigo], [409, "cobranca_ativa"]);
+  assert.match(r.j.error, /escreva para vetorialtech\.dev@gmail\.com a partir do e-mail da conta/);
   responder({ message: "fora do ar" }, 500);
   r = await apagar(env, a);
   assert.deepEqual([r.s, r.j.codigo], [503, "cobranca_sem_resposta"]);

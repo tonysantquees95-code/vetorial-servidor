@@ -414,7 +414,7 @@ export async function apagarPropriaConta(env, ctx, { senha, confirmacao }, agora
   }
   if (u.loja) {
     const cobranca = await cobrancaAutomatica(env, u.loja);
-    if (cobranca === "sim") throw new ErroId(409, "cobranca_ativa", "Há uma assinatura com cobrança automática no Mercado Pago. Cancele a assinatura por lá primeiro e depois apague a conta.");
+    if (cobranca === "sim") throw new ErroId(409, "cobranca_ativa", "Há uma assinatura com cobrança automática no Mercado Pago. Para cancelar, escreva para vetorialtech.dev@gmail.com a partir do e-mail da conta. Quando confirmarmos o cancelamento, volte aqui para apagar a conta.");
     if (cobranca === "nao_sei") throw new ErroId(503, "cobranca_sem_resposta", "Não consegui confirmar no Mercado Pago se há cobrança ligada. Tente de novo em alguns minutos ou escreva para vetorialtech.dev@gmail.com.");
   }
   await apagarConta(env, u.id, agora);
