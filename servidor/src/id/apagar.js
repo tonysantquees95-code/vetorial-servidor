@@ -56,7 +56,7 @@ async function apagarDadosDaLoja(env, loja, run, agora) {
   for (const t of POR_LOJA) await run(`DELETE FROM ${t} WHERE loja = ?`, loja);
   // a linha fica sem nada pessoal: token e endereço trocados (o token antigo deixa de valer) e plano encerrado
   await run(
-    "UPDATE lojas SET token_hash = ?, nome = '', slug = ?, titulo = '', descricao = '', cor = '', logo = '', whatsapp = '', totp_segredo = '', totp_ativo = 0, plano = 'sem_teste', trial_fim = ?, ativo_ate = 0, matriz = NULL WHERE id = ?",
+    "UPDATE lojas SET token_hash = ?, nome = '', slug = ?, titulo = '', descricao = '', cor = '', logo = '', whatsapp = '', totp_segredo = '', totp_ativo = 0, plano = 'sem_teste', teste_pendente = 0, trial_fim = ?, ativo_ate = 0, matriz = NULL WHERE id = ?",
     `apagada:${loja}`, `apagada-${loja}`, agora, loja,
   );
 }

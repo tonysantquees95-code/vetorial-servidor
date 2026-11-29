@@ -33,7 +33,7 @@ export function slugDe(texto) {
 }
 
 /** Um teste grátis por celular: o app manda um identificador do aparelho (só o hash fica guardado). */
-export async function registrarLoja(env, { nome, slug, dispositivo, ip }, agora = Date.now()) {
+export async function registrarLoja(env, { nome, slug, dispositivo, ip, adiarTeste = false }, agora = Date.now()) {
   const id = aleatorio(8);
   const token = `vl_${aleatorio(24)}`;
   let slugFinal = slugDe(slug || nome) || `loja-${id.slice(0, 6)}`;
@@ -44,10 +44,19 @@ export async function registrarLoja(env, { nome, slug, dispositivo, ip }, agora 
   const iph = await hashDoIp(env, ip);
   const testesNaRede = iph ? (await env.DB.prepare("SELECT COUNT(*) AS n FROM lojas WHERE ip_hash = ? AND plano != 'sem_teste'").bind(iph).first()).n : 0;
   const motivo = jaTeve ? "aparelho" : agora >= testeGratisAte(env) ? "fora_da_janela" : testesNaRede >= MAX_TESTES_POR_IP ? "rede" : "";
-  const trialFim = motivo ? agora : agora + DIAS_DE_TESTE * DIA;
-  await env.DB.prepare("INSERT INTO lojas (id, token_hash, nome, slug, criado, trial_fim, plano, ativo_ate, dispositivo, ip_hash) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)")
-    .bind(id, await sha256Hex(token), String(nome || "").slice(0, 80), slugFinal, agora, trialFim, motivo ? "sem_teste" : "trial", disp, iph).run();
+  // adiarTeste (conta do Vetorial ID): o direito é decidido agora, mas o relógio só começa na primeira entrada (comecarTeste)
+  const pendente = !motivo && adiarTeste;
+  const trialFim = motivo ? agora : pendente ? 0 : agora + DIAS_DE_TESTE * DIA;
+  await env.DB.prepare("INSERT INTO lojas (id, token_hash, nome, slug, criado, trial_fim, plano, ativo_ate, dispositivo, ip_hash, teste_pendente) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)")
+    .bind(id, await sha256Hex(token), String(nome || "").slice(0, 80), slugFinal, agora, trialFim, motivo ? "sem_teste" : "trial", disp, iph, pendente ? 1 : 0).run();
   return { id, token, slug: slugFinal, trialFim, testeGratisUsado: !!motivo, motivoSemTeste: motivo };
+}
+
+/** Começa os 7 dias de quem tem o teste guardado. Um único UPDATE condicionado: entrar duas vezes não reinicia o prazo. */
+export async function comecarTeste(env, lojaId, agora = Date.now()) {
+  if (!lojaId) return false;
+  const r = await env.DB.prepare("UPDATE lojas SET trial_fim = ?, teste_pendente = 0 WHERE id = ? AND teste_pendente = 1").bind(agora + DIAS_DE_TESTE * DIA, lojaId).run();
+  return r.meta.changes > 0;
 }
 
 /** O dono (administrador master) nunca perde o acesso: a loja ligada ao e-mail dele vale para sempre. */

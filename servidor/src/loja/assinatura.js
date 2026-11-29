@@ -1,7 +1,7 @@
 // Plano Fundadores: R$ 49,90 por mês, 7 dias grátis. Cobrança recorrente no Mercado Pago do dono (assinatura mensal) ou InfinitePay, confirmado pelo webhook
 // (e conferido na própria API do gateway). O acesso pago só é liberado depois da verificação em duas etapas (2FA).
 import { aleatorio, cifrar, decifrar, hmacHex, iguais } from "./cripto.js";
-import { ErroLoja, acessoLiberado } from "./lojas.js";
+import { ErroLoja, acessoLiberado, comecarTeste } from "./lojas.js";
 import { lerSegredo } from "../dev/cofre.js";
 import { avisarProblemaDePagamento, ehProblemaDePagamento } from "../dev/assinaturas.js";
 import { conferirTotp, novoSegredo, uriOtp } from "./totp.js";
@@ -14,23 +14,29 @@ const diasDoPagamento = (id) => (String(id).startsWith("anu_") ? ANUAL.dias : DI
 const DIA = 86_400_000;
 const titulo = "Vênus — Plano Fundadores (mensal)";
 
-/** Pacotes mensais. O teste grátis de 7 dias libera Vênus, Vindex e Vortex; depois, vale o pacote assinado. */
+/**
+ * Pacotes mensais. O teste grátis de 7 dias libera Vênus e Vindex (o Vortex é grátis); depois, vale o pacote assinado.
+ * `fora: true` = não é mais vendido (o Vortex ficou grátis). Continua aqui só para quem já pagou não perder nada.
+ */
 export const PACOTES = {
   venus: { nome: "Vênus", centavos: 4990, apps: { vindex: false, vortex: false, vyntem: false } },
   venus_vindex: { nome: "Vênus + Vindex", centavos: 7000, apps: { vindex: true, vortex: false, vyntem: false } },
-  venus_vortex: { nome: "Vênus + Vortex", centavos: 7000, apps: { vindex: false, vortex: true, vyntem: false } },
-  completo: { nome: "Vênus + Vindex + Vortex", centavos: 10000, apps: { vindex: true, vortex: true, vyntem: true } },
+  venus_vortex: { fora: true, nome: "Vênus + Vortex", centavos: 7000, apps: { vindex: false, vortex: true, vyntem: false } },
+  completo: { fora: true, nome: "Vênus + Vindex + Vortex", centavos: 10000, apps: { vindex: true, vortex: true, vyntem: true } },
   // vendidos sozinhos, sem a Vênus
-  vortex: { nome: "Vortex", centavos: 2490, apps: { vindex: false, vortex: true, vyntem: false } },
+  vortex: { fora: true, nome: "Vortex", centavos: 2490, apps: { vindex: false, vortex: true, vyntem: false } },
   vindex: { nome: "Vindex", centavos: 3490, apps: { vindex: true, vortex: false, vyntem: false } },
-  vindex_vortex: { nome: "Vindex + Vortex", centavos: 5000, apps: { vindex: true, vortex: true, vyntem: false } },
+  vindex_vortex: { fora: true, nome: "Vindex + Vortex", centavos: 5000, apps: { vindex: true, vortex: true, vyntem: false } },
 };
 /**
- * Promoção de lançamento: a suíte completa (Vênus + Vindex + Vortex) a R$ 49,90 por mês para quem assinar até o fim da promoção;
+ * Promoção de lançamento: a suíte completa (Vênus + Vindex) a R$ 49,90 por mês para quem assinar até o fim da promoção;
  * quem assina nesse período mantém os R$ 49,90 por 6 meses (no cartão, a assinatura tem 6 cobranças; no Pix/débito, o preço fica travado).
  * Depois disso valem os preços normais. A data do fim pode ser mudada pela variável PROMO_FIM (ex.: 2026-12-16T23:59:59-03:00).
  */
-export const PROMO = { pacote: "completo", centavos: 4990, meses: 6 };
+export const PROMO = { pacote: "venus_vindex", centavos: 4990, meses: 6 };
+/** Pedido de um pacote que saiu de venda (app ou página antiga) vira o equivalente de hoje. */
+const NO_LUGAR_DE = { completo: "venus_vindex", venus_vortex: "venus", vindex_vortex: "vindex" };
+export const aVenda = (chave) => { const p = pacoteDe(chave); return NO_LUGAR_DE[p] || p; };
 const PROMO_FIM_PADRAO = Date.parse("2026-12-16T23:59:59-03:00");
 export const promocaoFim = (env) => { const t = Date.parse(String(env?.PROMO_FIM || "")); return Number.isFinite(t) ? t : PROMO_FIM_PADRAO; };
 
@@ -41,7 +47,7 @@ export async function precoDoPacote(env, loja, pacote, agora = Date.now()) {
   const cheio = PACOTES[pacote].centavos;
   if (pacote !== PROMO.pacote) return { centavos: cheio, promo: false, cheio };
   if (agora <= promocaoFim(env)) return { centavos: PROMO.centavos, promo: true, cheio };
-  const r = await env.DB.prepare("SELECT MIN(atualizado) AS t FROM pagamentos WHERE loja = ? AND pacote = ? AND valor_centavos = ? AND status IN ('pago','liberado') AND criado <= ?")
+  const r = await env.DB.prepare("SELECT MIN(atualizado) AS t FROM pagamentos WHERE loja = ? AND pacote IN (?, 'completo') AND valor_centavos = ? AND status IN ('pago','liberado') AND criado <= ?")
     .bind(loja.id, PROMO.pacote, PROMO.centavos, promocaoFim(env)).first();
   if (r && r.t && agora < maisMeses(r.t, PROMO.meses)) return { centavos: PROMO.centavos, promo: true, cheio, travadoAte: maisMeses(r.t, PROMO.meses) };
   return { centavos: cheio, promo: false, cheio };
@@ -86,7 +92,8 @@ export const tokenMercadoPago = (env) => lerSegredo(env, "MERCADOPAGO_ACCESS_TOK
  */
 export async function iniciarCobranca(env, loja, gateway, origem, agora = Date.now(), pacoteEscolhido = "venus", emailPagador = "", forma = "recorrente") {
   const anual = forma === "anual";
-  const pacote = pacoteDe(pacoteEscolhido);
+  const pacote = aVenda(pacoteEscolhido);
+  if (PACOTES[pacote].fora) throw new ErroLoja(409, "pacote_fora_de_venda", "O Vortex agora é grátis: é só entrar com o Vetorial ID.");
   if (anual && pacote !== ANUAL.pacote) throw new ErroLoja(400, "anual_so_venus", "O plano anual vale só para a Vênus.");
   const { centavos: precoMensal, promo } = await precoDoPacote(env, loja, pacote, agora);
   const preco = anual ? ANUAL.centavos : precoMensal;
@@ -124,6 +131,8 @@ export async function iniciarCobranca(env, loja, gateway, origem, agora = Date.n
     // assinatura mensal recorrente: a primeira cobrança só acontece quando os 7 dias grátis acabam
     const recorrente = { frequency: 1, frequency_type: "months", transaction_amount: preco / 100, currency_id: "BRL" };
     if (promo) recorrente.repetitions = PROMO.meses; // preço de promoção: 6 cobranças; depois a pessoa assina de novo pelo preço normal
+    // assinou antes da primeira entrada: o teste começa agora, para a 1ª cobrança só vir depois dos 7 dias
+    if (loja.teste_pendente && (await comecarTeste(env, loja.id, agora))) loja = { ...loja, teste_pendente: 0, trial_fim: agora + 7 * DIA };
     if ((loja.trial_fim || 0) > agora + 3_600_000) recorrente.start_date = new Date(loja.trial_fim).toISOString();
     const corpo = { reason: titulo, external_reference: id, back_url: origem, notification_url: `${origem}/assinatura/webhook/mercadopago`, auto_recurring: recorrente, status: "pending" };
     // o Mercado Pago exige o e-mail de quem paga: o da loja ou, sem ele, o da conta (Vetorial ID) que pediu o link
@@ -273,9 +282,9 @@ export async function estadoDaAssinatura(env, loja, agora = Date.now()) {
   const trialRestante = Math.max(0, Math.ceil(((loja.trial_fim || 0) - agora) / DIA));
   const pagoRestante = Math.max(0, Math.ceil(((loja.ativo_ate || 0) - agora) / DIA));
   return {
-    plano: loja.plano, precoCentavos: PRECO_CENTAVOS, diasDeTeste: 7,
+    plano: loja.plano, precoCentavos: PRECO_CENTAVOS, diasDeTeste: 7, testeAindaNaoComecou: !!loja.teste_pendente,
     pacote: pacoteDe(loja.pacote), apps: appsLiberados(loja, agora),
-    pacotes: await Promise.all(Object.entries(PACOTES).map(async ([chave, p]) => { const pr = await precoDoPacote(env, loja, chave, agora); return { chave, nome: p.nome, precoCentavos: pr.centavos, precoCheioCentavos: p.centavos, promocao: pr.promo }; })),
+    pacotes: await Promise.all(Object.entries(PACOTES).filter(([, p]) => !p.fora).map(async ([chave, p]) => { const pr = await precoDoPacote(env, loja, chave, agora); return { chave, nome: p.nome, precoCentavos: pr.centavos, precoCheioCentavos: p.centavos, promocao: pr.promo }; })),
     anual: { pacote: ANUAL.pacote, precoCentavos: ANUAL.centavos, dias: ANUAL.dias, economiaCentavos: 12 * PACOTES.venus.centavos - ANUAL.centavos },
     promocao: agora <= promocaoFim(env) ? { fim: promocaoFim(env), meses: PROMO.meses, pacote: PROMO.pacote, precoCentavos: PROMO.centavos } : null,
     emTeste: agora < loja.trial_fim && agora >= (loja.ativo_ate || 0), diasDeTesteRestantes: trialRestante, diasPagosRestantes: pagoRestante,

@@ -28,8 +28,8 @@ export async function verificarPagamentos(env, agora = Date.now()) {
 export async function resumoDeAssinaturas(env, agora = Date.now()) {
   const q = async (sql, ...a) => (await env.DB.prepare(sql).bind(...a).all()).results || [];
   const testadores = new Set((await q("SELECT email FROM testadores")).map((x) => String(x.email).toLowerCase()));
-  const contas = await q("SELECT u.email, l.plano, l.pacote, l.ativo_ate AS ativoAte, l.trial_fim AS trialFim FROM usuarios u JOIN lojas l ON l.id = u.loja");
-  const r = { assinantes: 0, emTeste: 0, vencendoEm7: 0, venceram: 0, semTeste: 0, testadores: 0, cortesias: 0, porPacote: {} };
+  const contas = await q("SELECT u.email, l.plano, l.pacote, l.ativo_ate AS ativoAte, l.trial_fim AS trialFim, l.teste_pendente AS pendente FROM usuarios u JOIN lojas l ON l.id = u.loja");
+  const r = { assinantes: 0, emTeste: 0, vencendoEm7: 0, venceram: 0, semTeste: 0, testadores: 0, cortesias: 0, aguardandoEntrada: 0, porPacote: {} };
   for (const c of contas) {
     if (c.plano === "dono") continue;
     if (testadores.has(String(c.email).toLowerCase())) { r.testadores++; continue; }
@@ -39,7 +39,8 @@ export async function resumoDeAssinaturas(env, agora = Date.now()) {
       r.assinantes++;
       r.porPacote[c.pacote] = (r.porPacote[c.pacote] || 0) + 1;
       if (c.ativoAte - agora <= 7 * DIA) r.vencendoEm7++;
-    } else if ((c.trialFim || 0) > agora) r.emTeste++;
+    } else if (c.pendente) r.aguardandoEntrada++;
+    else if ((c.trialFim || 0) > agora) r.emTeste++;
     else if (c.plano === "sem_teste") r.semTeste++;
     else if ((c.ativoAte || 0) > 0) r.venceram++;
   }

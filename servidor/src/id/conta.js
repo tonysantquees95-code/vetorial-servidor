@@ -1,6 +1,6 @@
 // Vetorial ID: contas, dispositivos (até 3 vinculados), sessões (até 2 ativas ao mesmo tempo) e batimento (ping).
 import { aleatorio, iguais, sha256Hex } from "../loja/cripto.js";
-import { ErroLoja, registrarLoja } from "../loja/lojas.js";
+import { comecarTeste, ErroLoja, registrarLoja } from "../loja/lojas.js";
 import { assinar, hashSenha, verificar } from "./jwt.js";
 import { canaisDisponiveis, enviarCodigo } from "./envio.js";
 import { ehAdmin } from "../dev/admin.js";
@@ -70,7 +70,7 @@ async function anotarPorIp(env, tipo, ip, agora) {
   await env.DB.prepare("INSERT INTO id_tentativas (chave, quando) VALUES (?, ?)").bind(`${tipo}:${ip}`, agora).run();
 }
 
-export async function cadastrar(env, { email, senha, nome, dispositivo, app, lojaExistente, telefone, exigirTelefone = false, ip = "", recuperacao = null }, agora = Date.now()) {
+export async function cadastrar(env, { email, senha, nome, dispositivo, app, lojaExistente, telefone, exigirTelefone = false, ip = "", recuperacao = null, origem = "" }, agora = Date.now()) {
   email = emailLimpo(email);
   const fone = telefoneLimpo(telefone);
   if (exigirTelefone && !fone && !semLimites(env, email)) throw new ErroId(400, "telefone_invalido", "Informe um celular com DDD (ex.: 51 99999-9999). Ele serve para recuperar a senha.");
@@ -87,17 +87,17 @@ export async function cadastrar(env, { email, senha, nome, dispositivo, app, loj
     throw new ErroId(409, "loja_ja_vinculada", "Essa loja já está ligada a outra conta.");
   }
   if (!lojaId) {
-    const loja = await registrarLoja(env, { nome: nome || email.split("@")[0], dispositivo: d.bruto, ip }, agora);
+    const loja = await registrarLoja(env, { nome: nome || email.split("@")[0], dispositivo: d.bruto, ip, adiarTeste: true }, agora);
     lojaId = loja.id;
     // um teste grátis por celular: se este número já tem conta, a nova nasce sem teste
     if (fone && !loja.testeGratisUsado && (await env.DB.prepare("SELECT 1 AS x FROM usuarios WHERE telefone = ?").bind(fone).first())) {
-      await env.DB.prepare("UPDATE lojas SET trial_fim = ?, plano = 'sem_teste' WHERE id = ?").bind(agora, lojaId).run();
+      await env.DB.prepare("UPDATE lojas SET trial_fim = ?, plano = 'sem_teste', teste_pendente = 0 WHERE id = ?").bind(agora, lojaId).run();
     }
   }
   await env.DB.prepare("INSERT INTO usuarios (id, email, nome, senha_hash, salt, loja, criado, telefone) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
     .bind(id, email, String(nome || "").trim().slice(0, 80), await hashSenha(senha, salt), salt, lojaId, agora, fone).run();
   if (recuperacao) await gravarRecuperacao(env, id, recuperacao);
-  return entrar(env, { email, senha, dispositivo, app }, agora);
+  return entrar(env, { email, senha, dispositivo, app, origem }, agora);
 }
 
 export async function sessoesAtivas(env, usuario, agora = Date.now(), app = "venus") {
@@ -130,7 +130,7 @@ export async function encerrarSessao(env, usuario, sessao, motivo = "encerrada")
   return r.meta.changes > 0;
 }
 
-export async function entrar(env, { email, senha, dispositivo, encerrar, remover, app: appPedido, ip = "" }, agora = Date.now()) {
+export async function entrar(env, { email, senha, dispositivo, encerrar, remover, app: appPedido, ip = "", origem = "" }, agora = Date.now()) {
   email = emailLimpo(email);
   const app = appDeLogin(appPedido, dispositivo && dispositivo.id);
   const d = lerDispositivo(dispositivo);
@@ -171,6 +171,9 @@ export async function entrar(env, { email, senha, dispositivo, encerrar, remover
   await abrirVaga(env, u.id, devId, encerrar, agora, app);
   const sid = aleatorio(12);
   await env.DB.prepare("INSERT INTO sessoes (id, usuario, dispositivo, criado, ultimo_ping, app) VALUES (?, ?, ?, ?, ?, ?)").bind(sid, u.id, devId, agora, agora, app).run();
+  // primeira entrada na Vênus (ou no Vindex, que faz parte do mesmo teste): é aqui que os 7 dias começam. Site, Vyntem, Vortex e Voxix não gastam o teste.
+  // origem "site" = a pessoa entrou pela página de login do site (que usa o login padrão da Vênus), sem abrir a Vênus
+  if (origem !== "site" && APPS_QUE_COMECAM_O_TESTE.has(app)) await comecarTeste(env, u.loja, agora);
   const token = await assinar(env, { sub: u.id, sid, dev: devId }, { agora });
   return { token, sessao: sid, dispositivo: devId, app, usuario: { id: u.id, email: u.email, nome: u.nome } };
 }
@@ -182,6 +185,7 @@ export async function removerDispositivo(env, usuario, dispositivo) {
 }
 
 // ------------------------------------------------------------------ perfil e tokens por aplicativo
+export const APPS_QUE_COMECAM_O_TESTE = new Set(["venus", "venus-windows", "venus-ios", "vindex"]);
 export const APPS_DA_SUITE = new Set(["venus", "venus-windows", "venus-ios", "vindex", "vortex", "vyntem", "voxix", "vspace", "portal"]);
 const FOTO_MAX = 70_000;
 export const fotoValida = (f) =>

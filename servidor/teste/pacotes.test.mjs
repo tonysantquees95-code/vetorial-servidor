@@ -36,12 +36,12 @@ test("cobrança recorrente usa o valor do pacote e guarda o pacote no pagamento"
   globalThis.fetch = async (url, op) => { corpos.push(JSON.parse(op.body)); return new Response(JSON.stringify({ init_point: "https://mp.exemplo/assinar" }), { status: 201 }); };
   try {
     const loja = await env.DB.prepare("SELECT * FROM lojas WHERE id = ?").bind(l.id).first();
-    const c = await iniciarCobranca(env, loja, "mercadopago", "https://v.test", Date.now(), "completo");
-    assert.equal(corpos[0].auto_recurring.transaction_amount, 100);
-    assert.equal(c.valorCentavos, 10000);
-    assert.equal(c.pacote, "completo");
+    const c = await iniciarCobranca(env, loja, "mercadopago", "https://v.test", Date.now(), "venus_vindex");
+    assert.equal(corpos[0].auto_recurring.transaction_amount, 70);
+    assert.equal(c.valorCentavos, 7000);
+    assert.equal(c.pacote, "venus_vindex");
     const p = await env.DB.prepare("SELECT pacote, valor_centavos FROM pagamentos WHERE id = ?").bind(c.id).first();
-    assert.equal(p.pacote, "completo");
+    assert.equal(p.pacote, "venus_vindex");
     // pagamento menor que o do pacote não vale
     assert.equal(await confirmarPagamento(env, c.id, 4990, "x1"), false);
     const padrao = await iniciarCobranca(env, loja, "mercadopago", "https://v.test");
@@ -49,7 +49,7 @@ test("cobrança recorrente usa o valor do pacote e guarda o pacote no pagamento"
     assert.equal(corpos[1].auto_recurring.transaction_amount, 49.9);
   } finally { globalThis.fetch = antes; }
   const e = await estadoDaAssinatura(env, await env.DB.prepare("SELECT * FROM lojas WHERE id = ?").bind(l.id).first());
-  assert.equal(e.pacotes.length, 7);
+  assert.deepEqual(e.pacotes.map((p) => p.chave), ["venus", "venus_vindex", "vindex"]); // o Vortex saiu das vendas
   assert.deepEqual(e.apps, { vindex: true, vortex: true, vyntem: true });
 });
 
@@ -136,15 +136,15 @@ test("Pix/débito avulso: cria preferência só com Pix e débito; a 1ª vez esp
   globalThis.fetch = async (url, op) => { pedidos.push({ url, corpo: JSON.parse(op.body) }); return new Response(JSON.stringify({ init_point: "https://mp.exemplo/pagar" }), { status: 201 }); };
   try {
     const loja = await env.DB.prepare("SELECT * FROM lojas WHERE id = ?").bind(l.id).first();
-    const c = await iniciarCobranca(env, loja, "mercadopago", "https://v.test", Date.now(), "completo", "a@b.com", "avulso");
+    const c = await iniciarCobranca(env, loja, "mercadopago", "https://v.test", Date.now(), "venus_vindex", "a@b.com", "avulso");
     assert.match(c.id, /^avu_/);
     assert.equal(c.forma, "avulso");
     assert.match(pedidos[0].url, /checkout\/preferences$/);
-    assert.equal(pedidos[0].corpo.items[0].unit_price, 100);
+    assert.equal(pedidos[0].corpo.items[0].unit_price, 70);
     const excluidos = pedidos[0].corpo.payment_methods.excluded_payment_types.map((x) => x.id);
     assert.ok(excluidos.includes("credit_card") && !excluidos.includes("pix"));
     // primeira vez: fica "pago" esperando a liberação com o 2FA
-    assert.equal(await confirmarPagamento(env, c.id, 10000, "p1"), true);
+    assert.equal(await confirmarPagamento(env, c.id, 7000, "p1"), true);
     assert.equal((await env.DB.prepare("SELECT status FROM pagamentos WHERE id = ?").bind(c.id).first()).status, "pago");
     // já liberada antes (ativo_ate): o próximo avulso soma 30 dias sozinho
     const agora = Date.now();
@@ -172,27 +172,44 @@ test("promoção de lançamento: suíte a R$ 49,90 com 6 cobranças, preço trav
   globalThis.fetch = async (url, op) => { corpos.push(JSON.parse(op.body)); return new Response(JSON.stringify({ init_point: "https://mp.exemplo/x" }), { status: 201 }); };
   try {
     const loja = await env.DB.prepare("SELECT * FROM lojas WHERE id = ?").bind(l.id).first();
-    // dentro da promoção: o completo custa 49,90, os outros pacotes seguem normais
-    assert.deepEqual((({ centavos, promo }) => ({ centavos, promo }))(await precoDoPacote(env, loja, "completo", dentro)), { centavos: 4990, promo: true });
-    assert.equal((await precoDoPacote(env, loja, "venus_vindex", dentro)).centavos, 7000);
-    const c = await iniciarCobranca(env, loja, "mercadopago", "https://v.test", dentro, "completo", "a@b.com");
+    // dentro da promoção: a suíte custa 49,90, os outros pacotes seguem normais
+    assert.deepEqual((({ centavos, promo }) => ({ centavos, promo }))(await precoDoPacote(env, loja, "venus_vindex", dentro)), { centavos: 4990, promo: true });
+    assert.equal((await precoDoPacote(env, loja, "vindex", dentro)).centavos, 3490);
+    const c = await iniciarCobranca(env, loja, "mercadopago", "https://v.test", dentro, "venus_vindex", "a@b.com");
     assert.equal(corpos[0].auto_recurring.transaction_amount, 49.9);
     assert.equal(corpos[0].auto_recurring.repetitions, PROMO.meses);
     assert.equal(c.valorCentavos, 4990);
     // o estado mostra o preço de promoção e o preço cheio
     const e = await estadoDaAssinatura(env, loja, dentro);
     assert.equal(e.promocao.meses, 6);
-    assert.deepEqual(e.pacotes.find((p) => p.chave === "completo"), { chave: "completo", nome: "Vênus + Vindex + Vortex", precoCentavos: 4990, precoCheioCentavos: 10000, promocao: true });
+    assert.deepEqual(e.pacotes.find((p) => p.chave === "venus_vindex"), { chave: "venus_vindex", nome: "Vênus + Vindex", precoCentavos: 4990, precoCheioCentavos: 7000, promocao: true });
     // pagou durante a promoção: depois do fim, o preço continua 49,90 por 6 meses
     await confirmarPagamento(env, c.id, 4990, "m1", dentro);
     const depois = fim + 20 * DIA;
-    assert.equal((await precoDoPacote(env, loja, "completo", depois)).centavos, 4990);
-    assert.equal((await precoDoPacote(env, loja, "completo", depois)).promo, true);
+    assert.equal((await precoDoPacote(env, loja, "venus_vindex", depois)).centavos, 4990);
+    assert.equal((await precoDoPacote(env, loja, "venus_vindex", depois)).promo, true);
     // passados os 6 meses do primeiro pagamento: preço normal
-    assert.equal((await precoDoPacote(env, loja, "completo", dentro + 200 * DIA)).centavos, 10000);
+    assert.equal((await precoDoPacote(env, loja, "venus_vindex", dentro + 200 * DIA)).centavos, 7000);
     // quem nunca assinou na promoção paga o preço normal depois do fim
     const lojaOutra = await env.DB.prepare("SELECT * FROM lojas WHERE id = ?").bind(outra.id).first();
-    assert.equal((await precoDoPacote(env, lojaOutra, "completo", depois)).centavos, 10000);
+    assert.equal((await precoDoPacote(env, lojaOutra, "venus_vindex", depois)).centavos, 7000);
     assert.equal((await estadoDaAssinatura(env, lojaOutra, depois)).promocao, null);
   } finally { globalThis.fetch = antes; }
+});
+
+test("Vortex fora das vendas: pedido antigo vira o equivalente e quem travou o preço na suíte antiga não perde", async () => {
+  const env = mk();
+  const fim = Date.parse("2026-12-16T23:59:59-03:00");
+  const l = await registrarLoja(env, { nome: "Antiga" });
+  const loja = await env.DB.prepare("SELECT * FROM lojas WHERE id = ?").bind(l.id).first();
+  const antes = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ init_point: "https://mp.exemplo/x" }), { status: 201 });
+  try {
+    for (const [pedido, vira] of [["completo", "venus_vindex"], ["venus_vortex", "venus"], ["vindex_vortex", "vindex"]]) {
+      assert.equal((await iniciarCobranca(env, loja, "mercadopago", "https://v.test", fim + 400 * DIA, pedido, "a@b.com")).pacote, vira);
+    }
+    await assert.rejects(() => iniciarCobranca(env, loja, "mercadopago", "https://v.test", fim, "vortex", "a@b.com"), /grátis/);
+  } finally { globalThis.fetch = antes; }
+  await env.DB.prepare("INSERT INTO pagamentos (id, loja, gateway, valor_centavos, status, criado, atualizado, pacote) VALUES ('velho', ?, 'mercadopago', 4990, 'liberado', ?, ?, 'completo')").bind(l.id, fim - DIA, fim - DIA).run();
+  assert.equal((await precoDoPacote(env, loja, "venus_vindex", fim + 30 * DIA)).centavos, 4990);
 });
