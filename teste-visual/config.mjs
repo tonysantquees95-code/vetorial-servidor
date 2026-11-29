@@ -1,9 +1,6 @@
 import { M, textosDe } from "../site/criar/modelos.mjs";
 import { paginaDoSite } from "../servidor/src/criador/pagina.js";
 // Telas do site que o teste visual visita: [nome, página, passos].
-const REAIS = ["venus", "vindex", "vortex", "vyntem", "voxix", "velox"];
-const APPS = ["venus", "vindex", "vyntem"]; // a home só mostra apps de negócio
-const ABA = (p, id) => p.locator("#abas button").nth(APPS.indexOf(id));
 const ESPERA = (p) => p.waitForTimeout(350);
 const pagina = (nome, arq) => [nome, arq, async (p) => { await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("on", "in", "visivel"))); }];
 
@@ -86,49 +83,36 @@ export default {
       await p.locator("#videos").scrollIntoViewIfNeeded();
     }],
     ["home-prova", "", async (p) => {
-      const l = p.locator(".prova-lista li");
-      if ((await l.count()) !== 4) throw new Error("a faixa de provas da home deveria ter 4 itens");
+      if ((await p.locator(".prova li").count()) !== 4) throw new Error("a faixa de provas da home deveria ter 4 itens");
       await p.locator(".prova").scrollIntoViewIfNeeded();
     }],
-    ...APPS.map((id) => [`home-simulador-${id}`, "", async (p) => {
-      await p.locator("#simulador").scrollIntoViewIfNeeded();
-      await ABA(p, id).click(); await ESPERA(p);
-      if ((await ABA(p, id).getAttribute("aria-selected")) !== "true") throw new Error(`a aba de ${id} não ficou selecionada`);
-      if (REAIS.includes(id) && (await p.locator("#tela iframe").count())) { // o app de verdade, em /demo/<app>/, dentro do celular
-        const f = p.frameLocator("#tela iframe"); await f.locator("body").waitFor();
-        await p.waitForFunction(() => { const d = document.querySelector("#tela iframe")?.contentDocument; return d && d.body && d.body.innerText.trim().length > 20; }, null, { timeout: 15000 }).catch(() => { throw new Error(`o app ${id} não abriu dentro do celular`); });
-        if (id === "venus") { // pergunta de verdade à Vênus e espera a resposta pronta
-          const campo = f.locator("input, textarea").first(); await campo.fill("Qual o prazo de entrega?"); await campo.press("Enter");
-          await f.getByText("dias úteis").first().waitFor({ timeout: 8000 }).catch(() => { throw new Error("a Vênus da demonstração não respondeu"); });
-          return;
-        }
-        if (id === "velox") { await f.locator("#q").fill("jogos de corrida").catch(() => {}); await p.locator("#simulador").scrollIntoViewIfNeeded(); return; }
-        const abas = await f.locator("nav button:visible").all();
-        for (const b of abas.slice(0, 4)) { await b.click({ timeout: 2000 }).catch(() => {}); await p.waitForTimeout(250); }
-        await p.locator("#simulador").scrollIntoViewIfNeeded();
-        return;
-      }
-      if (!(await p.locator("#tela").innerText()).trim()) throw new Error(`a tela de ${id} ficou vazia`);
-      for (const b of await p.locator("#tela button:visible").all()) { await b.click({ timeout: 2000 }).catch(() => {}); await p.waitForTimeout(120); }
-      await p.locator("#simulador").scrollIntoViewIfNeeded();
-    }]),
-    ["home-video-venus", "", async (p) => {
-      await p.locator("#video-venus").scrollIntoViewIfNeeded(); await p.waitForTimeout(800);
-      const ok = await p.evaluate(() => { const v = document.getElementById("video-venus-el"); return v && v.readyState >= 1 && v.videoWidth > 0; });
-      if (!ok) throw new Error("o vídeo da Vênus não carregou");
-      await p.locator("#video-venus-bt").click();
+    ["home-criar", "", async (p) => {
+      if ((await p.locator("#criar-agora").getAttribute("href")) !== "criar/") throw new Error("o botão de criar o site não leva ao criador");
+      await p.locator('#ramos button').nth(3).click(); await p.waitForTimeout(700);
+      if (!(await p.evaluate(() => document.getElementById("m-img").naturalWidth > 0))) throw new Error("a foto do modelo não carregou");
+      await p.locator("#criar").scrollIntoViewIfNeeded();
     }],
-    ["home-guia-android", "", async (p) => {
-      await p.locator("#dl-android").scrollIntoViewIfNeeded(); await p.locator("#dl-android").click(); await ESPERA(p);
-      if (!(await p.locator("#guia").isVisible())) throw new Error("a janelinha do Android não abriu");
+    ["home-suite-gaming", "", async (p) => {
+      await p.locator('[data-area="gaming"]').click(); await p.waitForTimeout(700);
+      if (!(await p.locator('a[href="vortex.html"]').isVisible()) || (await p.locator('a[href="vyntem.html"]').isVisible())) throw new Error("a área Gaming não trocou");
+      await p.locator("#suite").scrollIntoViewIfNeeded();
     }],
-    ["home-guia-fecha", "", async (p) => {
-      await p.locator("#dl-android").scrollIntoViewIfNeeded(); await p.locator("#dl-android").click(); await ESPERA(p);
-      await p.keyboard.press("Escape"); await ESPERA(p);
-      if (await p.locator("#guia").isVisible()) throw new Error("Esc não fechou a janelinha");
+    ["home-precos", "", async (p) => {
+      await p.locator("#preco").scrollIntoViewIfNeeded(); await p.waitForTimeout(700);
+      for (const k of ["venus_vindex", "venus", "vindex"]) if (!/conta\.html%3Fpacote%3D/.test((await p.locator(`a[data-conta="${k}"]`).getAttribute("href")) || "")) throw new Error("o plano não leva à conta: " + k);
     }],
-    ["home-precos", "", async (p) => { await p.locator("#preco").scrollIntoViewIfNeeded(); }],
-    ["home-baixar", "", async (p) => { await p.locator("#baixar").scrollIntoViewIfNeeded(); }],
+    ["home-baixar", "", async (p) => {
+      await p.locator(".fim [data-abrir-baixar]").scrollIntoViewIfNeeded(); await p.locator(".fim [data-abrir-baixar]").click(); await p.waitForTimeout(300);
+      for (const id of ["dl-android", "dl-windows", "dl-mac", "dl-web"]) if (!/^https:/.test((await p.locator("#" + id).getAttribute("href")) || "")) throw new Error("falta o endereço de " + id);
+      await p.locator("#play-protect summary").click();
+    }],
+    ["home-baixar-fecha", "", async (p) => {
+      await p.locator("footer [data-abrir-baixar]").click(); await p.keyboard.press("Escape"); await p.waitForTimeout(200);
+      if (await p.locator("#baixar").isVisible()) throw new Error("Esc não fechou a janela de baixar");
+    }],
+    ["home-sem-vitrine", "", async (p) => {
+      if ((await p.locator('a[href^="vitrine"]').count()) || /Vitrine/.test(await p.locator("body").innerText())) throw new Error("a home ainda cita a Vênus Vitrine");
+    }],
     ["voxix-espera-erro", "voxix.html", async (p) => {
       await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("on", "in", "visivel", "v")));
       await p.locator("#espera").scrollIntoViewIfNeeded();
@@ -468,7 +452,7 @@ export default {
         await p.click("#modo-criar"); await p.locator("#fr-st-pronto").scrollIntoViewIfNeeded();
       }
     }]),
-    ["menu-topo", "", async (p) => {
+    ["menu-topo", "enterprises.html", async (p) => {
       const largura = await p.evaluate(() => window.innerWidth);
       if (largura <= 1000) return; // no celular quem manda são as abas de baixo
       const itens = await p.locator(".topo nav > a:visible, .topo nav > details:visible").count();
@@ -482,16 +466,16 @@ export default {
       if ((await p.locator(".topo details.mn[open]").count()) !== 1) throw new Error("só um menu deveria ficar aberto");
       for (const h of ["gaming.html", "vortex.html", "voxix.html", "velox.html#gaming"]) if (!(await p.locator(`.topo details.mn[open] a[href="${h}"]`).isVisible())) throw new Error("falta na lista de Gaming: " + h);
       await p.click(".topo details.mn:nth-of-type(3) summary");
-      if (!(await p.locator('.topo details.mn[open] a[href="vitrine/"]').isVisible())) throw new Error("a Vitrine não está na lista Grátis");
+      if (!(await p.locator('.topo details.mn[open] a[href="criar/"]').isVisible())) throw new Error("falta Criar meu site na lista Grátis");
     }],
     ["areas-da-suite", "enterprises.html", async (p) => {
       await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("v")));
-      for (const h of ["./", "vyntem.html", "vindex.html", "velox.html#pro", "vitrine/", "pdf/"]) if ((await p.locator(`main a[href="${h}"]`).count()) < 1) throw new Error("a página Enterprises não leva a " + h);
+      for (const h of ["./", "vyntem.html", "vindex.html", "velox.html#pro", "criar/", "pdf/"]) if ((await p.locator(`main a[href="${h}"]`).count()) < 1) throw new Error("a página Enterprises não leva a " + h);
       if ((await p.locator('main a[href="vortex.html"]').count()) !== 0) throw new Error("produto gamer apareceu na área Enterprises");
     }],
     ["gratis-escolha", "gratis.html", async (p) => {
       await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("v")));
-      for (const h of ["vitrine/", "pdf/"]) if (!(await p.locator(`main a[href="${h}"]`).first().isVisible())) throw new Error("a página Grátis não oferece " + h);
+      for (const h of ["pdf/"]) if (!(await p.locator(`main a[href="${h}"]`).first().isVisible())) throw new Error("a página Grátis não oferece " + h);
       if ((await p.locator('.abas-m a[href="gratis.html"]').count()) !== 1) throw new Error("a aba Grátis do celular deveria levar à página gratis.html");
     }],
     ["areas-gaming", "gaming.html", async (p) => {
@@ -522,6 +506,17 @@ export default {
       await p.locator("#fr-resultado").scrollIntoViewIfNeeded();
     }],
     ...["vindex", "vortex", "velox", "vyntem", "voxix", "enterprises", "gaming", "gratis", "quem-somos", "seguranca", "privacidade", "termos", "conta", "proposta", "aprender"].map((n) => pagina(n, `${n}.html`)),
+    ["conta-meu-site", "conta.html?pacote=venus", async (p) => {
+      const responde = (corpo) => (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify(corpo) });
+      await p.route("**/id/conta", responde({ usuario: { nome: "Maria", email: "um-endereco-de-email-bem-comprido@exemplo.com.br" }, licenca: { plano: "teste", testeAindaNaoComecou: true, pacotes: [{ chave: "venus_vindex", precoCentavos: 4990, precoCheioCentavos: 7000, promocao: true }] }, recuperacao: { configurada: true } }));
+      await p.route("**/criador/projeto", responde({ projeto: {}, publicado: true, link: "https://venus-servidor.exemplo.workers.dev/m/cantina-da-maria-bairro-centro", situacao: { noAr: false, pausado: true, apagaEm: Date.UTC(2027, 2, 1, 12) } }));
+      await p.evaluate(() => sessionStorage.setItem("vid", "teste"));
+      await p.reload(); await p.waitForTimeout(900);
+      if (!/pausado/.test(await p.locator("#site-estado").innerText()) || !(await p.locator("#site-abrir").isVisible())) throw new Error("a conta não mostrou o site pausado");
+      if (!/ainda não começaram/.test(await p.locator("#estado").innerText())) throw new Error("a conta não avisou que o teste não começou");
+      if ((await p.locator("#pacotes .plano").count()) !== 3) throw new Error("a conta deveria ter 3 planos");
+      await p.locator("#meu-site").scrollIntoViewIfNeeded();
+    }],
     ["conta-apagar", "conta.html", async (p) => {
       await ESPERA(p);
       await p.evaluate(() => { for (const [id, some] of [["carregando", true], ["deslogado", true], ["logado", false]]) document.getElementById(id).hidden = some; });
@@ -536,15 +531,6 @@ export default {
       if (!(await p.locator(".vv-topo").isVisible()) || !(await p.locator(".vv-rodape").isVisible())) throw new Error("falta o cabeçalho ou o rodapé próprios da Vitrine");
     }],
     pagina("ferramentas-redireciona", "ferramentas.html"),
-    ["home-faixa-aprender", "", async (p) => {
-      const f = p.locator('a.vv-faixa[href="aprender.html"]'); await f.scrollIntoViewIfNeeded();
-      if (!(await f.isVisible())) throw new Error("a faixa Aprender a usar a Vênus não aparece na home");
-    }],
-    ["home-faixa-vitrine", "", async (p) => {
-      const f = p.locator('a.vv-faixa[href$="vitrine/"]'); await f.scrollIntoViewIfNeeded();
-      if (!(await f.isVisible())) throw new Error("a faixa da Vênus Vitrine não aparece na home");
-      if (!/vitrine\/$/.test(await f.getAttribute("href"))) throw new Error("a faixa da Vitrine aponta para o lugar errado");
-    }],
     ["vindex-faixa-pdf", "vindex.html", async (p) => {
       const f = p.locator("a.vv-faixa"); await f.scrollIntoViewIfNeeded();
       if (!(await f.isVisible())) throw new Error("a faixa do Vindex PDF não aparece na página do Vindex");

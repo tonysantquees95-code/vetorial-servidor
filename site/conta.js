@@ -9,7 +9,8 @@
   const m = /[#&]vid=([^&]+)/.exec(location.hash);
   if (m) { guardar(decodeURIComponent(m[1])); history.replaceState(null, "", location.pathname + location.search); }
 
-  $("entrar").href = A.entrar("conta.html");
+  if (Date.now() >= Date.parse("2026-12-13T00:00:00-03:00")) $("teste-novo").hidden = true;
+  $("entrar").href = A.entrar("conta.html" + location.search);
   $("dl-android").href = A.baixarAndroid;
   $("dl-windows").href = A.baixarWindows;
   $("dl-android2").href = A.baixarAndroid;
@@ -22,7 +23,7 @@
   $("dl-vindex-w").href = A.api + "/vindex/windows";
   const escolhido = new URLSearchParams(location.search).get("pacote") || "";
 
-  const NOMES = { venus: "Vênus", venus_vindex: "Vênus + Vindex", venus_vortex: "Vênus + Vortex", completo: "Completo (Vênus + Vindex + Vortex)", vortex: "Vortex", vindex: "Vindex", vindex_vortex: "Vindex + Vortex" };
+  const NOMES = { venus: "Vênus", venus_vindex: "Suíte completa (Vênus + Vindex)", venus_vortex: "Vênus + Vortex", completo: "Completo (Vênus + Vindex + Vortex)", vortex: "Vortex", vindex: "Vindex", vindex_vortex: "Vindex + Vortex" };
   const mostrar = (qual) => { $("carregando").hidden = true; $("deslogado").hidden = qual !== "d"; $("logado").hidden = qual !== "l"; $("sair").hidden = qual !== "l"; };
   async function api(caminho, token) {
     const r = await fetch(A.api + caminho, { headers: { authorization: "Bearer " + token } });
@@ -51,11 +52,27 @@
     const e = $("estado");
     $("liberar").hidden = !(l && l.pagamentoAguardandoLiberacao);
     const pacote = l && l.pacote && NOMES[l.pacote] ? NOMES[l.pacote] : "Vênus";
-    if (!l || l.plano === "sem_loja") { e.className = "aviso"; e.textContent = "Sua conta está pronta. Abra a Vênus e entre para começar o teste grátis."; return; }
+    if (!l || l.plano === "sem_loja") { e.className = "aviso"; e.textContent = "Sua conta está pronta. Abra a Vênus e entre."; return; }
     if (l.plano === "dono") { e.className = "aviso ok"; e.textContent = "Conta do dono da Vetorial Tech: acesso total, sem limites."; $("acoes").hidden = true; return; }
+    if (l.testeAindaNaoComecou && !l.diasPagosRestantes) { e.className = "aviso ok"; e.textContent = "Sua conta está pronta. Os 7 dias grátis ainda não começaram: eles começam na sua primeira entrada na Vênus."; return; }
     if (l.emTeste) { e.className = "aviso ok"; e.innerHTML = `🎁 Você está nos <b>7 dias grátis</b> com Vênus e Vindex: faltam ${Number(l.diasDeTesteRestantes) || 0} dia(s).`; return; }
     if (l.acesso) { e.className = "aviso ok"; e.textContent = `Assinatura ativa: ${pacote}. Faltam ${l.diasPagosRestantes} dia(s) pagos.`; return; }
     e.className = "aviso al"; e.textContent = "O seu período grátis acabou. Escolha um pacote para continuar.";
+  }
+
+  /** O site do "Criar meu site": rascunho, no ar ou pausado (com o prazo em que o projeto ainda fica guardado). */
+  async function meuSite(t) {
+    const e = $("site-estado");
+    try {
+      const r = await api("/criador/projeto", t), s = r.situacao || {};
+      if (!r.projeto) { e.textContent = "Você ainda não montou um site no criador."; return; }
+      $("site-editar").textContent = "Editar meu site";
+      const ate = s.apagaEm ? " O projeto fica salvo até " + new Date(s.apagaEm).toLocaleDateString("pt-BR") + "." : "";
+      if (!r.publicado) { e.textContent = "Seu projeto está salvo e ainda não foi publicado." + ate; return; }
+      e.className = s.noAr ? "aviso ok" : "aviso al";
+      e.textContent = s.noAr ? "Seu site está no ar." + (r.mudancasPendentes ? " Há mudanças salvas que ainda não foram publicadas." : "") : "Seu site está pausado e volta quando você assinar um plano com a Vênus." + ate;
+      const a = $("site-abrir"); a.href = r.link; a.textContent = r.link; $("site-link").hidden = false;
+    } catch (x) { e.textContent = "Não consegui consultar o seu site agora. Abra o criador para ver."; }
   }
 
   function recuperacaoEstado(r) {
@@ -78,6 +95,7 @@
       estado(c.licenca);
       recuperacaoEstado(c.recuperacao);
       precos(c.licenca);
+      meuSite(t);
       document.querySelectorAll("#pacotes .plano").forEach((p) => p.classList.toggle("sel", p.dataset.pacote === escolhido));
       mostrar("l");
     } catch (e) {

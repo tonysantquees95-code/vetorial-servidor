@@ -22,7 +22,7 @@
 
   <div id="deslogado" hidden>
     <h1 style="font-size:34px">Entre com o seu <em>Vetorial ID</em></h1>
-    <p style="color:var(--suave)">Uma conta só para a Vênus no celular, no computador e em outros aparelhos. Novo por aqui? Crie a conta no mesmo lugar e ganhe <b>7 dias grátis</b>.</p>
+    <p style="color:var(--suave)">Uma conta só para a Vênus no celular, no computador e em outros aparelhos. Novo por aqui? Crie a conta no mesmo lugar.<span id="teste-novo"> Cadastros até 12/12/2026 ganham <b>7 dias grátis</b>, que começam na primeira entrada na Vênus.</span></p>
     <a class="btn" id="entrar" href="#">Entrar ou criar conta</a>
   </div>
 
@@ -32,15 +32,20 @@
     <div class="aviso ok" id="estado"></div>
     <div class="aviso al" id="liberar" hidden><b>Pagamento recebido!</b> Para liberar o acesso, abra a Vênus e confirme com o código da verificação em duas etapas.</div>
 
+    <h2 class="s" id="meu-site">Meu site</h2>
+    <div class="aviso" id="site-estado" role="status">Procurando o seu site…</div>
+    <p id="site-link" class="nota" style="overflow-wrap:anywhere" hidden><a id="site-abrir" href="#" target="_blank" rel="noopener"></a></p>
+    <div class="faixa" style="justify-content:flex-start"><a class="btn" id="site-editar" href="criar/">Criar meu site</a></div>
+    <p class="nota">Já tem site ou loja? Continue com o seu: informe o endereço nos ajustes da loja, dentro da Vênus.</p>
+
     <div id="acoes">
       <h2 class="s">Escolha o seu pacote</h2>
-      <p style="color:var(--suave);margin:0">🎁 Os <b>7 dias grátis</b> incluem Vênus e Vindex (o Vortex é grátis para todos). A primeira cobrança só acontece quando o teste acabar. Pagamento mensal recorrente pelo Mercado Pago.</p>
+      <p style="color:var(--suave);margin:0">Os <b>7 dias grátis</b> incluem Vênus e Vindex. Vyntem, Velox e Vortex são gratuitos. Se você assinar antes da primeira entrada, o teste começa na assinatura e a primeira cobrança no cartão fica para depois dos 7 dias. Pagamento pelo Mercado Pago.</p>
       <div class="aviso ok" id="promo" hidden></div>
       <div class="escolha" id="pacotes">
-        <div class="plano" data-pacote="venus"><h3>Vênus</h3><div class="v">R$ 49,90<small>/mês</small></div><button class="btn sec">Assinar</button></div>
-        <div class="plano" data-pacote="venus_vindex"><h3>Vênus + Vindex</h3><div class="v">R$ 70<small>/mês</small></div><button class="btn sec">Assinar</button></div>
-        <div class="plano" data-pacote="completo"><h3>Completo</h3><div class="v"><s style="display:block;font-size:.45em;line-height:1.2;opacity:.6">R$ 100</s><span style="white-space:nowrap">R$ 49,90<small>/mês</small></span></div><button class="btn">Assinar</button></div>
-        <div class="plano" data-pacote="vindex"><h3>Vindex (sem a Vênus)</h3><div class="v">R$ 34,90<small>/mês</small></div><button class="btn sec">Assinar</button></div>
+        <div class="plano" data-pacote="venus_vindex"><h3>Suíte completa</h3><p class="nota">Vênus + Vindex</p><div class="v">R$ 70<small>/mês</small></div><button class="btn">Assinar</button></div>
+        <div class="plano" data-pacote="venus"><h3>Só a Vênus</h3><div class="v">R$ 49,90<small>/mês</small></div><button class="btn sec">Assinar</button></div>
+        <div class="plano" data-pacote="vindex"><h3>Só o Vindex</h3><p class="nota">sem a Vênus</p><div class="v">R$ 34,90<small>/mês</small></div><button class="btn sec">Assinar</button></div>
       </div>
       <p class="nota" id="msg" role="status"></p>
     </div>
@@ -99,13 +104,12 @@
     </div>
     <div class="aviso">Cada imagem de post precisa estar em um endereço público (https). Os produtos da sua vitrine já servem.</div>
 
-    <h2 class="s">4. Não tem loja? Crie a sua pela Vênus</h2>
+    <h2 class="s">4. Não tem site? Crie o seu com a Vênus</h2>
     <div class="passos">
-      <div class="passo"><div><h4>Monte a identidade</h4><p>Crie o logo, escolha a cor e o nome. A vitrine usa tudo isso.</p></div></div>
-      <div class="passo"><div><h4>Cadastre produtos e estoque</h4><p>Preço, foto e quantidade. A vitrine mostra só o que está disponível.</p></div></div>
-      <div class="passo"><div><h4>Defina o WhatsApp dos pedidos</h4><p>Em <b>Vitrine e links curtos › Personalizar</b>. É para lá que os pedidos vão.</p></div></div>
-      <div class="passo"><div><h4>Conecte o pagamento</h4><p>Coloque a chave do <b>Mercado Pago</b> ou a InfiniteTag da <b>InfinitePay</b>. A Vênus gera links de pagamento, Pix e QR Code para cobrar seus clientes.</p></div></div>
-      <div class="passo"><div><h4>Divulgue o link</h4><p>Abra a vitrine, copie o link e compartilhe. Dá para criar links curtos e um cartão de visita com QR Code.</p></div></div>
+      <div class="passo"><div><h4>Escolha um dos 5 modelos</h4><p>Comida, Moda, Beleza, Serviços ou Loja de Produtos, com catálogo de exemplo.</p></div></div>
+      <div class="passo"><div><h4>Deixe com a sua cara</h4><p>Textos, catálogo, logo, cores e o WhatsApp que recebe os pedidos.</p></div></div>
+      <div class="passo"><div><h4>Entre na Vênus e publique</h4><p>Confira preços, itens e fotos, publique e divulgue o link.</p></div></div>
+      <div class="passo"><div><h4>Conecte o pagamento</h4><p>Na Vênus, ligue o <b>Mercado Pago</b> ou a <b>InfinitePay</b> para gerar cobranças para os seus clientes.</p></div></div>
     </div>
 
     <h2 class="s">5. Já tem loja?</h2>
@@ -115,7 +119,7 @@
     <details id="apagar-caixa">
       <summary class="btn sec">Quero apagar a minha conta</summary>
       <div class="aviso al">
-        <p style="margin-top:0"><b>Não tem como desfazer.</b> Saem a conta e os dados dela em todos os apps da Vetorial Tech: o que foi sincronizado, arquivos e saves na nuvem, cofre, mensagens do Voxix, sua loja (com os produtos, a agenda e os clientes cadastrados nela), o site, o catálogo e os links curtos.</p>
+        <p style="margin-top:0"><b>Não tem como desfazer.</b> Saem a conta e os dados dela em todos os apps da Vetorial Tech: o que foi sincronizado, arquivos e saves na nuvem, cofre, mensagens do Voxix, sua loja (com os produtos, a agenda e os clientes cadastrados nela), os seus sites (com as fotos), o catálogo e os links curtos.</p>
         <p style="margin-bottom:0">Ficam os registros de pagamento, que precisamos guardar, e um código embaralhado que impede repetir o teste grátis. Comunidade do Voxix criada por você passa para o membro mais antigo. O que está salvo só no seu aparelho continua nele.</p>
       </div>
       <form id="apagar-form" class="faixa" style="gap:10px;flex-direction:column;align-items:stretch" autocomplete="off">
@@ -131,6 +135,6 @@
 <footer><div class="wrap"><b>VETORIAL TECH</b><br><small><a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos e reembolso</a> · <a href="mailto:vetorialtech.dev@gmail.com">vetorialtech.dev@gmail.com</a></small></div></footer>
 <script src="config.js"></script>
 <script src="baixar.js" defer></script>
-<script src="conta.js?v=2"></script>
+<script src="conta.js?v=3"></script>
 </body>
 </html>
