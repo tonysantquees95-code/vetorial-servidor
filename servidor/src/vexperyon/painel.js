@@ -37,7 +37,8 @@ nav{position:absolute;z-index:6;top:8px;bottom:8px;left:8px;display:flex;border:
 .at i{display:grid;place-items:center;width:44px;height:44px;border-radius:15px;border:1px solid var(--b);background:#ffffff0f;color:var(--t)}
 .at:first-of-type i{border:0;background:linear-gradient(135deg,var(--c),var(--v));color:#04101c}
 .vert{margin-top:auto;writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#8296bb}
-nav svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav svg.ponte{width:38px;height:38px;fill:initial;stroke:none}
+nav svg:not(.ponte){flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @container (max-height:430px){.vert{display:none}.bi{min-height:34px;margin:2px 0}}
 .cartao{background:linear-gradient(180deg,#ffffff0f,#ffffff05),#0a0d14a6;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--b);border-radius:16px;padding:14px;margin-bottom:12px}
 h2{font-size:16px;margin-bottom:6px}p{color:var(--s);font-size:13px;line-height:1.45}
@@ -252,10 +253,11 @@ const semAcento=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase
 let busca="";
 function itensDoMenu(){const q=semAcento(busca.trim());const g=SECOES.map(([t,l])=>[t,l.filter(([,n])=>semAcento(n).includes(q))]).filter(([,l])=>l.length);
  return g.length?g.map(([t,l])=>h("div",null,h("div",{class:"btit"},t),l.map(([i,n])=>h("button",{class:"bi","aria-current":aba===i?"page":null,onclick:()=>{busca="";ir(i)}},icone(i),n)))):[h("div",{class:"btit"},"Nenhuma área")]}
+function marcaDoMenu(){const m=$("header .ponte").cloneNode(true);for(const x of m.querySelectorAll("defs,.dado"))x.remove();return m}
 function montarMenu(){
  const lista=h("div",{class:"bl"},itensDoMenu()),campo=h("input",{class:"busca",placeholder:"Ir para…","aria-label":"Procurar uma área"});campo.value=busca;campo.oninput=()=>{busca=campo.value;lista.replaceChildren(...itensDoMenu())};
  const atalho=(ic,n,f)=>h("button",{class:"at",onclick:f},h("i",null,icone(ic)),n),atual=SECOES.flatMap(s=>s[1]).find(x=>x[0]===aba);
- $("#menu").replaceChildren(h("div",{class:"bm"},h("div",{class:"bt"},h("div",null,h("b",null,"Vexperyon"),h("small",null,"Vetorial Tech")),h("button",{class:"fecha","aria-label":"Fechar menu",onclick:()=>menu(false)},"✕")),campo,lista),
+ $("#menu").replaceChildren(h("div",{class:"bm"},h("div",{class:"bt"},marcaDoMenu(),h("div",null,h("b",null,"Vexperyon"),h("small",null,"Vetorial Tech")),h("button",{class:"fecha","aria-label":"Fechar menu",onclick:()=>menu(false)},"✕")),campo,lista),
   h("div",{class:"tr",role:"group","aria-label":"Atalhos"},atalho("inicio","Testar",()=>ir("inicio")),atalho("historico","Atualizar",()=>{menu(false);atualizar()}),h("span",{class:"vert","aria-hidden":"true"},atual?atual[1]:"")))}
 function desenhar(){
  $("#menu").hidden=!dentro;$("#sair").hidden=!dentro;$("#abre").hidden=!dentro;
