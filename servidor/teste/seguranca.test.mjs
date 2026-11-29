@@ -38,11 +38,18 @@ const barrado = (s) => s === 401 || s === 403 || s === 404;
 
 test("áreas de administração: sem login e com conta comum são barradas", async () => {
   const { env, atacante } = await duasContas();
-  for (const p of ["/dev/usuarios", "/dev/alertas", "/dev/feedback", "/dev/visitas?dias=7", "/dev/assinaturas", "/dev/manual?projeto=venus", "/dev/cofre", "/dev/vexperyon/rodadas", "/dev/vexperyon/rodadas/1/01.png", "/dev/fases", "/id/github"]) {
+  for (const p of ["/dev/usuarios", "/dev/alertas", "/dev/feedback", "/dev/visitas?dias=7", "/dev/assinaturas", "/dev/manual?projeto=venus", "/dev/cofre", "/dev/vexperyon/rodadas", "/dev/vexperyon/rodadas/1/01.png", "/dev/vexperyon/testar", "/dev/fases", "/id/github"]) {
     assert.ok(barrado((await chamar(env, "GET", p)).s), `${p} sem login`);
     assert.ok(barrado((await chamar(env, "GET", p, { t: atacante })).s), `${p} com conta comum`);
   }
   assert.ok(barrado((await chamar(env, "DELETE", "/dev/fases/1", { t: atacante })).s));
+  // botão "Testar" do Vexperyon: usa uma chave que escreve no GitHub, então só o administrador pode chamar
+  env.VEXPERYON_ACTIONS_TOKEN = "chave-de-teste";
+  for (const t of [undefined, atacante]) {
+    const r = await chamar(env, "POST", "/dev/vexperyon/testar", { t, corpo: { app: "vindex" } });
+    assert.ok(barrado(r.s), "pedir teste sem ser administrador");
+    assert.ok(!r.tx.includes("chave-de-teste"));
+  }
 });
 
 test("backup das chaves de assinatura: sem login e com conta comum nada exporta nem restaura", async () => {

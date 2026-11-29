@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { bancoDeTeste } from "./d1.mjs";
 import { tratarVexperyon, listarRodadas, lerArquivo, REGRAS_OIDC, MAX_ARQUIVO } from "../src/vexperyon/resultados.js";
+import { situacaoDoTeste, pedirTeste } from "../src/vexperyon/testar.js";
 import { verificarOidc, EMISSOR, PUBLICO } from "../src/ci/assinatura.js";
 
 process.removeAllListeners("warning");
@@ -64,4 +65,25 @@ test("vexperyon: a página do painel abre sem dados, com CSP fechada, e não ace
   for (const regra of ["default-src 'none'", "connect-src 'self'", "frame-ancestors 'none'"]) assert.ok(csp.includes(regra), regra);
   new Function(/<script[^>]*>([\s\S]*)<\/script>/.exec(html)[1]); // o script da página não tem erro de sintaxe
   assert.equal((await tratarVexperyon(new Request(url, { method: "POST" }), env, url, url.pathname)).status, 405);
+});
+
+test("vexperyon: o botão Testar só aceita app da lista, usa a chave própria e não repassa nada do GitHub", async () => {
+  const chamadas = [];
+  const github = (status) => async (url, o) => { chamadas.push({ url, o }); return new Response(status === 204 ? null : "detalhe interno chave-secreta", { status }); };
+  const env = { VEXPERYON_ACTIONS_TOKEN: "chave-secreta", GITHUB_TOKEN: "so-leitura" };
+  assert.deepEqual(situacaoDoTeste({ GITHUB_TOKEN: "so-leitura" }).pronto, false);
+  assert.equal(situacaoDoTeste(env).pronto, true);
+  assert.ok(!JSON.stringify(situacaoDoTeste(env)).includes("chave-secreta"));
+
+  for (const app of ["", "todos", "vindex; rm", "../x", undefined]) await assert.rejects(pedirTeste(env, { app }, github(204)), (e) => e.status === 400);
+  await assert.rejects(pedirTeste({ GITHUB_TOKEN: "so-leitura" }, { app: "vindex" }, github(204)), (e) => e.status === 503);
+  assert.equal(chamadas.length, 0);
+
+  assert.deepEqual(await pedirTeste(env, { app: "velox" }, github(204)), { ok: true, app: "velox" });
+  assert.equal(chamadas[0].url, "https://api.github.com/repos/tonysantquees95-code/vexperyon/actions/workflows/laboratorio.yml/dispatches");
+  assert.equal(chamadas[0].o.headers.authorization, "Bearer chave-secreta");
+  assert.deepEqual(JSON.parse(chamadas[0].o.body), { ref: "main", inputs: { app: "velox" } });
+
+  for (const s of [401, 403, 404, 422, 500]) await assert.rejects(pedirTeste(env, { app: "vindex" }, github(s)), (e) => e.status === 502 && !e.message.includes("chave-secreta") && !e.message.includes("detalhe"));
+  await assert.rejects(pedirTeste(env, { app: "vindex" }, async () => { throw new Error("rede chave-secreta"); }), (e) => e.status === 502 && !e.message.includes("chave-secreta"));
 });

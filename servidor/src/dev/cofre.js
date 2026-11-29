@@ -168,7 +168,7 @@ export async function historico(env, limite = 30) {
 }
 
 // ------------------------------------------------------------------ importação dos segredos do GitHub
-const IGNORAR = new Set(["GITHUB_TOKEN", "CHAVE_COFRE"]);
+const IGNORAR = new Set(["GITHUB_TOKEN", "CHAVE_COFRE", "VEXPERYON_ACTIONS_TOKEN"]);
 const sha = async (t) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 /** Gera um código de uso único (15 min) para o workflow de importação. Só o hash fica guardado. */
