@@ -114,6 +114,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if('seguir' in d)seguir(b);
  else if('entrar' in d)entrar();
  else if('sair' in d)sair();
+ else if(d.antigo)abrirAntigo(d.antigo);
  else if('publicar' in d)publicar(b);
  else if('conhecer' in d){volta=b;apresentar();}
  else if('jaentrei' in d)jaEntrei();
@@ -141,7 +142,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
 /* ---------- conta, salvar e publicar ---------- */
 const API=window.VENUS.api;
 const CHAVE='criar.token';
-let token='',estado=null,conferi=false,ultimoSalvo='',fila=Promise.resolve(),relogio=0,recado='',noApp=false;
+let token='',estado=null,conferi=false,ultimoSalvo='',fila=Promise.resolve(),relogio=0,recado='',noApp=false,lojaDoApp='';
 const guardado=k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}};
 const guardar=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k);}catch(e){}};
 const avisar=t=>{$('#estado').textContent=t;};
@@ -179,13 +180,13 @@ function sair(){token='';estado=null;ultimoSalvo='';guardar(CHAVE,'');location.r
 async function iniciar(){
  /* o token que a Vênus (ou o login) manda fica depois do # e sai do endereço na hora */
  const h=new URLSearchParams(location.hash.slice(1)),doApp=h.get('t'),doLogin=h.get('vid');
- noApp=!!doApp;if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+ noApp=!!doApp;lojaDoApp=/^[a-f0-9]{6,32}$/.test(h.get('l')||'')?h.get('l'):'';if(location.hash)history.replaceState(null,'',location.pathname+location.search);
  token=doApp||doLogin||guardado(CHAVE)||(location.origin===new URL(API,location.href).origin?guardado('vid_token'):'');
  tudo();if(!token)return;if(doLogin)guardar(CHAVE,token);
  avisar('Abrindo o seu projeto…');
  try{if(await carregar())s.etapa=FIM;else if(noApp||doLogin)s.etapa=2;tudo();}catch(e){avisar(e.message);tudo();}}
 function etapaConta(){const r='<p id="recado" role="alert">'+esc(recado)+'</p>';
- if(estado)return '<p>Você entrou como <b>'+esc(estado.conta.email)+'</b>. O projeto é salvo nessa conta.</p><button class="bt" data-sair>Entrar com outra conta</button>'+r;
+ if(estado)return '<p>Você entrou como <b>'+esc(estado.conta.email)+'</b>. O projeto é salvo nessa conta.</p>'+(noApp?'':'<button class="bt" data-sair>Entrar com outra conta</button>')+r;
  return '<p>Uma conta para guardar o projeto e abrir na Vênus. Se você já tem, é só entrar.</p><p>Criar o site pela página <b>não começa</b> os 7 dias de teste.</p>'+r;}
 const data=t=>new Date(t).toLocaleDateString('pt-BR');
 const digitos=t=>String(t).replace(/\D/g,'').length;
@@ -247,7 +248,11 @@ document.addEventListener('change',e=>{const k=e.target.dataset.envio,f=e.target
   catch(err){erroEnvio(err.message);}};im.src=u;});
 /* ---------- telas do criador ---------- */
 function ferr(){$('#ferr').innerHTML='<b>Prévia ao vivo</b>'+op('ver','celular',s.ver==='celular','Celular')+op('ver','computador',s.ver==='computador','Computador')+'<button class="op" data-cheio aria-pressed="false">'+(document.body.classList.contains('cheio')?'Voltar':'Ampliar')+'</button>';}
-function opcoes(manter){const o=$('#opcoes'),y=o.scrollTop;o.innerHTML='<h1>'+ETAPAS[s.etapa][0]+'</h1>'+ETAPAS[s.etapa][1]();o.scrollTop=manter?y:0;
+/* dentro da Vênus, quem tem site das versões anteriores continua chegando ao editor dele */
+function sitesAntigos(){const a=estado&&estado.antigos;if(!noApp||!a||!(a.meuSite||a.vitrine)||(s.etapa!==2&&s.etapa!==FIM))return '';
+ return '<div class="aviso"><b>Você já tem um site da versão anterior.</b> Ele continua no ar, do jeito que está.<div class="acoes">'+(a.meuSite?'<button class="bt" data-antigo="meu">Editar o Meu site</button>':'')+(a.vitrine?'<button class="bt" data-antigo="vitrine">Editar o outro site</button>':'')+'</div></div>';}
+function abrirAntigo(qual){location.href=(qual==='meu'?'../site/editor':'../vitrine/')+'#t='+encodeURIComponent(token)+(lojaDoApp?'&l='+lojaDoApp:'')+(qual==='meu'?'':'&app=venus');}
+function opcoes(manter){const o=$('#opcoes'),y=o.scrollTop;o.innerHTML='<h1>'+ETAPAS[s.etapa][0]+'</h1>'+ETAPAS[s.etapa][1]()+sitesAntigos();o.scrollTop=manter?y:0;
  const botao=s.etapa===FIM?rotuloFinal()?.[1]:s.etapa===1&&!estado?'Entrar com Vetorial ID':s.etapa===0?'Começar':'Continuar';
  $('#rodape').innerHTML=(s.etapa?'<button class="bt" data-voltar>Voltar</button>':'')+(botao?'<button class="bt forte" data-seguir>'+botao+'</button>':'');
  $('#rodape').hidden=!$('#rodape').innerHTML;

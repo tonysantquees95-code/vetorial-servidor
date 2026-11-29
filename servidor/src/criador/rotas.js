@@ -29,6 +29,12 @@ async function lojaDaConta(env, usuario) {
   if (!usuario?.loja) return null;
   return comPrivilegios(env, await env.DB.prepare("SELECT * FROM lojas WHERE id = ?").bind(usuario.loja).first());
 }
+/** Esta conta tem site feito nas versões anteriores? Eles continuam no ar; o criador só mostra o caminho para editar. */
+async function sitesAntigos(env, usuario) {
+  const vitrine = await env.DB.prepare("SELECT 1 AS x FROM sites_vitrine WHERE usuario = ?").bind(usuario.id).first();
+  const meu = usuario.loja ? await env.DB.prepare("SELECT 1 AS x FROM site_config WHERE loja IN (SELECT id FROM lojas WHERE id = ? OR matriz = ?) LIMIT 1").bind(usuario.loja, usuario.loja).first() : null;
+  return { meuSite: !!meu, vitrine: !!vitrine };
+}
 const temVenus = (loja, agora) => !!loja && acessoLiberado(loja, agora);
 /** Quando o projeto pode ser apagado: 90 dias depois do fim do acesso (ou da última vez que foi salvo, o que for mais tarde). */
 export const apagaEm = (loja, atualizado) => Math.max(loja?.trial_fim || 0, loja?.ativo_ate || 0, atualizado || 0) + DIAS_GUARDADO * DIA;
@@ -42,6 +48,7 @@ async function resumo(env, usuario, l, origem, agora) {
     publicado, link: publicado ? `${origem}/m/${l.slug}` : null,
     mudancasPendentes: publicado && l.no_ar !== l.dados,
     conta: { email: usuario.email, nome: usuario.nome },
+    antigos: await sitesAntigos(env, usuario),
     situacao: {
       entrouNaVenus: !!usuario.entrou_venus, venus, testeAindaNaoComecou: !!loja?.teste_pendente,
       noAr: publicado && venus, pausado: publicado && !venus,

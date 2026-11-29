@@ -189,3 +189,17 @@ test("tela do criador: CSP sem script solto e nada pronto de fora vira HTML", ()
   // o token que chega pelo endereço sai dele na hora
   assert.ok(js.includes("history.replaceState"));
 });
+
+test("sites antigos: o criador só avisa a própria conta, para ela continuar editando", async () => {
+  const env = ENV(), a = await conta(env), b = await conta(env, "bia@exemplo.com");
+  await entrarNaVenus(env, a);
+  await entrarNaVenus(env, b);
+  const ver = async (c) => (await chamar(env, "GET", "/criador/projeto", { c })).j.antigos;
+  assert.deepEqual(await ver(a), { meuSite: false, vitrine: false });
+  const { loja } = await env.DB.prepare("SELECT loja FROM usuarios WHERE id = ?").bind(a.id).first();
+  assert.ok(loja);
+  await env.DB.prepare("INSERT INTO site_config (loja, dados, atualizado) VALUES (?, '{}', ?)").bind(loja, T0).run();
+  await env.DB.prepare("INSERT INTO sites_vitrine (id, usuario, slug, nome, whats, criado, atualizado) VALUES ('s1', ?, 'antigo-da-ana', 'Ana', '5551999998888', ?, ?)").bind(a.id, T0, T0).run();
+  assert.deepEqual(await ver(a), { meuSite: true, vitrine: true });
+  assert.deepEqual(await ver(b), { meuSite: false, vitrine: false });
+});
