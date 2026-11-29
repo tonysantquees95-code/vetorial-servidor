@@ -25,6 +25,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-11-29 | Instagram da Vetorial Tech: fila com aprovação, publicação (foto, Reels, story) e métricas pela API oficial; token cifrado | `servidor/src/dev/instagram.js`, migração `0055`, rotas `/dev/instagram*` |
 | 2026-11-29 | Apagar conta com cobrança automática: a mensagem agora manda pedir o cancelamento por e-mail (igual aos Termos). O sistema só consulta a cobrança: quem cancela no Mercado Pago é o administrador. | `servidor/src/id/conta.js` |
 | 2026-11-29 | **Site novo da Vetorial Tech** no ar (`site/index.html`, `home.css`, `home.js`): modelos de site, suíte, planos (Vênus, Suíte, Vindex) e janela de download. A "Vênus Vitrine" saiu dos menus (os sites antigos continuam em `/vitrine/`). Conta ganhou "Meu site". Termos e privacidade falam da pausa e dos 90 dias. | `site/`, `teste-visual/` |
 | 2026-11-29 | Emojis das páginas do site trocados por ícones de traço (Lucide, licença em site/icones-lucide-LICENCA.txt). |

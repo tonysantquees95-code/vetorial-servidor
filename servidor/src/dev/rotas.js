@@ -11,6 +11,7 @@ import { ErroId, encerrarSessao, removerDispositivo, tokenDoPedido, validarSessa
 import { verificar } from "../id/jwt.js";
 import { ErroLoja } from "../loja/lojas.js";
 import { TABELA } from "../ia/roteador.js";
+import * as ig from "./instagram.js";
 import { ehAdmin, criarAdmin, emailAdmin, entrarAdmin, exigirAdmin } from "./admin.js";
 import { PROJETOS, REPO_VALIDO, apksDoProjeto, buildsDoRepo, falhaDosBuilds, falhaDasVersoes, estadoGeral, linkDoApk, progressoDoBuild, listaDeVersoes, metricasDoRepo } from "./github.js";
 import { bi, esquecerProvedores, listarTrafego } from "./uso.js";
@@ -272,6 +273,13 @@ export async function tratarDev(req, env, url, caminho) {
       return json(await cofre.importar(env, d.codigo, d.segredos, { sobrescrever: d.sobrescrever === true, origem: d.origem }, agora));
     }
     const ctx = await exigirAdmin(env, req, agora);
+    if (caminho === "/dev/instagram" && req.method === "GET") return json(await ig.resumo(env));
+    if (caminho === "/dev/instagram/conta" && req.method === "POST") return json(await ig.conectar(env, await corpo(req)));
+    if (caminho === "/dev/instagram/conta" && req.method === "DELETE") return json(await ig.desconectar(env));
+    if (caminho === "/dev/instagram/posts" && req.method === "POST") return json(await ig.importar(env, await corpo(req)), 201);
+    if (caminho === "/dev/instagram/metricas" && req.method === "POST") return json(await ig.atualizarMetricas(env));
+    const igp = /^\/dev\/instagram\/posts\/(\d{1,10})$/.exec(caminho);
+    if (igp && req.method === "POST") return json(await ig.agir(env, igp[1], await corpo(req)));
     if (caminho === "/dev/eu" && req.method === "GET") return json({ email: ctx.usuario.email, nome: ctx.usuario.nome, papel: "superadmin", sessao: ctx.sessao });
     if (caminho === "/dev/sair" && req.method === "POST") { await encerrarSessao(env, ctx.usuario.id, ctx.sessao, "saiu"); return json({ ok: true }); }
     if (caminho === "/dev/painel" && req.method === "GET") return json(await painel(env, { projeto: url.searchParams.get("projeto") || "", rapido: url.searchParams.get("rapido") === "1" }));

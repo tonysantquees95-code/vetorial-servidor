@@ -59,6 +59,7 @@ import { limpezaDeSessoes } from "./id/conta.js";
 import { ehRotaDev, tratarDev } from "./dev/rotas.js";
 import { limparTrafego, registrarTrafego, registrarUso } from "./dev/uso.js";
 import { publicarVencidos } from "./loja/publicar.js";
+import { rodarInstagram } from "./dev/instagram.js";
 import { appConhecido, escolherVersao } from "./atualizacao.js";
 import { comPrazo } from "./prazo.js";
 
@@ -157,6 +158,7 @@ export default {
   async scheduled(evento, env) {
     if (evento.cron === "*/10 * * * *") { // posts agendados da Central de Marketing
       await publicarVencidos(env);
+      try { await rodarInstagram(env); } catch (e) { console.error("instagram", e); }
       try { await verificarAlertas(env); } catch (e) { console.error("alertas", e); }
       return;
     }
