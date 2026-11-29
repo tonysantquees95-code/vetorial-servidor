@@ -25,6 +25,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-11-29 | Vexperyon com app próprio: atualização, Painel Dev, atalhos `/vexperyon/android` e `/windows`, painel com atualização por dentro; a chave de assinatura dele só sai para o fluxo `app.yml` | `ci/assinatura.js`, `atualizacao.js`, `vexperyon/painel.js` |
 | 29/11/2026 | Menu trocado pelo padrão da suíte (modelo: Painel Dev, `barra.css`): grupos, Ir para, item encaixado no trilho de atalhos | menu |
 | 29/11/2026 | Painel do Vexperyon: botão Testar (só administrador; precisa do segredo `VEXPERYON_ACTIONS_TOKEN`: token fine-grained só do repositório vexperyon, permissão Actions de leitura e escrita), PDF para o Claude montado no aparelho e visual padrão da suíte | `servidor/src/vexperyon/`, `servidor.yml` |
 | 2026-11-29 | Instagram da Vetorial Tech: fila com aprovação, publicação (foto, Reels, story) e métricas pela API oficial; token cifrado | `servidor/src/dev/instagram.js`, migração `0055`, rotas `/dev/instagram*` |

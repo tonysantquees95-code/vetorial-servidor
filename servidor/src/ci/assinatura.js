@@ -6,11 +6,13 @@ import { cifrar, decifrar } from "../loja/cripto.js";
 import { comPrazo } from "../prazo.js";
 
 export const ehRotaCi = (c) => c === "/ci/assinatura";
-export const REPOS_PERMITIDOS = ["tonysantquees95-code/vetorial-dev-center", "tonysantquees95-code/Vindex-", "tonysantquees95-code/Vortex", "tonysantquees95-code/velox-gaming-search", "tonysantquees95-code/Vetorial-Drive", "tonysantquees95-code/voxix", "tonysantquees95-code/Vyntem", "tonysantquees95-code/v-space", "tonysantquees95-code/vetogoshi"];
+export const REPOS_PERMITIDOS = ["tonysantquees95-code/vetorial-dev-center", "tonysantquees95-code/Vindex-", "tonysantquees95-code/Vortex", "tonysantquees95-code/velox-gaming-search", "tonysantquees95-code/Vetorial-Drive", "tonysantquees95-code/voxix", "tonysantquees95-code/Vyntem", "tonysantquees95-code/v-space", "tonysantquees95-code/vetogoshi", "tonysantquees95-code/vexperyon"];
 // O repositório do Vindex hoje se chama "Vindex", mas a chave de assinatura já guardada está sob "Vindex-": o apelido leva a ela (outra chave impediria atualizar por cima do app instalado).
 export const APELIDOS = { "tonysantquees95-code/vindex": "tonysantquees95-code/Vindex-" };
 export const EMISSOR = "https://token.actions.githubusercontent.com";
 export const PUBLICO = "venus-assinatura";
+// Repositório que também roda outras coisas (o laboratório do Vexperyon): a chave só sai para o fluxo que compila o app.
+export const FLUXO_EXIGIDO = { "tonysantquees95-code/vexperyon": "/.github/workflows/app.yml@refs/heads/main" };
 const EVENTOS = ["push", "workflow_dispatch", "schedule"];
 
 const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -36,6 +38,8 @@ export async function verificarOidc(token, chaves, agora = Date.now() / 1000, re
     const nomeLower = String(c.repository || "").toLowerCase();
     const permitido = repos.find((r) => r.toLowerCase() === nomeLower) ?? apelidos[nomeLower];
     if (!permitido || c.ref !== "refs/heads/main" || !EVENTOS.includes(c.event_name)) return null;
+    const fluxo = publico === PUBLICO ? FLUXO_EXIGIDO[permitido] : undefined;
+    if (fluxo && String(c.job_workflow_ref || "").toLowerCase() !== (permitido + fluxo).toLowerCase()) return null;
     return { repo: permitido, ref: c.ref, evento: c.event_name };
   } catch {
     return null;

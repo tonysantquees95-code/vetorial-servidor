@@ -2,8 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { bancoDeTeste } from "./d1.mjs";
 import { tratarVexperyon, listarRodadas, lerArquivo, REGRAS_OIDC, MAX_ARQUIVO } from "../src/vexperyon/resultados.js";
+import { escolherVersao } from "../src/atualizacao.js";
+import { PROJETOS } from "../src/dev/github.js";
+import { ehAtalho, responderAtalho } from "../src/atalhos.js";
 import { situacaoDoTeste, pedirTeste } from "../src/vexperyon/testar.js";
-import { verificarOidc, EMISSOR, PUBLICO } from "../src/ci/assinatura.js";
+import { verificarOidc, EMISSOR, PUBLICO, REPOS_PERMITIDOS } from "../src/ci/assinatura.js";
 
 process.removeAllListeners("warning");
 const b64u = (u8) => Buffer.from(u8).toString("base64url");
@@ -28,7 +31,11 @@ test("vexperyon: só o laboratório envia, e o token dele não serve para a chav
     assert.equal(await enviar(env, q, "x", await token(ruim)), 403);
   assert.equal(await enviar(env, q, "x", "lixo"), 403);
   assert.equal(await verificarOidc(await token(), [jwk], AGORA), null);
-  assert.equal(await verificarOidc(await token({ aud: PUBLICO }), [jwk], AGORA), null);
+  assert.equal(await verificarOidc(await token({ aud: PUBLICO }), [jwk], AGORA), null, "sem dizer o fluxo, sem chave");
+  const fluxo = (nome, ramo = "refs/heads/main") => ({ aud: PUBLICO, job_workflow_ref: `tonysantquees95-code/vexperyon/.github/workflows/${nome}@${ramo}` });
+  assert.equal(await verificarOidc(await token(fluxo("laboratorio.yml")), [jwk], AGORA), null, "o laboratório nunca recebe a chave dos APKs");
+  assert.equal(await verificarOidc(await token(fluxo("app.yml", "refs/heads/outro")), [jwk], AGORA), null);
+  assert.ok(await verificarOidc(await token(fluxo("app.yml")), [jwk], AGORA), "só a compilação do app");
   assert.ok(await verificarOidc(await token(), [jwk], AGORA, REGRAS_OIDC));
 });
 
@@ -86,4 +93,19 @@ test("vexperyon: o botão Testar só aceita app da lista, usa a chave própria e
 
   for (const s of [401, 403, 404, 422, 500]) await assert.rejects(pedirTeste(env, { app: "vindex" }, github(s)), (e) => e.status === 502 && !e.message.includes("chave-secreta") && !e.message.includes("detalhe"));
   await assert.rejects(pedirTeste(env, { app: "vindex" }, async () => { throw new Error("rede chave-secreta"); }), (e) => e.status === 502 && !e.message.includes("chave-secreta"));
+});
+
+test("vexperyon: os apps próprios aparecem na atualização, no Painel Dev e nos atalhos", async () => {
+  for (const [app, arquivo] of [["vexperyon-android", "Vexperyon.apk"], ["vexperyon-windows", "VexperyonSetup.exe"]]) {
+    const v = escolherVersao([{ tag_name: "1.3", assets: [{ name: arquivo }] }, { tag_name: "1.9", assets: [{ name: "outro.zip" }] }], app);
+    assert.equal(v.numero, 3);
+    assert.ok(PROJETOS.find((p) => p.id === "vexperyon").apks.some((a) => a.app === app));
+  }
+  for (const plataforma of ["android", "windows"]) {
+    assert.ok(ehAtalho(`/vexperyon/${plataforma}`));
+    const url = new URL(`https://x/vexperyon/${plataforma}`);
+    assert.equal(responderAtalho(url, url.pathname).headers.get("location"), `https://x/atualizacao?app=vexperyon-${plataforma}&baixar=1`);
+  }
+  assert.equal(ehAtalho("/vexperyon"), false, "o endereço do painel não vira atalho");
+  assert.ok(REPOS_PERMITIDOS.includes("tonysantquees95-code/vexperyon"));
 });

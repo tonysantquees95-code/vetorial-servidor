@@ -88,6 +88,9 @@ textarea{width:100%;height:150px;margin-top:8px;background:var(--p2);color:var(-
 .sair{margin-left:auto;background:var(--p2);border:1px solid var(--b);border-radius:12px;padding:7px 12px;font-size:12px}
 .demo+.sair{margin-left:0}
 .rodada{margin-bottom:8px}
+.barra-atu{width:100%;height:10px;margin-top:10px;accent-color:var(--c)}
+.entrar .cartao .principal{margin-top:10px}
+form.entrar{margin-bottom:12px}
 @container (min-width:900px){.casca.fora main{grid-column:1/3}}`;
 
 export const CORPO = (selo = "") => `<div class="casca">
@@ -109,7 +112,10 @@ const ICON={inicio:["M7 5l12 7-12 7z"],rodada:["M4 4h16v16H4z","M8 12l3 3 5-6"],
 const $=s=>document.querySelector(s);
 function h(tag,props,...filhos){const e=document.createElement(tag);for(const [k,v] of Object.entries(props||{})){if(v===false||v==null)continue;if(k==="class")e.className=v;else if(k==="onclick"||k==="onsubmit")e[k]=v;else e.setAttribute(k,v===true?"":v)}for(const f of filhos.flat())if(f!=null&&f!==false)e.append(f);return e}
 function guardar(onde,chave,valor){try{const g=window[onde];if(valor===undefined)return g.getItem(chave);if(valor===null)g.removeItem(chave);else g.setItem(chave,valor)}catch{return null}}
-let token=DEMO?null:guardar("sessionStorage","vx.token"), dentro=!!token, aba="inicio", rodadas=[], atual=null, dados=null, sel=0, aviso="", carregando=false, vez=0, geracao=0;
+// nos apps próprios (Android e Windows) existe uma ponte para atualizar por dentro e entregar o PDF
+const ANDROID=!DEMO&&window.VexperyonAndroid||null, TAURI=!DEMO&&!ANDROID&&window.__TAURI__&&window.__TAURI__.core||null, NOAPP=!!(ANDROID||TAURI);
+const COFRE=NOAPP?"localStorage":"sessionStorage";
+let token=DEMO?null:guardar(COFRE,"vx.token"), dentro=!!token, aba="inicio", rodadas=[], atual=null, dados=null, sel=0, aviso="", carregando=false, vez=0, geracao=0;
 const fotos=new Map();
 let testApp="vindex", prontoTestar=null, pedindo=false, recado="", pdf=null, menuAberto=false;
 function soltarPdf(){if(pdf&&pdf.url)URL.revokeObjectURL(pdf.url);pdf=null}
@@ -148,13 +154,13 @@ async function atualizar(){
  catch(e){if(minha!==geracao||sessaoCaiu(e,!DEMO))return;carregando=false;aviso=e.message;desenhar()}}
 async function sair(noServidor,motivo){
  if(noServidor&&!DEMO)pedir("/dev/sair",{method:"POST"}).catch(()=>{});
- vez++;geracao++;token=null;dentro=false;guardar("sessionStorage","vx.token",null);limparFotos();soltarPdf();recado="";pedindo=false;prontoTestar=null;menu(false);rodadas=[];atual=dados=null;aba="inicio";carregando=false;aviso=motivo||"";desenhar()}
+ vez++;geracao++;token=null;dentro=false;guardar(COFRE,"vx.token",null);limparFotos();soltarPdf();recado="";pedindo=false;prontoTestar=null;menu(false);rodadas=[];atual=dados=null;aba="inicio";carregando=false;aviso=motivo||"";desenhar()}
 function aparelho(){let id=guardar("localStorage","vx.aparelho");if(!id){id="vx-"+[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");guardar("localStorage","vx.aparelho",id)}return{id,nome:"Painel Vexperyon",plataforma:"web"}}
 async function entrar(ev){
  ev.preventDefault();if(DEMO)return;
  const f=ev.target,botao=f.querySelector("button"),erro=f.querySelector(".erro");botao.disabled=true;botao.textContent="Entrando…";erro.textContent="";
  try{const d=await(await pedir("/dev/entrar",{method:"POST",body:JSON.stringify({email:f.email.value.trim(),senha:f.senha.value,dispositivo:aparelho()})})).json();
-  f.senha.value="";token=d.token;dentro=true;guardar("sessionStorage","vx.token",token);aba="inicio";atualizar()}
+  f.senha.value="";token=d.token;dentro=true;guardar(COFRE,"vx.token",token);aba="inicio";atualizar()}
  catch(e){erro.textContent=e.message;botao.disabled=false;botao.textContent="Entrar"}}
 
 const nomeApp=a=>APPS[a]||a;
@@ -203,12 +209,68 @@ async function prepararPdf(){
  }catch{if(pdf!==meu)return;meu.estado="erro"}
  desenhar()}
 function podeCompartilhar(a){try{return !!navigator.canShare&&navigator.canShare({files:[a]})}catch{return false}}
+function entregarNoAndroid(compartilhar){
+ const leitor=new FileReader(),meu=pdf;
+ leitor.onload=()=>{if(pdf!==meu)return;meu.recado=ANDROID.entregarPdf(meu.arquivo.name,String(leitor.result).split(",")[1],compartilhar)||(compartilhar?"":"PDF salvo em Downloads/Vexperyon.");desenhar()};
+ leitor.readAsDataURL(meu.arquivo)}
 function areaDoPdf(){
  if(!pdf||pdf.estado==="erro")return h("div",null,h("button",{class:"segundo",onclick:prepararPdf},"Enviar para o Claude (PDF)"),pdf&&h("p",{class:"erro",role:"alert"},"Não consegui montar o PDF. Tente de novo."));
  if(pdf.estado==="fazendo")return h("div",null,h("button",{class:"segundo",disabled:true},"Montando o PDF…"));
  const a=pdf.arquivo;
+ if(ANDROID)return h("div",null,h("button",{class:"segundo",onclick:()=>entregarNoAndroid(true)},"Compartilhar o PDF"),h("button",{class:"segundo",onclick:()=>entregarNoAndroid(false)},"Salvar o PDF"),pdf.recado&&h("p",{role:"status"},pdf.recado),
+  h("p",null,"PDF pronto. As capturas podem mostrar dados do app: envie só para quem pode ver."));
  return h("div",null,podeCompartilhar(a)&&h("button",{class:"segundo",onclick:()=>{navigator.share({files:[a],title:"Relatório do Vexperyon"}).catch(()=>{})}},"Compartilhar o PDF"),h("a",{class:"segundo",href:pdf.url,download:a.name},"Baixar o PDF"),
   h("p",null,"PDF pronto ("+Math.max(1,Math.round(a.size/1024))+" KB"+(pdf.semFoto?", "+pdf.semFoto+" passo(s) sem captura":"")+"). Compartilhe com o app do Claude ou baixe e anexe na conversa. As capturas podem mostrar dados do app: envie só para quem pode ver."))}
+// ---------- atualização do próprio app: verificar, baixar com barra e a pessoa toca para instalar
+const PONTE=ANDROID?{
+ versao:async()=>ANDROID.versao(),
+ baixar:async v=>{const e=ANDROID.baixarAtualizacao(v.url,v.sha256,v.tamanho);if(e)throw new Error(e)},
+ progresso:async()=>JSON.parse(ANDROID.progresso()),
+ instalar:async()=>{const e=ANDROID.instalarAtualizacao();if(e)throw new Error(e)}
+}:TAURI?{
+ versao:()=>TAURI.invoke("versao"),
+ baixar:v=>TAURI.invoke("baixar_atualizacao",{url:v.url,sha256:v.sha256,tamanho:v.tamanho}),
+ progresso:()=>TAURI.invoke("progresso_atualizacao"),
+ instalar:()=>TAURI.invoke("instalar_atualizacao_baixada")
+}:null;
+let atu={estado:"parada",versao:0,info:null,feitos:0,total:0,erro:""};
+const frase=e=>typeof e==="string"?e:e&&e.message||"Não deu certo. Tente de novo.";
+function cartaoVersao(){
+ if(!PONTE)return null;
+ const a=atu,nova=a.info&&a.info.numero,pct=a.total?Math.min(100,Math.round(a.feitos*100/a.total)):0;
+ const botao=(t,f,k)=>h("button",{class:k||"segundo",onclick:f},t);
+ let corpo;
+ if(a.estado==="conferindo")corpo=[h("p",null,"Procurando atualização…")];
+ else if(a.estado==="disponivel")corpo=[h("p",null,"Versão 1."+nova+" disponível."),botao("Baixar atualização",baixarVersao,"principal")];
+ else if(a.estado==="baixando")corpo=[h("p",null,"Baixando"+(a.total?" "+pct+"%":"…")),h("progress",{class:"barra-atu",max:"100",value:a.total?String(pct):null,"aria-label":"Download da atualização"})];
+ else if(a.estado==="pronta")corpo=[h("p",null,"Atualização baixada."),botao("Instalar agora",instalarVersao,"principal"),a.erro&&h("p",{role:"status"},a.erro)];
+ else corpo=[a.estado==="em-dia"&&h("p",{class:"passou"},"Você está na versão mais nova."),a.erro&&h("p",{class:"erro",role:"alert"},a.erro),botao("Verificar atualização",verificarVersao)];
+ return h("section",{class:"cartao",id:"versao"},h("h2",null,"Aplicativo"+(a.versao?" 1."+a.versao:"")),corpo)}
+// troca só o cartão, para a barra andar sem mexer no resto da tela
+function pintarVersao(){const c=$("#versao"),n=cartaoVersao();if(c&&n)c.replaceWith(n)}
+async function verificarVersao(){
+ if(atu.estado==="conferindo"||atu.estado==="baixando"||atu.estado==="pronta")return;
+ atu.estado="conferindo";atu.erro="";pintarVersao();
+ try{atu.versao=await PONTE.versao();
+  const r=await fetch("/atualizacao?app=vexperyon-"+(ANDROID?"android":"windows"),{cache:"no-store"});if(!r.ok)throw new Error("Não consegui consultar as atualizações agora.");
+  const v=await r.json();if(!Number.isInteger(v.numero)||typeof v.url!=="string")throw new Error("Não consegui consultar as atualizações agora.");
+  atu.info=v;atu.estado=atu.versao>0&&v.numero>atu.versao?"disponivel":"em-dia"}
+ catch(e){atu.estado="parada";atu.erro=e instanceof TypeError?"Sem conexão com o servidor.":frase(e)}
+ pintarVersao()}
+async function baixarVersao(){
+ atu.estado="baixando";atu.feitos=0;atu.total=atu.info.tamanho||0;atu.erro="";pintarVersao();
+ try{await PONTE.baixar(atu.info);
+  for(;;){await new Promise(r=>setTimeout(r,500));const p=await PONTE.progresso();
+   if(p.estado==="erro")throw new Error(p.erro||"Não consegui baixar a atualização.");
+   if(p.estado==="pronta")break;
+   if(p.estado!=="baixando")throw new Error("O download parou. Tente de novo.");
+   atu.feitos=p.feitos;atu.total=p.total||atu.total;pintarVersao()}
+  atu.estado="pronta"}
+ catch(e){atu.estado="parada";atu.erro=frase(e)}
+ pintarVersao()}
+async function instalarVersao(){try{atu.erro="";await PONTE.instalar()}catch(e){atu.erro=frase(e)}pintarVersao()}
+// botão voltar do Android: fecha o menu ou volta ao Início antes de sair do app
+window.vexperyonVoltar=()=>{if(menuAberto){menu(false);return true}if(dentro&&aba!=="inicio"){ir("inicio");return true}return false};
 // ---------- botão Testar
 async function testar(){
  if(DEMO||pedindo)return;pedindo=true;recado="";desenhar();const app=testApp;
@@ -224,13 +286,14 @@ function copiar(){const onde=$("#copia");const manual=()=>{const t=h("textarea",
  try{navigator.clipboard.writeText(relatorio()).then(()=>onde.replaceChildren(h("p",{class:"passou"},"Relatório copiado.")),manual)}catch{manual()}}
 const cartao=(titulo,...f)=>h("section",{class:"cartao"},h("h2",null,titulo),...f);
 const atualizarBotao=()=>h("button",{class:"segundo",onclick:atualizar},"Atualizar resultados");
-function telaEntrar(){return h("form",{class:"cartao entrar",onsubmit:entrar},h("h2",null,"Entrar"),h("p",null,DEMO?"Demonstração: não digite sua senha aqui. Toque no botão para ver o painel.":"Só a conta de administrador da Vetorial Tech."),
+function telaEntrar(){const formulario=h("form",{class:"cartao entrar",onsubmit:entrar},h("h2",null,"Entrar"),h("p",null,DEMO?"Demonstração: não digite sua senha aqui. Toque no botão para ver o painel.":"Só a conta de administrador da Vetorial Tech."),
  h("label",null,"E-mail",h("input",{name:"email",type:"email",autocomplete:"username",required:!DEMO,disabled:!!DEMO,placeholder:DEMO?"desativado na demonstração":null})),
  h("label",null,"Senha",h("input",{name:"senha",type:"password",autocomplete:"current-password",required:!DEMO,disabled:!!DEMO,placeholder:DEMO?"desativada na demonstração":null})),
- h("button",DEMO?{class:"principal",type:"button",onclick:()=>{dentro=true;atualizar()}}:{class:"principal",type:"submit"},DEMO?"Ver demonstração":"Entrar"),h("p",{class:"erro",role:"alert"},aviso))}
+ h("button",DEMO?{class:"principal",type:"button",onclick:()=>{dentro=true;atualizar()}}:{class:"principal",type:"submit"},DEMO?"Ver demonstração":"Entrar"),h("p",{class:"erro",role:"alert"},aviso));
+ return PONTE?h("div",{class:"entrar"},formulario,cartaoVersao()):formulario}
 function telaInicio(){
  const ultima=atual&&cartao(atual===rodadas[0]?"Última rodada":"Rodada aberta",h("p",null,nomeApp(atual.app)+(dados&&dados.versao?" "+dados.versao:"")+" · "+quando(atual.criado)),h("p",{class:situacao(atual)[1]},situacao(atual)[0]),dados?numeros():h("p",null,carregando?"Carregando…":aviso),dados&&h("button",{class:"segundo",onclick:()=>ir("rodada")},"Ver telas"));
- return h("div",{class:"duas"},cartaoTestar(),
+ return h("div",{class:"duas"},cartaoVersao(),cartaoTestar(),
   ultima||cartao("Resultados",h("p",{class:aviso?"erro":null},carregando?"Carregando…":aviso||"Nenhuma rodada guardada ainda.")))}
 function telaRodada(){
  if(!dados)return cartao("Rodada",h("p",null,carregando?"Carregando…":aviso||"Nenhuma rodada aberta."),atualizarBotao());
@@ -269,6 +332,7 @@ $("#abre").onclick=()=>menu(!menuAberto);
 $("#veu").onclick=()=>menu(false);
 addEventListener("keydown",e=>{if(e.key==="Escape"&&menuAberto){menu(false);$("#abre").focus()}});
 desenhar();if(dentro)atualizar();
+if(PONTE)verificarVersao();
 `;
 
 export function paginaDoPainel(nonce) {
@@ -284,6 +348,6 @@ export function responderPainel() {
   const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
   return new Response(paginaDoPainel(nonce), { headers: {
     "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer", "x-frame-options": "DENY", "x-content-type-options": "nosniff",
-    "content-security-policy": `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; img-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+    "content-security-policy": `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; img-src blob:; connect-src 'self' ipc: http://ipc.localhost; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
   } });
 }
