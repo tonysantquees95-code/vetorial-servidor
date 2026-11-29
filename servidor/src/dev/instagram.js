@@ -8,6 +8,9 @@ import { comPrazo } from "../prazo.js";
 
 const API = "https://graph.instagram.com";
 const GRAPH = `${API}/v23.0`;
+const FACEBOOK = "https://graph.facebook.com/v23.0";
+const NOSSA_CONTA = "vetorial_tech"; // pelo Facebook um token enxerga várias contas (a da loja também): só esta serve
+const base = (token) => (token.startsWith("EAA") ? FACEBOOK : GRAPH);
 export const TIPOS = ["foto", "reels", "story"];
 const DIA = 86_400_000;
 const MAX_TENTATIVAS = 3;
@@ -33,16 +36,33 @@ async function conta(env) {
   return l ? { ...l, ...(await decifrar(env, l.dados)) } : null;
 }
 
-export async function conectar(env, { token }, { agora = Date.now(), f = fetch } = {}) {
-  const t = String(token || "").replace(/\s+/g, "");
-  if (!/^IG[A-Za-z0-9_-]{30,600}$/.test(t)) throw new ErroLoja(400, "token_invalido", "Cole o token do login do Instagram (começa com IG).");
+/** Login pelo Facebook (o mesmo caminho da loja na Vênus): acha a página ligada à @vetorial_tech. */
+async function pelaPagina(f, token) {
+  let paginas;
+  try { paginas = (await pedir(f, `${FACEBOOK}/me/accounts?fields=access_token,instagram_business_account{id,username}&limit=100`, { token })).data || []; }
+  catch { throw new ErroLoja(400, "token_recusado", "A Meta não aceitou esse token. Gere outro e estenda antes de colar."); }
+  const p = paginas.find((x) => String(x.instagram_business_account?.username || "").toLowerCase() === NOSSA_CONTA);
+  if (!p?.access_token) throw new ErroLoja(400, "conta_nao_lida", `Esse token não dá acesso à @${NOSSA_CONTA}. Ligue a conta a uma página do Facebook e marque a página ao gerar o token.`);
+  return { token: p.access_token, igUserId: String(p.instagram_business_account.id), usuario: NOSSA_CONTA };
+}
+
+async function peloInstagram(f, token) {
   let eu;
-  try { eu = await pedir(f, `${GRAPH}/me?fields=user_id,username`, { token: t }); } catch { throw new ErroLoja(400, "token_recusado", "O Instagram não aceitou esse token. Gere outro no painel da Meta."); }
-  const igUserId = String(eu.user_id || eu.id || "");
-  if (!/^\d{5,25}$/.test(igUserId)) throw new ErroLoja(400, "conta_nao_lida", "O Instagram não devolveu a conta.");
+  try { eu = await pedir(f, `${GRAPH}/me?fields=user_id,username`, { token }); }
+  catch { throw new ErroLoja(400, "token_recusado", "O Instagram não aceitou esse token. Gere outro no painel da Meta."); }
+  if (String(eu.username || "").toLowerCase() !== NOSSA_CONTA) throw new ErroLoja(400, "outra_conta", `Esse token é de outra conta. Use o da @${NOSSA_CONTA}.`);
+  return { token, igUserId: String(eu.user_id || eu.id || ""), usuario: NOSSA_CONTA };
+}
+
+export async function conectar(env, { token }, { agora = Date.now(), f = fetch } = {}) {
+  const colado = String(token || "").replace(/\s+/g, "");
+  if (!/^(IG|EAA)[A-Za-z0-9_-]{30,600}$/.test(colado)) throw new ErroLoja(400, "token_invalido", "Cole o token do Instagram (começa com IG) ou o do Facebook (começa com EAA).");
+  const eu = colado.startsWith("EAA") ? await pelaPagina(f, colado) : await peloInstagram(f, colado);
+  const { token: t, igUserId } = eu;
+  if (!/^\d{5,25}$/.test(igUserId)) throw new ErroLoja(400, "conta_nao_lida", "A Meta não devolveu a conta.");
   await env.DB.prepare("INSERT INTO vt_instagram_conta (id, dados, arroba, renovado, atualizado) VALUES (1, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET dados = excluded.dados, arroba = excluded.arroba, renovado = excluded.renovado, atualizado = excluded.atualizado")
-    .bind(await cifrar(env, { token: t, igUserId }), String(eu.username || "").slice(0, 60), agora, agora).run();
-  return { conectado: true, usuario: eu.username || "" };
+    .bind(await cifrar(env, { token: t, igUserId }), eu.usuario, agora, agora).run();
+  return { conectado: true, usuario: eu.usuario };
 }
 
 export async function desconectar(env) {
@@ -123,7 +143,7 @@ async function enviar(env, c, p, f, agora) {
     const corpo = p.tipo === "reels" ? { media_type: "REELS", video_url: p.midia, caption: p.legenda, share_to_feed: true }
       : p.tipo === "story" ? { media_type: "STORIES", ...(/\.(mp4|mov)$/i.test(new URL(p.midia).pathname) ? { video_url: p.midia } : { image_url: p.midia }) }
       : { image_url: p.midia, caption: p.legenda };
-    const r = await pedir(f, `${GRAPH}/${c.igUserId}/media`, { token: c.token, corpo });
+    const r = await pedir(f, `${base(c.token)}/${c.igUserId}/media`, { token: c.token, corpo });
     if (!r.id) throw new Error("O Instagram não aceitou a mídia.");
     await mudar(env, p.id, "enviando", "processando", { conteiner: String(r.id) }, agora);
   } catch (e) { await falhou(env, p, "enviando", e, agora); }
@@ -132,7 +152,7 @@ async function enviar(env, c, p, f, agora) {
 /** 2º passo: quando o Instagram termina de processar, publica. */
 async function concluir(env, c, p, f, agora) {
   let estado;
-  try { estado = (await pedir(f, `${GRAPH}/${encodeURIComponent(p.conteiner)}?fields=status_code`, { token: c.token })).status_code; }
+  try { estado = (await pedir(f, `${base(c.token)}/${encodeURIComponent(p.conteiner)}?fields=status_code`, { token: c.token })).status_code; }
   catch { return; } // tenta no próximo ciclo
   if (estado === "ERROR" || estado === "EXPIRED") return falhou(env, p, "processando", new Error("O Instagram não conseguiu processar a mídia."), agora);
   if (estado === "PUBLISHED") return mudar(env, p.id, "processando", "conferir", { erro: "O Instagram diz que já foi publicado. Confira no perfil." }, agora);
@@ -140,14 +160,14 @@ async function concluir(env, c, p, f, agora) {
   if (!(await mudar(env, p.id, "processando", "publicando", {}, agora))) return;
   let id;
   try {
-    id = (await pedir(f, `${GRAPH}/${c.igUserId}/media_publish`, { token: c.token, corpo: { creation_id: p.conteiner } })).id;
+    id = (await pedir(f, `${base(c.token)}/${c.igUserId}/media_publish`, { token: c.token, corpo: { creation_id: p.conteiner } })).id;
     if (!id) throw new Error("sem confirmação");
   } catch (e) {
     if (e.recusado) return falhou(env, p, "publicando", e, agora);
     return mudar(env, p.id, "publicando", "conferir", { erro: "O Instagram não confirmou. Confira no perfil antes de aprovar de novo." }, agora);
   }
   let link = "";
-  try { link = (await pedir(f, `${GRAPH}/${id}?fields=permalink`, { token: c.token })).permalink || ""; } catch { /* sem link, o post saiu igual */ }
+  try { link = (await pedir(f, `${base(c.token)}/${id}?fields=permalink`, { token: c.token })).permalink || ""; } catch { /* sem link, o post saiu igual */ }
   await mudar(env, p.id, "publicando", "publicado", { ig_id: String(id), link, erro: "", publicado_em: agora }, agora);
 }
 
@@ -158,11 +178,11 @@ export async function lerMetricas(env, c, f, agora, { forcar = false } = {}) {
   for (const p of results) {
     const m = {};
     try {
-      const b = await pedir(f, `${GRAPH}/${p.ig_id}?fields=like_count,comments_count`, { token: c.token });
+      const b = await pedir(f, `${base(c.token)}/${p.ig_id}?fields=like_count,comments_count`, { token: c.token });
       Object.assign(m, { curtidas: b.like_count ?? 0, comentarios: b.comments_count ?? 0 });
     } catch { /* tenta depois */ }
     try {
-      const i = await pedir(f, `${GRAPH}/${p.ig_id}/insights?metric=reach,saved,shares,views`, { token: c.token });
+      const i = await pedir(f, `${base(c.token)}/${p.ig_id}/insights?metric=reach,saved,shares,views`, { token: c.token });
       const nomes = { reach: "alcance", saved: "salvos", shares: "envios", views: "visualizacoes" };
       for (const x of i.data || []) if (nomes[x.name]) m[nomes[x.name]] = x.values?.[0]?.value ?? 0;
     } catch { /* sem a permissão de métricas */ }
@@ -176,7 +196,7 @@ export async function rodarInstagram(env, { agora = Date.now(), f = fetch } = {}
   let c = await conta(env);
   if (!c) return { conectado: false };
   // o token vale 60 dias: renova toda semana
-  if (agora - c.renovado > 7 * DIA) {
+  if (c.token.startsWith("IG") && agora - c.renovado > 7 * DIA) {
     try {
       const r = await pedir(f, `${API}/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(c.token)}`);
       if (r.access_token) {

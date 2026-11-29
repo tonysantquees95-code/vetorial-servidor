@@ -39,7 +39,7 @@ test("o token fica cifrado e nunca volta para a tela", async () => {
   const l = await env.DB.prepare("SELECT dados FROM vt_instagram_conta").first();
   assert.ok(!l.dados.includes(TOKEN));
   assert.ok(!JSON.stringify(await resumo(env)).includes(TOKEN));
-  await assert.rejects(conectar(env, { token: "EAAB" + "x".repeat(60) }, { f: meta() }), /começa com IG/);
+  await assert.rejects(conectar(env, { token: "abc" + "x".repeat(60) }, { f: meta() }), /começa com IG/);
 });
 
 test("nada é publicado sem aprovação", async () => {
@@ -89,4 +89,22 @@ test("ataque: rotas do Instagram sem login de administrador são recusadas", asy
     assert.ok([401, 403, 503].includes(r.status), `${m} ${c} → ${r.status}`);
   }
   assert.equal((await um(env)).status, "rascunho");
+});
+
+test("pelo Facebook: só a página da @vetorial_tech serve, nunca a da loja", async () => {
+  const pagina = (nome, id, token) => ({ access_token: token, instagram_business_account: { id, username: nome } });
+  const loja = pagina("desejo_loja", "17840000009", "EAA" + "l".repeat(60));
+  const nossa = pagina("vetorial_tech", "17840000001", "EAA" + "v".repeat(60));
+  const urls = [];
+  const f = (paginas) => async (u) => { urls.push(String(u)); return ok({ data: paginas }); };
+  const env = ENV();
+  await assert.rejects(conectar(env, { token: "EAA" + "u".repeat(60) }, { f: f([loja]) }), /não dá acesso à @vetorial_tech/);
+  assert.equal((await resumo(env)).conectado, false);
+  assert.equal((await conectar(env, { token: "EAA" + "u".repeat(60) }, { f: f([loja, nossa]) })).usuario, "vetorial_tech");
+  assert.ok(urls.every((u) => u.startsWith("https://graph.facebook.com/")));
+  await importar(env, { posts: [{ tipo: "foto", midia: "https://exemplo.com/a.jpg", quando: T0 }] }, { agora: T0 });
+  await agir(env, 1, { acao: "aprovar" }, { agora: T0 });
+  const m = meta();
+  await rodarInstagram(env, { agora: T0 + 30 * 86_400_000, f: m });
+  assert.ok(m.chamadas.length && m.chamadas.every((c) => c.u.startsWith("https://graph.facebook.com/")));
 });
