@@ -1,7 +1,7 @@
 // Criador de sites da Vênus: escolher o modelo, personalizar, salvar na conta e publicar.
 // O desenho do site e do logo vem de modelos.mjs (o mesmo que o servidor usa na página publicada).
 // Todo texto que vem da pessoa ou do servidor passa por esc() antes de entrar no HTML.
-import { M, ORIG, FRASES, GRUPOS, CORES, CAPAS, FONTES_T, LOGOS, SIMB, TODOS, ESTILOS, TINTAS, FORMA, NF, MENUS, SUPERFICIES, CANTOS, BOTOES, esc, textosDe, iniciais, prontos, simbolo, meu, marca, paletaDe, capaCss, estiloDe, capaDe, desenharSite } from "./modelos.mjs";
+import { M, ORIG, FRASES, GRUPOS, CORES, CAPAS, FONTES_T, LOGOS, SIMB, TODOS, ESTILOS, TINTAS, FORMA, NF, MENUS, SUPERFICIES, CANTOS, BOTOES, esc, textosDe, iniciais, prontos, simbolo, meu, marca, paletaDe, capaCss, estiloDe, capaDe, desenharSite, docValido } from "./modelos.mjs";
 const $=q=>document.querySelector(q);
 function orbe(pronta){const cv=$('#orbe');if(!cv)return;const x=cv.getContext('2d'),N=170,pts=[...Array(N)].map((_,i)=>{const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*2.39996;return[Math.cos(a)*r,y,Math.sin(a)*r]});cv.width=cv.height=600;const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;const t0=performance.now()-(pronta?2000:0);
  const quadro=t=>{const d=(t-t0)/1000,abre=calmo?1:Math.min(1,d/1.6),e=1-Math.pow(1-abre,3),ang=calmo?0:d*.45,pulso=calmo?1:1+Math.sin(d*3)*.025;x.clearRect(0,0,600,600);const g=x.createRadialGradient(300,300,20,300,300,290);g.addColorStop(0,'rgba(190,80,190,.38)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,600,600);
@@ -11,7 +11,7 @@ function orbe(pronta){const cv=$('#orbe');if(!cv)return;const x=cv.getContext('2
 const CAPA_NOMES=CAPAS.map(c=>c[0]);
 const novo=k=>({t:textosDe(k),itens:M[k].itens.map(p=>({...p})),filtro:'Tudo',pedido:{},capa:'foto',minhaCapa:''});
 const dados=Object.fromEntries(Object.keys(M).map(k=>[k,novo(k)]));
-const s={etapa:0,k:'comida',nome:'',zap:'',cor:'orig',menu:'Original',sup:'Original',fonte:'Original',cantos:'Original',botao:'Original',marca:'p:0',aba:'Prontos',ramo:'',mi:'Loja',mf:'0',fundoL:'Degradê',ml:'Ícone e letras',me:'Forte',letras:'',mc1:'#f4a6e0',mc2:'#8b7bff',mc3:'#111016',enviado:'',ver:innerWidth>=900?'computador':'celular',aberto:'Abertura'};
+const s={etapa:0,k:'comida',nome:'',zap:'',ident:{nome:'',doc:'',endereco:'',contato:''},cor:'orig',menu:'Original',sup:'Original',fonte:'Original',cantos:'Original',botao:'Original',marca:'p:0',aba:'Prontos',ramo:'',mi:'Loja',mf:'0',fundoL:'Degradê',ml:'Ícone e letras',me:'Forte',letras:'',mc1:'#f4a6e0',mc2:'#8b7bff',mc3:'#111016',enviado:'',ver:innerWidth>=900?'computador':'celular',aberto:'Abertura'};
 const D=()=>dados[s.k];
 function nomeLoja(){return s.nome.trim()||M[s.k].loja;}
 const paleta=()=>paletaDe(s.k,s.cor);
@@ -30,7 +30,7 @@ function ajustar(){const a=$('#area'),m=$('#moldura'),t=$('#tela'),pc=s.ver==='c
  const aw=a.clientWidth-borda,ah=a.clientHeight-alt;if(aw<20||ah<20)return;
  const k=pc?Math.min(1,aw/W):Math.min(1,aw/W,Math.max(ah/720,Math.min(.52,aw/W)));
  m.className=s.ver;m.style.width=(W*k+borda)+'px';const h=pc?ah:Math.min(ah,760*k);m.style.height=(h+alt)+'px';t.style.width=W+'px';t.style.height=(h/k)+'px';t.style.transform='scale('+k+')';t.dataset.k=k;}
-function previa(){const t=$('#tela'),y=t.scrollTop,d=D();raiz.getElementById('s').innerHTML=desenharSite({k:s.k,d,nome:nomeLoja(),url,logo:logoDe(paleta()),estilo:estiloDe(s.cor,s.fonte),capaHtml:capaDe(s.k,d.capa,d.minhaCapa,paleta(),url),menu:s.menu,sup:s.sup,cantos:s.cantos,botao:s.botao});t.scrollTop=y;ajustar();barraPedido();}
+function previa(){const t=$('#tela'),y=t.scrollTop,d=D();raiz.getElementById('s').innerHTML=desenharSite({k:s.k,d,nome:nomeLoja(),url,logo:logoDe(paleta()),estilo:estiloDe(s.cor,s.fonte),capaHtml:capaDe(s.k,d.capa,d.minhaCapa,paleta(),url),menu:s.menu,sup:s.sup,cantos:s.cantos,botao:s.botao,ident:s.ident});t.scrollTop=y;ajustar();barraPedido();}
 function rolar(el,suave){if(!el)return;const t=$('#tela'),k=+t.dataset.k||1,y=(el.getBoundingClientRect().top-t.getBoundingClientRect().top)/k+t.scrollTop-80;t.scrollTo({top:Math.max(0,y),behavior:suave?'smooth':'auto'});}
 const mostrar=c=>rolar(raiz.querySelector('[data-ed="'+c+'"]'));
 function barraPedido(){const n=Object.values(D().pedido).reduce((a,b)=>a+b,0),b=$('#pedido');b.hidden=!n;b.textContent=(s.k==='beleza'?'Ver agendamento':s.k==='servicos'?'Ver orçamento':'Ver pedido')+' ('+n+')';}
@@ -63,6 +63,9 @@ const nomes=a=>a.map(v=>[v,esc(v)]);
 const tintas=(t,k)=>'<h2>'+t+'</h2><div class="tintas">'+TINTAS.map(h=>op(k,h,s[k]===h,'','style="background:'+h+'" aria-label="Cor '+h+'"')).join('')+'<label class="livre">Outra cor<input type="color" data-tinta="'+k+'" value="'+s[k]+'"></label></div>';
 const arquivo=(r,alvo)=>'<label class="bt arquivo">'+r+'<input type="file" accept="image/png,image/jpeg,image/webp" data-envio="'+alvo+'"></label>';
 const ERRO='<p id="erro-envio" role="alert"></p>';
+const CAMPOS_IDENT=[['nome','Seu nome completo ou nome da empresa',80,''],['doc','CPF ou CNPJ',20,''],['endereco','Endereço',140,''],['contato','E-mail de contato',80,'inputmode="email"']];
+function blocoIdent(){return '<details class="bloco"'+(Object.values(s.ident).some(Boolean)?' open':'')+'><summary>Identificação de quem vende</summary><div><div class="aviso">A lei do comércio eletrônico pede esses dados no site. O que você preencher <b>fica público</b> no rodapé. Em caso de dúvida (por exemplo, sobre CPF e endereço de casa), fale com um contador ou advogado.</div>'+CAMPOS_IDENT.map(c=>'<label class="campo">'+c[1]+'<input data-ident="'+c[0]+'" maxlength="'+c[2]+'" autocomplete="off" '+c[3]+' value="'+esc(s.ident[c[0]])+'"></label>').join('')+'<p id="doc-aviso" role="status">'+avisoDoc()+'</p></div></details>';}
+const avisoDoc=()=>s.ident.doc.trim()&&!docValido(s.ident.doc)?'Confira o CPF ou CNPJ: ele só aparece no site quando os números conferem.':'';
 function etapaTextos(){const d=D();return '<p>Toque num texto da prévia para ir direto ao campo dele. Campo pequeno vazio some do site.</p>'+GRUPOS.filter(g=>!g[2]||g[2]===s.k).map(g=>'<details class="bloco" data-grupo="'+g[0]+'"'+(s.aberto===g[0]?' open':'')+'><summary>'+g[0]+'</summary><div>'+(g[0]==='Abertura'?'<h2>Frases de efeito prontas</h2><div class="frases">'+FRASES[s.k].map((f,i)=>op('frase',i,d.t.titulo===f[0]&&d.t.destaque===f[1],esc(f[0]+' '+f[1]))).join('')+'</div><p>Toque numa frase ou escreva a sua.</p>':'')+g[1].map(([c,r,max])=>'<label class="campo">'+r+(max>60?'<textarea data-t="'+c+'" maxlength="'+max+'">'+esc(d.t[c])+'</textarea>':'<input data-t="'+c+'" maxlength="'+max+'" autocomplete="off" value="'+esc(d.t[c])+'">')+'</label>').join('')+'<button class="bt" data-original="'+g[0]+'">Voltar aos textos originais</button></div></details>').join('');}
 function etapaCatalogo(){const d=D();return '<p>O catálogo já vem pronto. Troque só o que quiser.</p>'+d.itens.map((p,i)=>{const c=(campo,r,max,x='')=>'<input data-item="'+i+'" data-c="'+campo+'" aria-label="'+r+' do item '+(i+1)+'" placeholder="'+r+'" maxlength="'+max+'" value="'+esc(p[campo])+'" '+x+'>';
  return '<div class="ed campo"><img src="'+esc(url(p.img))+'" alt=""><div>'+c('nome','Nome',34)+'<div class="duas">'+c('preco','Preço',10,'inputmode="decimal"')+c('categoria','Categoria',18)+'</div></div><div class="inteiro">'+c('desc','Descrição',70)+'<div class="duas">'+arquivo('Trocar foto',i)+(d.itens.length>1?'<button class="bt" data-tirar="'+i+'">Remover</button>':'')+'</div></div></div>';}).join('')+(d.itens.length<12?'<button class="bt" data-mais>Adicionar item</button>':'')+ERRO;}
@@ -78,7 +81,7 @@ function etapaVisual(){const d=D(),c=paleta();const bolas=p=>'<span class="bolas
 const ETAPAS=[
  ['Monte à vontade',()=>'<p>Escolha um dos 5 modelos prontos e deixe com a sua cara, vendo cada mudança na hora.</p><div class="aviso"><b>Antes de começar, saiba:</b><ul><li>Para publicar, é preciso entrar na Vênus com a mesma conta.</li><li>Os 7 dias de teste começam na sua primeira entrada na Vênus.</li><li>Depois dos 7 dias, sem assinatura, o site <b>pausa</b>. O projeto fica salvo por 90 dias e volta quando você assinar.</li><li>Assinatura: <b>R$ 49,90/mês</b>. Você só assina se quiser.</li></ul></div>'],
  ['Seu Vetorial ID',etapaConta],
-['Escolha o modelo',()=>'<div class="modelos">'+Object.keys(M).map(k=>op('k',k,s.k===k,'<img src="'+M[k].capa+'" alt="">'+M[k].aba)).join('')+'</div><label class="campo">Nome da loja<input data-campo="nome" maxlength="32" autocomplete="off" placeholder="'+esc(M[s.k].loja)+'" value="'+esc(s.nome)+'"></label><label class="campo">WhatsApp da loja<input data-campo="zap" inputmode="tel" maxlength="20" autocomplete="off" placeholder="(00) 00000-0000" value="'+esc(s.zap)+'"></label>'],
+['Escolha o modelo',()=>'<div class="modelos">'+Object.keys(M).map(k=>op('k',k,s.k===k,'<img src="'+M[k].capa+'" alt="">'+M[k].aba)).join('')+'</div><label class="campo">Nome da loja<input data-campo="nome" maxlength="32" autocomplete="off" placeholder="'+esc(M[s.k].loja)+'" value="'+esc(s.nome)+'"></label><label class="campo">WhatsApp da loja<input data-campo="zap" inputmode="tel" maxlength="20" autocomplete="off" placeholder="(00) 00000-0000" value="'+esc(s.zap)+'"></label>'+blocoIdent()],
  ['Frases e textos',etapaTextos],
  ['Seu catálogo',etapaCatalogo],
  ['Escolha o logo',etapaLogo],
@@ -132,6 +135,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 document.addEventListener('toggle',e=>{const g=e.target.dataset?.grupo;if(!g)return;if(e.target.open){s.aberto=g;document.querySelectorAll('details[data-grupo]').forEach(x=>{if(x!==e.target)x.open=false;});}else if(s.aberto===g)s.aberto='';},true);
 document.addEventListener('focusin',e=>{const d=e.target.dataset||{};if(d.t)mostrar(d.t);else if(d.item!==undefined){D().filtro='Tudo';previa();rolar(raiz.querySelectorAll('.item')[+d.item]);}else if(d.campo==='nome')$('#tela').scrollTop=0;});
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+ if(d.ident){s.ident[d.ident]=t.value;$('#doc-aviso').textContent=avisoDoc();previa();}
  if(d.campo){s[d.campo]=t.value;previa();}
  else if(d.t){D().t[d.t]=t.value;previa();mostrar(d.t);document.querySelectorAll('[data-k="frase"]').forEach(b=>{const f=FRASES[s.k][+b.dataset.v];b.setAttribute('aria-pressed',D().t.titulo===f[0]&&D().t.destaque===f[1]);});}
  else if(d.item!==undefined){const p=D().itens[+d.item];p[d.c]=t.value;if(d.c==='categoria')D().filtro='Tudo';previa();}
@@ -152,8 +156,8 @@ async function pedir(caminho,{metodo='GET',corpo}={}){
  const j=await r.json().catch(()=>({}));
  if(!r.ok){if(r.status===401){token='';estado=null;guardar(CHAVE,'');}throw Object.assign(new Error(r.status===401?'Sua entrada venceu. Entre de novo com o Vetorial ID.':j.error||'Não deu certo. Tente de novo.'),{status:r.status,codigo:j.codigo});}
  return j;}
-const projetoAtual=()=>{const d=D();return {modelo:s.k,nome:s.nome,zap:s.zap,t:d.t,itens:d.itens,capa:d.capa,minhaCapa:d.minhaCapa,cor:s.cor,fonte:s.fonte,menu:s.menu,sup:s.sup,cantos:s.cantos,botao:s.botao,logo:logoSpec()};};
-function aplicar(p){s.k=p.modelo;Object.assign(s,{nome:p.nome,zap:p.zap,cor:p.cor,fonte:p.fonte,menu:p.menu,sup:p.sup,cantos:p.cantos,botao:p.botao},p.logo);
+const projetoAtual=()=>{const d=D();return {modelo:s.k,nome:s.nome,zap:s.zap,t:d.t,itens:d.itens,capa:d.capa,minhaCapa:d.minhaCapa,cor:s.cor,fonte:s.fonte,menu:s.menu,sup:s.sup,cantos:s.cantos,botao:s.botao,logo:logoSpec(),ident:{...s.ident}};};
+function aplicar(p){s.k=p.modelo;Object.assign(s,{nome:p.nome,zap:p.zap,cor:p.cor,fonte:p.fonte,menu:p.menu,sup:p.sup,cantos:p.cantos,botao:p.botao},p.logo);s.ident={nome:'',doc:'',endereco:'',contato:'',...p.ident};
  const d=dados[p.modelo];Object.assign(d,{t:{...textosDe(p.modelo),...p.t},itens:p.itens.map(x=>({...x})),capa:p.capa,minhaCapa:p.minhaCapa,filtro:'Tudo',pedido:{}});}
 const receber=r=>{estado={...estado,...r};};
 /* um salvamento de cada vez; só envia quando algo mudou */
@@ -195,6 +199,7 @@ function faltas(){const f=[];if(!s.nome.trim())f.push('o nome da loja (etapa Esc
 function alertas(){const d=D(),ex=M[s.k].itens;const iguais=d.itens.filter(p=>ex.some(x=>x.nome===p.nome&&x.preco===p.preco)).length,ilus=d.itens.filter(p=>p.img.startsWith('img/')).length;const a=[];
  if(iguais)a.push('<li><b>'+iguais+'</b> '+(iguais>1?'itens ainda estão':'item ainda está')+' com o nome e o preço do exemplo.</li>');
  if(ilus)a.push('<li><b>'+ilus+'</b> '+(ilus>1?'fotos do catálogo são ilustrativas':'foto do catálogo é ilustrativa')+'. No site, aparece o aviso "imagem ilustrativa".</li>');
+ if(!s.ident.nome.trim()||!docValido(s.ident.doc)||!s.ident.endereco.trim()||!s.ident.contato.trim())a.push('<li>A identificação de quem vende está incompleta (etapa Escolha o modelo).</li>');
  return a.length?'<div class="aviso"><b>Dê uma olhada:</b><ul>'+a.join('')+'</ul></div>':'';}
 const podePublicar=()=>!!(estado&&estado.situacao&&estado.situacao.entrouNaVenus&&estado.situacao.venus);
 const semAssinatura=()=>!!(estado&&estado.situacao&&estado.situacao.entrouNaVenus&&!estado.situacao.venus);

@@ -5,7 +5,7 @@ import { cadastrar, entrar } from "../src/id/conta.js";
 import { apagarConta } from "../src/id/apagar.js";
 import { tratarCriador, apagarProjetosVencidos } from "../src/criador/rotas.js";
 import { normalizarProjeto, imagemValida } from "../src/criador/projeto.js";
-import { M, textosDe, montarSite } from "../../site/criar/modelos.mjs";
+import { M, textosDe, montarSite, docValido } from "../../site/criar/modelos.mjs";
 import { existsSync, readFileSync } from "node:fs";
 
 process.removeAllListeners("warning");
@@ -47,6 +47,24 @@ test("os 5 modelos desenham no servidor e escapam tudo que a pessoa escreve", ()
     for (const [tag] of html.matchAll(/<[a-z][^<>]*>/gi)) assert.ok(!/\son\w+\s*=|javascript:/i.test(tag.replace(/"[^"]*"/g, '""')), `${k}: ${tag}`);
     assert.ok(html.includes("<svg"), k);
   }
+});
+
+test("identificação de quem vende: aparece escapada e o documento só sai se os dígitos conferirem", () => {
+  assert.equal(docValido("529.982.247-25"), "CPF 529.982.247-25");
+  assert.equal(docValido("11222333000181"), "CNPJ 11.222.333/0001-81");
+  assert.equal(docValido("12.ABC.345/01DE-35"), "CNPJ 12.ABC.345/01DE-35");
+  for (const ruim of ["529.982.247-24", "11111111111", "11222333000180", "abc", ""]) assert.equal(docValido(ruim), "", ruim);
+  const { projeto: p } = normalizarProjeto(projeto({ ident: { nome: XSS, doc: "52998224725", endereco: "Rua A, 1", contato: "a@b.com" } }));
+  const html = montarSite(p, p.nome, (r) => r);
+  assert.ok(html.includes("CPF 529.982.247-25") && !html.includes("<script"));
+  const semNada = normalizarProjeto(projeto()).projeto;
+  assert.ok(!montarSite(semNada, semNada.nome, (r) => r).includes('class="ident"'));
+});
+
+test("o site publicado não carrega nada do Google Fonts", () => {
+  for (const f of ["../src/criador/pagina.js", "../../site/criar/index.html", "../../site/index.html"]) assert.ok(!/fonts\.(googleapis|gstatic)/.test(readFileSync(new URL(f, import.meta.url), "utf8")), f);
+  const css = readFileSync(new URL("../../site/fontes/fontes.css", import.meta.url), "utf8");
+  for (const [, a] of css.matchAll(/url\(([^)]+)\)/g)) assert.ok(existsSync(new URL(`../../site/fontes/${a}`, import.meta.url)), a);
 });
 
 test("logo: nunca aceita SVG nem endereço vindo de fora", () => {

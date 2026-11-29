@@ -63,6 +63,7 @@ export function normalizarProjeto(d) {
     fonte: tem(FONTES_T, d.fonte) ? d.fonte : "Original",
     menu: um(MENUS, d.menu), sup: um(SUPERFICIES, d.sup), cantos: um(CANTOS, d.cantos), botao: um(BOTOES, d.botao),
     logo: logoValido(d.logo || {}, modelo),
+    ident: { nome: linha(d.ident?.nome, 80), doc: linha(d.ident?.doc, 20), endereco: linha(d.ident?.endereco, 140), contato: linha(d.ident?.contato, 80) },
   };
   const fotos = [...new Set([...itens.map((i) => i.img), projeto.minhaCapa, projeto.logo.enviado].filter((x) => ID_FOTO.test(x)).map((x) => x.slice(2)))];
   return { erros, projeto, fotos };

@@ -43,7 +43,7 @@ function desenharSite(o){const k=o.k,d=o.d,t=d.t,orig=textosDe(k),url=o.url||(r=
  const links=[['itens',bt('menu')],['como',bt('lkComo')],['contato',bt('lkContato')]];
  const menu=o.menu==='Original'?'':'<nav class="smenu">'+links.map(l=>'<button data-ir="'+l[0]+'">'+l[1]+'</button>').join('')+'</nav>';
  const ordem=k==='moda'?lista+extra+passos:k==='servicos'?lista+passos+extra:lista+passos;
- const conteudo='<div class="conteudo">'+ordem+'<footer id="contato">'+v('tPe','h2','',1)+v('pe','p')+'<button class="bt" data-contato>'+bt('btPe')+'</button><small data-ed="rodape">'+esc(o.nome)+(t.rodape.trim()?' · '+esc(t.rodape):'')+'</small></footer></div>';
+ const conteudo='<div class="conteudo">'+ordem+'<footer id="contato">'+v('tPe','h2','',1)+v('pe','p')+'<button class="bt" data-contato>'+bt('btPe')+'</button><small data-ed="rodape">'+esc(o.nome)+(t.rodape.trim()?' · '+esc(t.rodape):'')+'</small>'+identHtml(o.ident)+'</footer></div>';
  const titulo='<h1 data-ed="titulo">'+esc(t.titulo.trim()||(t.destaque.trim()?'':orig.titulo))+(t.destaque.trim()?' <em data-ed="destaque">'+esc(t.destaque)+'</em>':'')+'</h1>';
  return '<div class="site '+k+'" data-menu="'+o.menu+'" data-sup="'+o.sup+'" data-cantos="'+o.cantos+'" data-botao="'+o.botao+'" style="'+o.estilo+'"><header class="nav"><span class="marca">'+o.logo+'<b data-ed="nome">'+esc(o.nome)+'</b></span>'+links.map(l=>'<button class="l" data-ir="'+l[0]+'">'+l[1]+'</button>').join('')+'<button class="bt" data-contato>'+bt('zapTopo')+'</button></header><div class="hero">'+o.capaHtml+'<div class="txt">'+v('olho','span','sobre')+titulo+v('texto','p')+'<div class="acoes"><button class="bt" data-ir="'+(k==='servicos'?'orcamento':'itens')+'">'+bt('bt')+'</button><button class="bt v" data-ir="como">'+bt('bt2')+'</button></div></div></div>'+(o.menu==='Flutuante'?'<div class="miolo">'+conteudo+'</div>'+menu:'<div class="miolo">'+menu+conteudo+'</div>')+'</div>';}
 /* nome, fundo, texto, destaque, 2ª cor, texto no destaque, claro */
@@ -84,6 +84,13 @@ function meu(c,s,nome){const semFundo=s.mf==='sem',[d,u]=grad(s.mc1,s.fundoL==='
 function marca(c,s,nome){const [t,v]=s.marca.split(':');if(t==='env'&&s.enviado)return '<svg class="logo" viewBox="0 0 64 64" role="img" aria-label="Logo enviado"><image href="'+esc((s.url||(r=>r))(s.enviado))+'" width="64" height="64" preserveAspectRatio="xMidYMid meet"/></svg>';if(t==='s')return simbolo(v,c);if(t==='meu')return meu(c,s,nome);return prontos(+v||0,c,nome);}
 
 const FONTES_T={Original:'',Moderna:'Manrope,system-ui,sans-serif',Elegante:'"Cormorant Garamond",Georgia,serif',Clássica:'"Playfair Display",Georgia,serif',Marcante:'"Bebas Neue","Arial Black",sans-serif'};
+/* identificação de quem vende (Decreto 7.962/2013): CPF ou CNPJ (inclusive o alfanumérico) só aparece se os dígitos conferirem */
+function docValido(v){const x=String(v||'').toUpperCase().replace(/[.\-\/\s]/g,'');
+ const dv=(b,pesos)=>{const r=[...b].reduce((a,c,i)=>a+(c.charCodeAt(0)-48)*pesos[i],0)%11;return r<2?0:11-r;};
+ if(/^\d{11}$/.test(x)&&!/^(\d)\1+$/.test(x)){const p=n=>Array.from({length:n},(_,i)=>n+1-i);return dv(x.slice(0,9),p(9))===+x[9]&&dv(x.slice(0,10),p(10))===+x[10]?'CPF '+x.replace(/(\d{3})(\d{3})(\d{3})(\d\d)/,'$1.$2.$3-$4'):'';}
+ if(/^[0-9A-Z]{12}\d\d$/.test(x)&&!/^(.)\1+$/.test(x)){const p=[6,5,4,3,2,9,8,7,6,5,4,3,2];return dv(x.slice(0,12),p.slice(1))===+x[12]&&dv(x.slice(0,13),p)===+x[13]?'CNPJ '+x.replace(/(.{2})(.{3})(.{3})(.{4})(.{2})/,'$1.$2.$3/$4-$5'):'';}
+ return '';}
+function identHtml(i={}){const l=[i.nome,docValido(i.doc),i.endereco,i.contato].map(v=>String(v||'').trim()).filter(Boolean);return l.length?'<small class="ident">'+l.map(esc).join(' · ')+'</small>':'';}
 const paletaDe=(k,cor)=>cor==='orig'?ORIG[k]:CORES[cor];
 const capaCss=(i,c)=>CAPAS[i][1].replace(/\bA\b/g,c[3]).replace(/\bB\b/g,c[4]);
 function estiloDe(cor,fonte){let v='';if(cor!=='orig'){const c=CORES[cor],cl=c[6];v='--bg:'+c[1]+';--tx:'+c[2]+';--a:'+c[3]+';--sa:'+c[5]+';--dest:'+(cl&&cor===6?c[2]:c[3])+';--sup:'+(cl?'#ffffff':'color-mix(in srgb,'+c[2]+' 8%,'+c[1]+')')+';--linha:color-mix(in srgb,'+c[2]+' 18%,transparent);--escuro:'+(cl?c[2]:'color-mix(in srgb,'+c[2]+' 6%,'+c[1]+')')+';--esc-tx:'+(cl?c[1]:c[2])+';--esc-dest:'+(cl?c[4]:c[3])+';';}
@@ -94,6 +101,6 @@ function capaDe(k,capa,minhaCapa,c,url){if(capa==='minha'&&minhaCapa)return '<im
  return '<div class="capa-img" style="background:'+capaCss(+capa,c)+','+(k==='servicos'?'#151a2c':c[1])+'"></div>';}
 /** O site inteiro a partir do projeto. `url` transforma a referência de uma foto no endereço dela. */
 function montarSite(p,nome,url,filtro='Tudo',pedido={}){const c=paletaDe(p.modelo,p.cor),d={t:p.t,itens:p.itens,filtro,pedido};
- return desenharSite({k:p.modelo,d,nome,url,logo:marca(c,{...p.logo,url},nome),estilo:estiloDe(p.cor,p.fonte),capaHtml:capaDe(p.modelo,p.capa,p.minhaCapa,c,url),menu:p.menu,sup:p.sup,cantos:p.cantos,botao:p.botao});}
+ return desenharSite({k:p.modelo,d,nome,url,logo:marca(c,{...p.logo,url},nome),estilo:estiloDe(p.cor,p.fonte),capaHtml:capaDe(p.modelo,p.capa,p.minhaCapa,c,url),menu:p.menu,sup:p.sup,cantos:p.cantos,botao:p.botao,ident:p.ident});}
 export const MENUS=['Original','Pílulas','Abas','Flutuante','Lateral'],SUPERFICIES=['Original','Vidro','Sólido','Linhas'],CANTOS=['Original','Retos','Suaves','Redondos'],BOTOES=['Original','Pílula','Retangular','Contorno'];
-export {esc,M,ORIG,FRASES,GRUPOS,CORES,CAPAS,FONTES_T,LOGOS,SIMB,TODOS,NF,ESTILOS,TINTAS,FORMA,textosDe,iniciais,prontos,simbolo,meu,marca,paletaDe,capaCss,estiloDe,capaDe,desenharSite,montarSite};
+export {docValido,esc,M,ORIG,FRASES,GRUPOS,CORES,CAPAS,FONTES_T,LOGOS,SIMB,TODOS,NF,ESTILOS,TINTAS,FORMA,textosDe,iniciais,prontos,simbolo,meu,marca,paletaDe,capaCss,estiloDe,capaDe,desenharSite,montarSite};

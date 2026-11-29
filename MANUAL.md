@@ -26,6 +26,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 | Data | O que mudou | Onde |
 | --- | --- | --- |
 | 2026-11-29 | **Site novo da Vetorial Tech** no ar (`site/index.html`, `home.css`, `home.js`): modelos de site, suíte, planos (Vênus, Suíte, Vindex) e janela de download. A "Vênus Vitrine" saiu dos menus (os sites antigos continuam em `/vitrine/`). Conta ganhou "Meu site". Termos e privacidade falam da pausa e dos 90 dias. | `site/`, `teste-visual/` |
+| 2026-11-29 | Fontes no próprio servidor, texto de cancelamento alinhado e identificação de quem vende no criador. |
 | 2026-11-29 | Criador de sites de verdade (/criar/): 5 modelos, salva na conta, publica em /m/nome só depois da entrada na Vênus, pausa sem assinatura e guarda o projeto por 90 dias. Sites antigos (/s/, /w/) não mudam | `site/criar/`, `src/criador/`, migração 0054 |
 | 2026-11-29 | Os 7 dias passam a contar da primeira entrada na Vênus/Vindex; Vortex sai dos planos pagos | `loja/lojas.js`, `id/conta.js`, `loja/assinatura.js`, migração 0053 |
 | 28/11/2026 | Pós-venda dos 60 dias: o Painel Dev guarda quando o lojista assinou e avisa a hora de enviar as mensagens do dia seguinte, dia 7 e dia 50 (o servidor não envia nada ao lojista) | `servidor/src/dev/acompanhamento.js` |

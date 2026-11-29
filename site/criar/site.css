@@ -35,6 +35,7 @@ section{padding:56px 0}
 .passos div::before{content:"0" counter(p);font:900 40px var(--tit);color:var(--dest);display:block}
 footer{padding:48px 20px 100px;border-top:1px solid var(--linha);display:grid;gap:18px;text-align:center;justify-items:center}
 footer small{opacity:.65}
+footer small.ident{opacity:.8;max-width:34em;line-height:1.6;overflow-wrap:anywhere}
 
 /* COMIDA */
 .comida{--bg:#120c09;--tx:#fdf3e7;--a:#f0a43c;--sa:#1d0f03;--dest:#f6b658;--sup:#1d1410;--linha:#ffffff1f;--tit:'Playfair Display',serif;--r:18px;--rb:99px}

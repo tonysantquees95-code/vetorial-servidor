@@ -2,8 +2,8 @@
 // O único script é o nosso /criar/publico.js (categorias, pedido e mensagem pronta para o WhatsApp).
 import { esc, montarSite } from "../../../site/criar/modelos.mjs";
 
-const CSP = "default-src 'none'; script-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
-const FONTES = "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Manrope:wght@400;600;800&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap";
+const CSP = "default-src 'none'; script-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const FONTES = "/fontes/fontes.css";
 const resposta = (corpo, status, cache) => new Response(corpo, { status, headers: { "content-type": "text/html; charset=utf-8", "content-security-policy": CSP, "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "cache-control": cache } });
 
 export function paginaDoSite(p, { slug, whats }) {
