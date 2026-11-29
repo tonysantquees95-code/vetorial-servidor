@@ -6,8 +6,8 @@ const pagina = (nome, arq) => [nome, arq, async (p) => { await p.evaluate(() => 
 
 // Criador de sites: o servidor é simulado (a internet de verdade fica bloqueada no teste visual).
 const API_CRIADOR = "https://venus-servidor.tonysantquees95.workers.dev/**";
-async function criador(p, { projeto = null, situacao = {}, publicado = false } = {}) {
-  const resumo = (pj) => ({ projeto: pj, publicado, link: publicado ? "https://venus-servidor.exemplo/m/pizza-da-ana-com-um-nome-bem-comprido" : null, mudancasPendentes: false, conta: { email: "ana.com.um.email.comprido@exemplo.com", nome: "Ana" }, fotos: {}, situacao: { entrouNaVenus: false, venus: true, noAr: publicado, pausado: false, apagaEm: null, ...situacao } });
+async function criador(p, { projeto = null, situacao = {}, publicado = false, antigos = null } = {}) {
+  const resumo = (pj) => ({ antigos, projeto: pj, publicado, link: publicado ? "https://venus-servidor.exemplo/m/pizza-da-ana-com-um-nome-bem-comprido" : null, mudancasPendentes: false, conta: { email: "ana.com.um.email.comprido@exemplo.com", nome: "Ana" }, fotos: {}, situacao: { entrouNaVenus: false, venus: true, noAr: publicado, pausado: false, apagaEm: null, ...situacao } });
   let salvo = projeto;
   await p.route(API_CRIADOR, (rota) => {
     const q = rota.request();
@@ -43,6 +43,14 @@ const CRIADOR = [
   ["criar-apresentacao", "criar/", async (p) => { await noFim(p, "beleza"); await proximo(p); await p.locator("[data-pularcena]").click(); await p.locator("[data-jaentrei]").waitFor(); }],
   ["criar-publicar", "criar/", async (p) => { await noFim(p, "servicos", { situacao: { entrouNaVenus: true } }); await proximo(p); if (!/Marque que você conferiu/.test(await p.locator("#recado").innerText())) throw new Error("publicar sem conferir precisa avisar"); }],
   ["criar-no-ar", "criar/", async (p) => { await noFim(p, "loja", { publicado: true, situacao: { entrouNaVenus: true } }); await p.locator("[data-tirardoar]").click(); }],
+  ["criar-no-app", "criar/", async (p) => {
+    await criador(p, { antigos: { meuSite: true, vitrine: true }, situacao: { entrouNaVenus: true } });
+    const base = new URL(p.url()).origin;
+    await p.goto("about:blank"); await p.goto(`${base}/criar/#t=token-do-app&l=abcdef123456`);
+    await p.locator("[data-antigo]").first().waitFor({ timeout: 8000 });
+    if (await p.evaluate(() => location.hash)) throw new Error("o token ficou no endereço");
+    await p.locator('[data-antigo="vitrine"]').scrollIntoViewIfNeeded(); await fotosCarregadas(p);
+  }],
   ["criar-pausado", "criar/", async (p) => { await noFim(p, "moda", { publicado: true, situacao: { entrouNaVenus: true, venus: false, noAr: false, pausado: true, apagaEm: 1803000000000 } }); }],
   ...["comida", "moda", "beleza", "servicos", "loja"].map((modelo) => [`site-publicado-${modelo}`, "criar/", async (p) => {
     const pj = await projetoDeTeste(modelo);
