@@ -12,6 +12,7 @@ import { verificar } from "../id/jwt.js";
 import { ErroLoja } from "../loja/lojas.js";
 import { TABELA } from "../ia/roteador.js";
 import * as ig from "./instagram.js";
+import { criarChave, apagarChave, chaveValida, resumoDoWidget } from "./widget.js";
 import { ehAdmin, criarAdmin, emailAdmin, entrarAdmin, exigirAdmin } from "./admin.js";
 import { PROJETOS, REPO_VALIDO, apksDoProjeto, buildsDoRepo, falhaDosBuilds, falhaDasVersoes, estadoGeral, linkDoApk, progressoDoBuild, listaDeVersoes, metricasDoRepo } from "./github.js";
 import { bi, esquecerProvedores, listarTrafego } from "./uso.js";
@@ -273,6 +274,12 @@ export async function tratarDev(req, env, url, caminho) {
       const d = await corpo(req);
       return json(await cofre.importar(env, d.codigo, d.segredos, { sobrescrever: d.sobrescrever === true, origem: d.origem }, agora));
     }
+    // widget do Pixo: aceita a chave própria dele (só lê este resumo) ou a sessão do administrador
+    if (caminho === "/dev/widget" && req.method === "GET") {
+      if (!(await chaveValida(env, tokenDoPedido(req), agora))) await exigirAdmin(env, req, agora);
+      const cfg = await configuracoes(env);
+      return json(await resumoDoWidget(env, (p) => repoDoProjeto(env, p, cfg), agora));
+    }
     const ctx = await exigirAdmin(env, req, agora);
     if (caminho === "/dev/instagram" && req.method === "GET") return json(await ig.resumo(env));
     if (caminho === "/dev/instagram/conta" && req.method === "POST") return json(await ig.conectar(env, await corpo(req)));
@@ -283,6 +290,8 @@ export async function tratarDev(req, env, url, caminho) {
     if (igp && req.method === "POST") return json(await ig.agir(env, igp[1], await corpo(req)));
     if (caminho === "/dev/eu" && req.method === "GET") return json({ email: ctx.usuario.email, nome: ctx.usuario.nome, papel: "superadmin", sessao: ctx.sessao });
     if (caminho === "/dev/sair" && req.method === "POST") { await encerrarSessao(env, ctx.usuario.id, ctx.sessao, "saiu"); return json({ ok: true }); }
+    if (caminho === "/dev/widget/chave" && req.method === "POST") return json(await criarChave(env, agora), 201);
+    if (caminho === "/dev/widget/chave" && req.method === "DELETE") return json(await apagarChave(env, (await corpo(req)).chave));
     if (caminho === "/dev/painel" && req.method === "GET") return json(await painel(env, { projeto: url.searchParams.get("projeto") || "", rapido: url.searchParams.get("rapido") === "1" }));
     if (caminho === "/dev/bi" && req.method === "GET") return json(await bi(env, Number(url.searchParams.get("dias")) || 30, agora));
     if (caminho === "/dev/ferramentas" && req.method === "GET") return json(await ferramentas(env, agora));

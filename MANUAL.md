@@ -25,6 +25,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 29/11/2026 | Resumo dos builds para o widget do Pixo (`GET /dev/widget`), com chave própria de 30 dias que só lê esse resumo (`/dev/widget/chave`; guarda só o hash) | `servidor/src/dev/widget.js`, `dev/rotas.js` |
 | 2026-11-29 | Vexperyon com app próprio: atualização, Painel Dev, atalhos `/vexperyon/android` e `/windows`, painel com atualização por dentro; a chave de assinatura dele só sai para o fluxo `app.yml` | `ci/assinatura.js`, `atualizacao.js`, `vexperyon/painel.js` |
 | 29/11/2026 | Menu trocado pelo padrão da suíte (modelo: Painel Dev, `barra.css`): grupos, Ir para, item encaixado no trilho de atalhos | menu |
 | 29/11/2026 | Painel do Vexperyon: botão Testar (só administrador; precisa do segredo `VEXPERYON_ACTIONS_TOKEN`: token fine-grained só do repositório vexperyon, permissão Actions de leitura e escrita), PDF para o Claude montado no aparelho e visual padrão da suíte | `servidor/src/vexperyon/`, `servidor.yml` |

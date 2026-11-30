@@ -38,7 +38,7 @@ const barrado = (s) => s === 401 || s === 403 || s === 404;
 
 test("áreas de administração: sem login e com conta comum são barradas", async () => {
   const { env, atacante } = await duasContas();
-  for (const p of ["/dev/usuarios", "/dev/alertas", "/dev/feedback", "/dev/visitas?dias=7", "/dev/assinaturas", "/dev/manual?projeto=venus", "/dev/cofre", "/dev/vexperyon/rodadas", "/dev/vexperyon/rodadas/1/01.png", "/dev/vexperyon/testar", "/dev/fases", "/id/github"]) {
+  for (const p of ["/dev/usuarios", "/dev/alertas", "/dev/feedback", "/dev/visitas?dias=7", "/dev/assinaturas", "/dev/manual?projeto=venus", "/dev/cofre", "/dev/vexperyon/rodadas", "/dev/vexperyon/rodadas/1/01.png", "/dev/vexperyon/testar", "/dev/fases", "/dev/widget", "/id/github"]) {
     assert.ok(barrado((await chamar(env, "GET", p)).s), `${p} sem login`);
     assert.ok(barrado((await chamar(env, "GET", p, { t: atacante })).s), `${p} com conta comum`);
   }
@@ -251,4 +251,18 @@ test("cortesia e pós-venda: conta comum não libera, não retira e não vê as 
     assert.ok(barrado((await chamar(env, "GET", "/dev/usuarios", { t })).s));
   }
   assert.equal(env.DB._db.prepare("SELECT COUNT(*) AS n FROM cortesias").get().n, 0);
+});
+
+test("widget do Pixo: só o administrador cria ou apaga a chave, e ela não abre mais nada", async () => {
+  const { env, atacante } = await duasContas();
+  for (const t of [undefined, atacante, "pxw_" + "0".repeat(64)]) {
+    assert.ok(barrado((await chamar(env, "POST", "/dev/widget/chave", { t, corpo: {} })).s));
+    assert.ok(barrado((await chamar(env, "DELETE", "/dev/widget/chave", { t, corpo: { chave: "x" } })).s));
+    assert.ok(barrado((await chamar(env, "GET", "/dev/widget", { t })).s));
+  }
+  const { criarChave } = await import("../src/dev/widget.js");
+  const { chave } = await criarChave(env);
+  assert.equal((await chamar(env, "GET", "/dev/widget", { t: chave })).s, 200);
+  for (const p of ["/dev/usuarios", "/dev/painel", "/dev/alertas", "/dev/cofre/estado", "/dev/eu", "/id/github", "/dev/config"]) assert.ok(barrado((await chamar(env, "GET", p, { t: chave })).s), `${p} com a chave do widget`);
+  assert.ok(barrado((await chamar(env, "POST", "/dev/widget/chave", { t: chave, corpo: {} })).s), "a chave não cria outra chave");
 });
