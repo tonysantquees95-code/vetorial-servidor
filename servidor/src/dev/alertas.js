@@ -1,5 +1,5 @@
 // Avisos do Painel Dev: build quebrado, relato de erro novo e erro em alta. Roda no cron de 10 em 10 minutos.
-import { PROJETOS, buildsDoRepo } from "./github.js";
+import { PROJETOS, buildsDoRepo, buildsDoStatus } from "./github.js";
 import { APPS } from "../feedback/dados.js";
 import { verificarCadastros, verificarDownloads, limparVisitas } from "./visitas.js";
 import { verificarPagamentos } from "./assinaturas.js";
@@ -44,11 +44,17 @@ async function gravar(env, a, agora) {
 
 export async function verificarBuilds(env, agora = Date.now(), buscar = buildsDoRepo) {
   let novos = 0;
-  for (const p of PROJETOS.filter((x) => x.repo)) {
+  for (const p of PROJETOS.filter((x) => x.arquivado)) { // aposentado: os avisos antigos saem sozinhos
+    await env.DB.prepare("UPDATE dev_alertas SET status = 'resolvido', resolvido_em = ? WHERE tipo = 'build' AND grupo LIKE ? AND status != 'resolvido'").bind(agora, `${p.id}|%`).run();
+  }
+  for (const p of PROJETOS.filter((x) => x.foraDoStatus)) {
+    for (const fluxo of p.foraDoStatus) await env.DB.prepare("UPDATE dev_alertas SET status = 'resolvido', resolvido_em = ? WHERE tipo = 'build' AND grupo = ? AND status != 'resolvido'").bind(agora, `${p.id}|${fluxo}`).run();
+  }
+  for (const p of PROJETOS.filter((x) => x.repo && !x.arquivado)) {
     let builds;
     try { builds = await buscar(env, p.repo); } catch (e) { console.error("alertas builds", p.id, e && e.message); continue; }
     if (!builds) continue;
-    for (const a of falhasDeBuild(p, builds)) if (await gravar(env, a, agora)) novos++;
+    for (const a of falhasDeBuild(p, buildsDoStatus(p, builds))) if (await gravar(env, a, agora)) novos++;
     for (const b of builds) { // um build verde mais novo resolve o aviso do mesmo fluxo
       if (b.estado === "completed" && b.resultado === "success") {
         await env.DB.prepare("UPDATE dev_alertas SET status = 'resolvido', resolvido_em = ? WHERE tipo = 'build' AND grupo = ? AND status != 'resolvido'").bind(agora, `${p.id}|${b.workflow}`).run();

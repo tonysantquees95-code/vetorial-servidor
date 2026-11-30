@@ -81,6 +81,8 @@ export async function tratarId(req, env, url, caminho) {
     const ctx = await validarSessao(env, req, {});
     if (caminho === "/id/ping" && req.method === "POST") {
       const l = await licenca(env, ctx.usuario, origem, false, undefined, undefined, ctx.dispositivo);
+      // "último uso": só o batimento de quem tem acesso (a tela de bloqueio consulta a licença, não manda batimento)
+      if (l.acesso) await env.DB.prepare("UPDATE dispositivos SET usado = ? WHERE id = ?").bind(Date.now(), ctx.dispositivo).run();
       return json({ ok: true, ativa: true, selo: l.selo, perfil: ctx.usuario.atualizado || 0, admin: ehAdmin(env, ctx.usuario.email), licenca: { acesso: l.acesso, renovar: !!l.renovar } });
     }
     if (caminho === "/id/verificar" && req.method === "GET") { // para o Vindex e o Vortex validarem o login

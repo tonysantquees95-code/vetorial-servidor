@@ -14,7 +14,7 @@ import { TABELA } from "../ia/roteador.js";
 import * as ig from "./instagram.js";
 import { criarChave, apagarChave, chaveValida, resumoDoWidget } from "./widget.js";
 import { ehAdmin, criarAdmin, emailAdmin, entrarAdmin, exigirAdmin } from "./admin.js";
-import { PROJETOS, REPO_VALIDO, apksDoProjeto, buildsDoRepo, falhaDosBuilds, falhaDasVersoes, estadoGeral, linkDoApk, progressoDoBuild, listaDeVersoes, metricasDoRepo } from "./github.js";
+import { PROJETOS, REPO_VALIDO, apksDoProjeto, buildsDoRepo, buildsDoStatus, falhaDosBuilds, falhaDasVersoes, estadoGeral, linkDoApk, progressoDoBuild, listaDeVersoes, metricasDoRepo } from "./github.js";
 import { bi, esquecerProvedores, listarTrafego } from "./uso.js";
 import { listarRelatos, marcarRelato } from "../feedback/dados.js";
 import * as cofre from "./cofre.js";
@@ -75,7 +75,7 @@ async function painel(env, { projeto, rapido } = {}) {
       const avisos = [];
       if (!versoes) avisos.push(`Não consegui ler as versões publicadas (${falhaDasVersoes.get(repo) || "sem resposta"}).`);
       if (!builds) avisos.push(`Não consegui ler os builds do GitHub (${falhaDosBuilds.get(repo) || "sem resposta"}).`);
-      return { ...base, conectado: true, ...(avisos.length ? { aviso: avisos.join(" ") } : {}), metricas, builds: builds || [], estadoBuild: estadoGeral(builds), apks, compilando };
+      return { ...base, conectado: true, ...(avisos.length ? { aviso: avisos.join(" ") } : {}), metricas, builds: builds || [], estadoBuild: p.arquivado ? "arquivado" : estadoGeral(buildsDoStatus(p, builds)), apks, compilando: p.arquivado ? null : compilando };
     } catch (e) {
       console.error("dev painel", p.id, e && e.message ? e.message : e);
       return { ...base, conectado: true, aviso: `Não consegui ler o GitHub agora (${String((e && e.message) || e).slice(0, 100)}). Toque em atualizar.`, metricas: null, builds: [], estadoBuild: "desconhecido", apks: [] };
@@ -195,7 +195,7 @@ async function usuarios(env, agora = Date.now()) {
   const testadores = new Set((await q("SELECT email FROM testadores")).map((x) => String(x.email).toLowerCase()));
   const [contas, devs, sess] = await Promise.all([
     q("SELECT u.id, u.email, u.nome, u.telefone, u.criado, u.rec_pin_hash AS rec, l.plano, l.pacote, l.ativo_ate AS ativoAte, l.trial_fim AS trialFim, u.bloqueado FROM usuarios u LEFT JOIN lojas l ON l.id = u.loja ORDER BY u.criado DESC LIMIT 500"),
-    q("SELECT id, usuario, app, nome, plataforma, criado, ultimo FROM dispositivos ORDER BY ultimo DESC LIMIT 3000"),
+    q("SELECT id, usuario, app, nome, plataforma, criado, ultimo, usado FROM dispositivos ORDER BY ultimo DESC LIMIT 3000"),
     q("SELECT s.id AS sessao, s.usuario, s.app, s.dispositivo AS dispositivoId, d.nome, d.plataforma, s.ultimo_ping AS ultimoPing FROM sessoes s JOIN dispositivos d ON d.id = s.dispositivo WHERE s.encerrada = 0 AND s.ultimo_ping > ? ORDER BY s.ultimo_ping DESC LIMIT 1000", agora - TTL_ATIVA_MS),
   ]);
   const liberacoes = new Map((await q("SELECT usuario, inicio, fim FROM cortesias WHERE revogada = 0")).map((x) => [x.usuario, x]));
@@ -207,12 +207,12 @@ async function usuarios(env, agora = Date.now()) {
     for (const d of devs.filter((x) => x.usuario === c.id)) {
       const a = (apps[d.app] ||= { dispositivos: 0, ativas: 0, ultimo: 0, aparelhos: [] });
       a.dispositivos++; a.ultimo = Math.max(a.ultimo, d.ultimo);
-      a.aparelhos.push({ id: d.id, nome: d.nome, plataforma: d.plataforma, criado: d.criado, ultimo: d.ultimo, emUso: sess.some((s) => s.usuario === c.id && s.dispositivoId === d.id) });
+      a.aparelhos.push({ id: d.id, nome: d.nome, plataforma: d.plataforma, criado: d.criado, ultimo: d.ultimo, usado: d.usado || 0, emUso: sess.some((s) => s.usuario === c.id && s.dispositivoId === d.id) });
     }
     for (const s of sess.filter((x) => x.usuario === c.id)) (apps[s.app] ||= { dispositivos: 0, ativas: 0, ultimo: 0, aparelhos: [] }).ativas++;
     return {
       id: c.id, email: c.email, nome: c.nome, telefone: c.telefone, criado: c.criado, recuperacao: !!c.rec,
-      situacao, admin, bloqueado: !!c.bloqueado, pagante: situacao === "pagante", pacote: situacao === "pagante" ? c.pacote : "", ativoAte: c.ativoAte || 0,
+      situacao, admin, testeAte: c.trialFim || 0, bloqueado: !!c.bloqueado, pagante: situacao === "pagante", pacote: situacao === "pagante" ? c.pacote : "", ativoAte: c.ativoAte || 0,
       liberacao: lib ? { inicio: lib.inicio, fim: lib.fim, mensagens: mensagensDe(lib.inicio, lib.fim) } : null,
       apps, sessoes: sess.filter((x) => x.usuario === c.id).map(({ usuario, dispositivoId, ...resto }) => resto),
     };

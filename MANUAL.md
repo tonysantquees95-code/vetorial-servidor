@@ -25,6 +25,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 30/11/2026 | Painel Dev: nomes dos projetos atualizados; Voxix e V-Space Launcher arquivados (fora dos builds, alertas e widget); teste do laboratório não pinta o Vexperyon; último uso com acesso e fim do teste nos usuários (migração 0056) | `servidor/src/dev/`, `servidor/src/id/rotas.js` |
 | 29/11/2026 | Resumo dos builds para o widget do Pixo (`GET /dev/widget`), com chave própria de 30 dias que só lê esse resumo (`/dev/widget/chave`; guarda só o hash) | `servidor/src/dev/widget.js`, `dev/rotas.js` |
 | 2026-11-29 | Vexperyon com app próprio: atualização, Painel Dev, atalhos `/vexperyon/android` e `/windows`, painel com atualização por dentro; a chave de assinatura dele só sai para o fluxo `app.yml` | `ci/assinatura.js`, `atualizacao.js`, `vexperyon/painel.js` |
 | 29/11/2026 | Menu trocado pelo padrão da suíte (modelo: Painel Dev, `barra.css`): grupos, Ir para, item encaixado no trilho de atalhos | menu |

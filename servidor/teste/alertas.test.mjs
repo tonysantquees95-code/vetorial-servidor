@@ -1,3 +1,4 @@
+import { estadoGeral, buildsDoStatus } from "../src/dev/github.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { bancoDeTeste } from "./d1.mjs";
@@ -17,10 +18,10 @@ test("alertas: só build concluído com falha vira aviso (cancelado e em andamen
 
 test("alertas: build falho avisa uma vez só e some quando um build verde vem depois", async () => {
   const env = mk();
-  assert.equal(await verificarBuilds(env, 1000, async () => [b({})]), PROJETOS.filter((p) => p.repo).length);
+  assert.equal(await verificarBuilds(env, 1000, async () => [b({})]), PROJETOS.filter((p) => p.repo && !p.arquivado).length);
   assert.equal(await verificarBuilds(env, 2000, async () => [b({})]), 0); // mesmo build: não repete
   let l = await listarAlertas(env);
-  assert.equal(l.novos, PROJETOS.filter((p) => p.repo).length);
+  assert.equal(l.novos, PROJETOS.filter((p) => p.repo && !p.arquivado).length);
   await verificarBuilds(env, 3000, async () => [b({ id: 9, resultado: "success", numero: 99 })]);
   l = await listarAlertas(env);
   assert.equal(l.alertas.length, 0);
@@ -48,4 +49,20 @@ test("alertas: lê os relatos do banco, marca como visto e resolvido", async () 
   assert.equal(l.novos, 0);
   await marcarAlerta(env, l.alertas[0].id, { status: "resolvido" });
   assert.equal((await listarAlertas(env)).alertas.length, 3);
+});
+
+test("alertas: projeto arquivado e teste do laboratório não avisam, e avisos antigos deles saem", async () => {
+  const env = mk();
+  const velho = (app, fluxo) => env.DB.prepare("INSERT INTO dev_alertas (criado, tipo, app, grupo, titulo, detalhe, chave) VALUES (1, 'build', ?, ?, 't', 'd', ?)").bind(app, `${app}|${fluxo}`, `velho:${app}`).run();
+  await velho("voxix", "APK");
+  await velho("vexperyon", "Laboratório de testes");
+  await verificarBuilds(env, 5000, async () => [b({ workflow: "Laboratório de testes" })]);
+  const apps = (await listarAlertas(env)).alertas.map((a) => a.app);
+  for (const fora of ["voxix", "vspace", "vexperyon"]) assert.ok(!apps.includes(fora), fora);
+});
+
+test("projetos: os arquivados seguem na lista e o laboratório não pinta o Vexperyon de vermelho", () => {
+  assert.deepEqual(PROJETOS.filter((p) => p.arquivado).map((p) => p.id).sort(), ["voxix", "vspace"]);
+  const vx = PROJETOS.find((p) => p.id === "vexperyon");
+  assert.equal(estadoGeral(buildsDoStatus(vx, [b({ workflow: "Laboratório de testes" }), b({ id: 2, workflow: "Apps (Android e Windows)", resultado: "success" })])), "ok");
 });

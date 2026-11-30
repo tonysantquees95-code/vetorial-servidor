@@ -1,7 +1,7 @@
 // Widget do Pixo (Painel Dev no Android): um resumo pequeno dos builds, lido em segundo plano.
 // A sessão do painel vale 12 horas, então o widget usa uma chave própria que SÓ lê este resumo.
 // Guardamos apenas o hash da chave (dev_config "widget:<hash>"); sair do painel apaga a chave.
-import { PROJETOS, buildsDoRepo, estadoGeral } from "./github.js";
+import { PROJETOS, buildsDoRepo, buildsDoStatus, estadoGeral } from "./github.js";
 import { emailAdmin } from "./admin.js";
 
 export const VALIDADE_DA_CHAVE_MS = 30 * 86_400_000;
@@ -46,13 +46,14 @@ const ERROS = ["failure", "timed_out", "startup_failure"];
 export async function resumoDoWidget(env, repoDe, agora = Date.now(), buscar = buildsDoRepo) {
   const falhas = [], rodando = [];
   let lidos = 0, semLeitura = 0;
-  await Promise.all(PROJETOS.map(async (p) => {
+  await Promise.all(PROJETOS.filter((p) => !p.arquivado).map(async (p) => {
     const repo = await repoDe(p);
     if (!repo) return;
     let builds;
     try { builds = env.GITHUB_TOKEN ? await buscar(env, repo) : undefined; } catch { builds = undefined; }
     if (!builds) { semLeitura++; return; }
     lidos++;
+    builds = buildsDoStatus(p, builds);
     const nome = p.nome.split(" · ")[0];
     const estado = estadoGeral(builds);
     if (estado === "falhou") {

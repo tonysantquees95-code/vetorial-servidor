@@ -28,33 +28,33 @@ export const PROJETOS = [
     ],
   },
   {
-    id: "devcenter", nome: "Vetorial Dev Center", repo: REPO_DEV_CENTER,
+    id: "devcenter", nome: "Painel Dev", repo: REPO_DEV_CENTER,
     descricao: "Este painel: site (PWA) e APK Dev do administrador.",
     apks: [{ app: "dev", rotulo: "Vetorial Dev (este painel)", tag: /^dev-1\.(\d+)$/, arquivo: (n) => /\.apk$/i.test(n) }],
   },
   {
-    id: "vindex", nome: "Vindex · Manager e Vault", repo: REPO_VINDEX,
-    descricao: "Otimizador de hardware, organizador de arquivos (Manager) e cofre de segredos (Vault): Windows e Android.",
+    id: "vindex", nome: "Vindex Universal Tools", repo: REPO_VINDEX,
+    descricao: "Arquivos, documentos, ferramentas de PDF, cofre e desempenho (Windows e Android).",
     apks: [
       { app: "vindex-android", rotulo: "Vindex (Android)", tag: /^1\.(\d+)$/, arquivo: (n) => /^Vindex\.apk$/i.test(n) },
       { app: "vindex-windows", rotulo: "Vindex (Windows)", tag: /^1\.(\d+)$/, arquivo: (n) => /^VindexSetup\.exe$/i.test(n) },
     ],
   },
-  { id: "vortex", nome: "Vortex · Game Space", repo: REPO_VORTEX, descricao: "Game Space: launcher de jogos retrô com Modo Jogo, saves na nuvem e voz da Vênus (Windows e Android).", apks: [
+  { id: "vortex", nome: "Vortex · Jogos e Voxix", repo: REPO_VORTEX, descricao: "Jogos retrô com Modo Jogo, saves na nuvem e voz da Vênus; o Voxix é o chat dentro dele (Windows e Android).", apks: [
       { app: "vortex-android", rotulo: "Vortex (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Vortex\.apk$/i.test(n) },
       { app: "vortex-windows", rotulo: "Vortex (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VortexSetup\.exe$/i.test(n) },
-    ] },  { id: "velox", nome: "Velox Search", repo: REPO_VELOX, descricao: "Navegador gamer da Vetorial Tech: abas, bloqueio de anúncios, temas e downloads (Android e Windows).", apks: [
+    ] },  { id: "velox", nome: "Velox", repo: REPO_VELOX, descricao: "Navegador da Vetorial Tech nas edições Gaming e Pro (Android e Windows).", apks: [
       { app: "velox-android", rotulo: "Velox (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Velox\.apk$/i.test(n) },
       { app: "velox-windows", rotulo: "Velox (Windows)", tag: /^windows-1\.(\d+)$/, arquivo: (n) => /^Velox-Instalador-.*\.exe$/i.test(n) },
     ] },
   { id: "drive", nome: "Vetorial Drive", repo: REPO_DRIVE, descricao: "Nuvem da conta Vetorial ID para documentos e ROMs (2 GB por arquivo): app Android; o Vortex usa o mesmo espaço.", apks: [
       { app: "drive-android", rotulo: "Vetorial Drive (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VetorialDrive\.apk$/i.test(n) },
     ] },
-  { id: "voxix", nome: "Voxix · Chat para gamers", repo: REPO_VOXIX, descricao: "Chat para gamers: conversas privadas ao vivo com apelido, bloqueio, denúncia e ditado por microfone (Android e Windows).", apks: [
+  { id: "voxix", nome: "Voxix · agora dentro do Vortex", repo: REPO_VOXIX, descricao: "Não é mais um app separado. Fica listado só como histórico: não conta nos builds nem gera aviso.", arquivado: true, apks: [
       { app: "voxix-android", rotulo: "Voxix (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Voxix\.apk$/i.test(n) },
       { app: "voxix-windows", rotulo: "Voxix (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VoxixSetup\.exe$/i.test(n) },
     ] },
-  { id: "vspace", nome: "V-Space · Launcher", repo: REPO_VSPACE, descricao: "Launcher da suíte Vetorial: tela inicial, gaveta, papel de parede e Estúdio de personalização (Android).", apks: [
+  { id: "vspace", nome: "V-Space Launcher · antigo", repo: REPO_VSPACE, descricao: "Launcher encerrado. Fica listado só como histórico: não conta nos builds nem gera aviso.", arquivado: true, apks: [
       { app: "vspace-android", rotulo: "V-Space (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^V-Space\.apk$/i.test(n) },
     ] },
   { id: "vetogoshi", nome: "Vetogoshi · Bichinho virtual", repo: REPO_VETOGOSHI, descricao: "Jogo de bichinho virtual com minijogos, casa para decorar e avisos de cuidados (Android).", apks: [
@@ -64,12 +64,12 @@ export const PROJETOS = [
       { app: "vyntem-android", rotulo: "Vyntem (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Vyntem\.apk$/i.test(n) },
       { app: "vyntem-windows", rotulo: "Vyntem (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VyntemSetup\.exe$/i.test(n) },
     ] },
-  { id: "vexperyon", nome: "Vexperyon · Testes na nuvem", repo: REPO_VEXPERYON, descricao: "Testa os apps da suíte num Android virtual e mostra capturas e relatório (Android, Windows e web).", apks: [
+  { id: "vexperyon", nome: "Vexperyon · Testes do Painel Dev", repo: REPO_VEXPERYON, descricao: "Testa os apps da suíte num Android virtual e mostra capturas e relatório (Android, Windows e web).", foraDoStatus: ["Laboratório de testes"], apks: [
       { app: "vexperyon-android", rotulo: "Vexperyon (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Vexperyon\.apk$/i.test(n) },
       { app: "vexperyon-windows", rotulo: "Vexperyon (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VexperyonSetup\.exe$/i.test(n) },
     ] },
-  { id: "vynx", nome: "Vynx OS · Espaço para devs", repo: REPO_VYNX, descricao: "Laboratórios Linux descartáveis (WSL2) e Painel Dev com GitHub para desenvolvedores (Windows).", apks: [
-      { app: "vynx-windows", rotulo: "Vynx OS (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VynxSetup\.exe$/i.test(n) },
+  { id: "vynx", nome: "V-Space OS", repo: REPO_VYNX, descricao: "Antigo Vynx: espaço para desenvolver e testar no computador (Windows).", apks: [
+      { app: "vynx-windows", rotulo: "V-Space OS (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VynxSetup\.exe$/i.test(n) },
     ] },
   { id: "servidor", nome: "Servidor · Vetorial Tech", repo: REPO_SERVIDOR, descricao: "O servidor único (login, assinaturas, IA, atualização dos apps, Painel Dev) e o site vetorial.tech. Se ele cair, tudo para: fique de olho no build.", apks: [] },
   { id: "desejo", nome: "Desejo de Intimidade", repo: REPO_DESEJO, descricao: "Loja online (site, banco e cobrança) e app de celular da loja. O app baixa pelo próprio site da loja.", apks: [] },
@@ -202,6 +202,9 @@ export async function progressoDoBuild(env, repo, builds) {
 
 /** Resume a lista de builds num único estado: falhou > rodando > ok.
  *  Falha de uma execução manual (ferramentas como "Guardar a chave antiga") continua aparecendo na lista, mas não marca o projeto inteiro como "Build falhou". */
+/** Builds que dizem se o PROJETO está bem: sem os fluxos que só testam outras coisas (`foraDoStatus`). */
+export const buildsDoStatus = (projeto, builds) => builds && builds.filter((b) => !(projeto.foraDoStatus || []).includes(b.workflow));
+
 export function estadoGeral(builds) {
   if (!builds || !builds.length) return "desconhecido";
   if (builds.some((b) => !b.manual && b.estado === "completed" && ["failure", "timed_out", "startup_failure"].includes(b.resultado))) return "falhou";
