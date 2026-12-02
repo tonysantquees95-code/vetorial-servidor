@@ -3,10 +3,6 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 /* links antigos da home que agora moram na página da suíte */
 if(location.hash==='#gratis'&&!document.getElementById('gratis'))location.replace('suite.html#gratis');
-/* o teste grátis e a promoção somem sozinhos quando o prazo passa */
-const agora=Date.now();
-if(agora>=Date.parse('2026-12-13T00:00:00-03:00')){$$('.teste').forEach(e=>e.hidden=true);$$('.sem-teste').forEach(e=>e.hidden=false);}
-if(agora>=Date.parse('2026-12-17T00:00:00-03:00')){$$('.promo').forEach(e=>e.hidden=true);}
 const MOD=[['comida','Comida','Sabor que sai do forno','70% 60%','Adicionar',[['Pizza de pepperoni','54,90'],['Burger da casa','34,90']]],['moda','Moda','Leve, como você','80% 60%','Quero',[['Vestido Brisa','189,90'],['Bolsa Caramelo','149,90']]],['beleza','Beleza','Um tempo só seu','92% 60%','Agendar',[['Cuidado facial','130,00'],['Manicure','45,00']]],['servicos','Serviços','Sua casa em boas mãos','68% 30%','Orçar',[['Visita para orçamento','60,00'],['Elétrica','120,00']]],['loja','Loja de Produtos','Seu próximo favorito','75% 40%','Adicionar',[['Relógio digital','199,90'],['Fones sem fio','159,90']]]];
 let atual=0,mexeu=false;
 function modelo(i){atual=i;const m=MOD[i],img=$('#m-img');img.src='criar/img/'+m[0]+'-abertura.webp';img.alt='Foto de abertura do modelo '+m[1];img.style.setProperty('--pos',m[3]);$('#m-tag').textContent=m[1];$('#m-tit').textContent=m[2];$('#m-catalogo').replaceChildren(...m[5].map(([nome,preco])=>{const li=document.createElement('li');for(const [tag,txt] of [['span',nome],['b','R$ '+preco],['em',m[4]]]){const e=document.createElement(tag);e.textContent=txt;li.appendChild(e);}return li;}));$$('#ramos button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));}

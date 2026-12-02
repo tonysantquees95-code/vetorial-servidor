@@ -9,7 +9,6 @@
   const m = /[#&]vid=([^&]+)/.exec(location.hash);
   if (m) { guardar(decodeURIComponent(m[1])); history.replaceState(null, "", location.pathname + location.search); }
 
-  if (Date.now() >= Date.parse("2026-12-13T00:00:00-03:00")) $("teste-novo").hidden = true;
   $("entrar").href = A.entrar("conta.html" + location.search);
   $("dl-android").href = A.baixarAndroid;
   $("dl-windows").href = A.baixarWindows;
