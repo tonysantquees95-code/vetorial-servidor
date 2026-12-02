@@ -24,6 +24,9 @@ const comLimite = (env, email, app) => APPS_COM_LIMITE.has(app) && !semLimites(e
 const PLATAFORMAS = new Set(["android", "ios", "windows", "mac", "web"]);
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 
+// no endereço do próprio Worker: o domínio curto ainda não está confirmado no ar
+const PAGINA_DE_ASSINAR = "https://venus-servidor.tonysantquees95.workers.dev/assinar.html";
+
 export class ErroId extends ErroLoja {
   constructor(status, codigo, mensagem, dados = {}) {
     super(status, codigo, mensagem);
@@ -147,7 +150,7 @@ export async function entrar(env, { email, senha, dispositivo, encerrar, remover
   // bloqueio total: sem teste nem assinatura, o app pago não abre. A página do site (origem "site") entra para a pessoa assinar.
   if (origem !== "site") {
     const b = await bloqueioDeEntrada(env, u, app, agora);
-    if (b) throw new ErroId(402, b.motivo, b.mensagem, { motivo: b.motivo, assinar: "https://vetorial.tech/assinar.html?motivo=" + b.motivo });
+    if (b) throw new ErroId(402, b.motivo, b.mensagem, { motivo: b.motivo, assinar: `${PAGINA_DE_ASSINAR}?motivo=${b.motivo}${app === "vindex" ? "&app=vindex" : ""}` });
   }
   // no Valen AI o identificador continua o mesmo de antes (contas antigas); nos outros apps ele leva o nome do app
   const devId = await sha256Hex(app === "venus" ? `vid:${u.id}:${d.bruto}` : `vid:${u.id}:${app}:${d.bruto}`);

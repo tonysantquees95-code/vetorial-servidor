@@ -557,6 +557,12 @@ export default {
       await p.getByRole("button", { name: "Assinar" }).click(); await p.waitForTimeout(700);
       if ((await p.locator(".as-forma").count()) !== 3 || !/R\$ 49,90/.test(await p.locator("#p-preco").innerText())) throw new Error("a tela de pagamento deveria ter 3 formas e o preço");
     }],
+    ["assinar-planos-veltrix", "assinar.html?motivo=teste_acabou&app=vindex", async (p) => {
+      await p.route("**/id/licenca**", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify({ pacotes: [{ chave: "vindex", precoCentavos: 3490 }, { chave: "venus_vindex", precoCentavos: 4990 }] }) }));
+      await p.evaluate(() => sessionStorage.setItem("vid", "teste"));
+      await p.getByRole("button", { name: "Assinar" }).click(); await p.waitForTimeout(700);
+      if ((await p.locator(".as-plano").count()) !== 2 || (await p.locator('.as-plano[aria-pressed="true"]').getAttribute("data-pacote")) !== "vindex") throw new Error("deveria oferecer 2 planos, com o do Veltrix marcado");
+    }],
     ["assinar-pago", "assinar.html?pago=1", async (p) => {
       await p.route("**/id/licenca**", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify({ emTeste: false, diasPagosRestantes: 30, acesso: true }) }));
       await p.evaluate(() => sessionStorage.setItem("vid", "teste"));

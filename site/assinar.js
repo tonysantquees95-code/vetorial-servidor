@@ -15,6 +15,10 @@
     sem_plano: ["Escolha um plano", "Esta conta ainda não tem um plano ativo, por isso o app está bloqueado. Assine para começar."],
   };
   const motivo = MOTIVOS[Q.get("motivo")] ? Q.get("motivo") : "teste_acabou";
+  // quem veio do Veltrix precisa de um plano que inclua o Veltrix (o da Valen AI sozinha não libera)
+  const doVeltrix = Q.get("app") === "vindex";
+  const sufixo = doVeltrix ? "&app=vindex" : "";
+  let pacote = doVeltrix ? "vindex" : "venus";
   const telas = ["carregando", "bloqueio", "pagar", "confirmando", "pago", "demora"];
   const ver = (qual) => telas.forEach((t) => { $(t).hidden = t !== qual; });
   const irLogin = (destino) => { location.href = A.entrar(destino); };
@@ -33,21 +37,42 @@
     $("b-texto").textContent = MOTIVOS[motivo][1];
     ver("bloqueio");
   }
+  function mostrarPlanos(l) {
+    const preco = (chave) => ((l.pacotes || []).find((x) => x.chave === chave) || {}).precoCentavos;
+    if (!doVeltrix) { $("p-preco").textContent = "Valen AI Comercial · " + reais(preco("venus") || l.precoCentavos) + " por 30 dias."; return; }
+    $("p-preco").textContent = "Escolha o plano (30 dias):";
+    const caixa = $("p-planos");
+    caixa.hidden = false;
+    caixa.textContent = "";
+    [["vindex", "Só o Veltrix"], ["venus_vindex", "Valen AI + Veltrix"]].forEach(([chave, nome]) => {
+      if (!preco(chave)) return;
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.className = "as-plano";
+      botao.dataset.pacote = chave;
+      botao.setAttribute("aria-pressed", String(chave === pacote));
+      botao.textContent = nome + " · " + reais(preco(chave));
+      botao.addEventListener("click", () => {
+        pacote = chave;
+        caixa.querySelectorAll(".as-plano").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.pacote === pacote)));
+      });
+      caixa.appendChild(botao);
+    });
+  }
   async function pagar() {
-    if (!ler()) return irLogin("assinar.html?etapa=pagar&motivo=" + motivo);
+    if (!ler()) return irLogin("assinar.html?etapa=pagar&motivo=" + motivo + sufixo);
     ver("carregando");
     try {
       const l = await licenca();
-      const p = (l.pacotes || []).find((x) => x.chave === "venus") || { precoCentavos: l.precoCentavos };
-      $("p-preco").textContent = "Valen AI Comercial · " + reais(p.precoCentavos) + " por 30 dias.";
+      mostrarPlanos(l);
       ver("pagar");
-    } catch (e) { apagar(); irLogin("assinar.html?etapa=pagar&motivo=" + motivo); }
+    } catch (e) { apagar(); irLogin("assinar.html?etapa=pagar&motivo=" + motivo + sufixo); }
   }
   document.querySelectorAll(".as-forma").forEach((b) => b.addEventListener("click", async () => {
     document.querySelectorAll(".as-forma").forEach((x) => { x.disabled = true; });
     $("p-msg").textContent = "Abrindo o pagamento…";
     try {
-      const r = await licenca(`?gerar=1&gateway=${b.dataset.gateway}&forma=${b.dataset.forma}&pacote=venus&retorno=${encodeURIComponent(volta())}`);
+      const r = await licenca(`?gerar=1&gateway=${b.dataset.gateway}&forma=${b.dataset.forma}&pacote=${pacote}&retorno=${encodeURIComponent(volta())}`);
       if (!r.cobranca || !r.cobranca.url) throw new Error("Não consegui abrir o pagamento.");
       location.href = r.cobranca.url;
     } catch (e) {

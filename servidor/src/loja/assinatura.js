@@ -91,7 +91,7 @@ export const tokenMercadoPago = (env) => lerSegredo(env, "MERCADOPAGO_ACCESS_TOK
  * forma "anual": só para a Valen AI; paga 365 dias de uma vez (R$ 499) por Pix ou débito, também sem renovar sozinho.
  */
 export async function iniciarCobranca(env, loja, gateway, origem, agora = Date.now(), pacoteEscolhido = "venus", emailPagador = "", forma = "recorrente", retorno = "") {
-  const volta = retornoValido(retorno) || origem; // depois de pagar, volta para a página de agradecimento do site
+  const volta = retornoValido(retorno, origem) || origem; // depois de pagar, volta para a página de agradecimento do site
   const anual = forma === "anual";
   const pacote = aVenda(pacoteEscolhido);
   if (PACOTES[pacote].fora) throw new ErroLoja(409, "pacote_fora_de_venda", "O Hyperion Game Hub agora é grátis: é só entrar com o Vetorial ID.");
@@ -107,7 +107,7 @@ export async function iniciarCobranca(env, loja, gateway, origem, agora = Date.n
     if (!env.INFINITEPAY_HANDLE) throw new ErroLoja(503, "gateway_desligado", "A InfinitePay ainda não foi configurada neste servidor.");
     const d = await http("https://api.checkout.infinitepay.io/links", {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ handle: String(env.INFINITEPAY_HANDLE).replace(/^\$/, ""), order_nsu: id, items: [{ quantity: 1, price: preco, description: titulo }], webhook_url: `${origem}/assinatura/webhook/infinitepay`, ...(retornoValido(retorno) ? { redirect_url: volta } : {}) }),
+      body: JSON.stringify({ handle: String(env.INFINITEPAY_HANDLE).replace(/^\$/, ""), order_nsu: id, items: [{ quantity: 1, price: preco, description: titulo }], webhook_url: `${origem}/assinatura/webhook/infinitepay`, ...(retornoValido(retorno, origem) ? { redirect_url: volta } : {}) }),
     });
     url = d.url || d.checkout_url || d.link;
   } else {
@@ -152,8 +152,8 @@ export async function iniciarCobranca(env, loja, gateway, origem, agora = Date.n
 }
 
 /** Só volta para páginas da própria Vetorial Tech (nunca para um endereço qualquer vindo do pedido). */
-export function retornoValido(url) {
-  try { const u = new URL(String(url || "")); return u.protocol === "https:" && (u.hostname === "vetorial.tech" || u.hostname.endsWith(".vetorial.tech")) ? u.href : ""; } catch { return ""; }
+export function retornoValido(url, origem = "") {
+  try { const u = new URL(String(url || "")); return u.protocol === "https:" && (u.hostname === "vetorial.tech" || u.hostname.endsWith(".vetorial.tech") || (origem && u.origin === origem)) ? u.href : ""; } catch { return ""; }
 }
 
 /** Marca o pagamento como pago (uma vez só) e libera o acesso na hora: a confirmação já foi conferida direto na API do gateway. */

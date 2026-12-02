@@ -38,5 +38,7 @@ test("apps grátis (Valtym, Vexy Search) continuam abrindo sem plano", async () 
 test("o endereço de volta do pagamento só aceita páginas da Vetorial Tech", () => {
   assert.equal(retornoValido("https://vetorial.tech/assinar.html?pago=1"), "https://vetorial.tech/assinar.html?pago=1");
   assert.equal(retornoValido("https://www.vetorial.tech/x"), "https://www.vetorial.tech/x");
+  assert.ok(retornoValido("https://w.exemplo.workers.dev/assinar.html?pago=1", "https://w.exemplo.workers.dev"));
+  assert.equal(retornoValido("https://outro.workers.dev/x", "https://w.exemplo.workers.dev"), "");
   for (const ruim of ["http://vetorial.tech/x", "https://vetorial.tech.evil.com/x", "https://evil.com/?vetorial.tech", "javascript:alert(1)", ""]) assert.equal(retornoValido(ruim), "");
 });
