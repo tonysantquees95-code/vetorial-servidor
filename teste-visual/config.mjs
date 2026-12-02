@@ -40,7 +40,7 @@ const CRIADOR = [
   ["criar-catalogo", "criar/", async (p) => { await criador(p); await proximo(p, 2); }],
   ["criar-logo", "criar/", async (p) => { await criador(p); await proximo(p, 3); await p.locator('[data-k="aba"][data-v="Criar o meu"]').click(); }],
   ["criar-visual", "criar/", async (p) => { await criador(p); await proximo(p, 4); await p.locator('[data-k="cor"][data-v="5"]').click(); }],
-  ["criar-falta-venus", "criar/", async (p) => { await noFim(p, "comida"); if (!/Conhecer a Valen AI/.test(await p.locator("#rodape").innerText())) throw new Error("sem entrar na Valen AI não aparece publicar"); }],
+  ["criar-falta-venus", "criar/", async (p) => { await noFim(p, "comida"); if (!/Conhecer a Valenial AI/.test(await p.locator("#rodape").innerText())) throw new Error("sem entrar na Valenial AI não aparece publicar"); }],
   ["criar-apresentacao", "criar/", async (p) => { await noFim(p, "beleza"); await proximo(p); await p.locator("[data-pularcena]").click(); await p.locator("[data-jaentrei]").waitFor(); }],
   ["criar-publicar", "criar/", async (p) => { await noFim(p, "servicos", { situacao: { entrouNaVenus: true } }); await proximo(p); if (!/Marque que você conferiu/.test(await p.locator("#recado").innerText())) throw new Error("publicar sem conferir precisa avisar"); }],
   ["criar-no-ar", "criar/", async (p) => { await noFim(p, "loja", { publicado: true, situacao: { entrouNaVenus: true } }); await p.locator("[data-tirardoar]").click(); }],
@@ -103,7 +103,7 @@ export default {
     }],
     ["home-suite-gaming", "suite.html", async (p) => {
       await p.locator('[data-area="gaming"]').click(); await p.waitForTimeout(700);
-      if (!(await p.locator('a[href="hyperion.html"]').isVisible()) || (await p.locator('a[href="valtym.html"]').isVisible())) throw new Error("a área Gaming não trocou");
+      if (!(await p.locator('a[href="vortexial.html"]').isVisible()) || (await p.locator('a[href="vyntenial.html"]').isVisible())) throw new Error("a área Gaming não trocou");
       await p.locator("#suite").scrollIntoViewIfNeeded();
     }],
     ["home-precos", "", async (p) => {
@@ -135,7 +135,7 @@ export default {
       await p.locator("#m-catalogo").scrollIntoViewIfNeeded();
     }],
     ["suite", "suite.html", async (p) => {
-      for (const h of ["valtym.html", "veltrix.html", "vexy-search.html#pro", "pdf/"]) if ((await p.locator(`main a[href="${h}"]`).count()) < 1) throw new Error("falta na suíte: " + h);
+      for (const h of ["vyntenial.html", "vindexial.html", "vixial.html#pro", "pdf/"]) if ((await p.locator(`main a[href="${h}"]`).count()) < 1) throw new Error("falta na suíte: " + h);
     }],
     ["home-link-antigo", "#gratis", async (p) => { await p.waitForURL(/suite\.html#gratis/, { timeout: 4000 }); }],
     ["home-baixar", "", async (p) => {
@@ -148,7 +148,7 @@ export default {
       if (await p.locator("#baixar").isVisible()) throw new Error("Esc não fechou a janela de baixar");
     }],
     ["home-sem-vitrine", "", async (p) => {
-      if ((await p.locator('a[href^="vitrine"]').count()) || /Vitrine/.test(await p.locator("body").innerText())) throw new Error("a home ainda cita a Valen AI Vitrine");
+      if ((await p.locator('a[href^="vitrine"]').count()) || /Vitrine/.test(await p.locator("body").innerText())) throw new Error("a home ainda cita a Valenial AI Vitrine");
     }],
     ["voxix-espera-erro", "voxix.html", async (p) => {
       await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("on", "in", "visivel", "v")));
@@ -317,7 +317,7 @@ export default {
       await p.click('.fr-ed-op:has-text("Com neon")'); await p.waitForTimeout(400);
       if (!(await p.locator(".fr-ed-msg").innerText()).includes("assinatura")) throw new Error("o aviso do neon (assinatura) não apareceu");
       await p.click(".fr-ed-caixa .fr-nav .btn:not(.sec)"); await ESPERA(p);
-      if (!(await p.locator("#fr-assine").isVisible())) throw new Error("com neon e sem assinatura, deveria abrir a janela 'Assine a Valen AI'");
+      if (!(await p.locator("#fr-assine").isVisible())) throw new Error("com neon e sem assinatura, deveria abrir a janela 'Assine a Valenial AI'");
       if (criou) throw new Error("neon sem assinatura não deveria criar o logo");
       await p.click('#fr-assine button:has-text("Agora não")');
       await p.click('.fr-ed-op:has-text("Sem neon")');
@@ -458,7 +458,7 @@ export default {
       await p.click('#fr-st-layouts button:has-text("Vitrine de produtos")'); await ESPERA(p);
       if (!logado && !(await p.locator("#fr-st-convite").isVisible())) throw new Error("o convite do formato bloqueado não apareceu");
       await p.click("#fr-st-segue"); await ESPERA(p);
-      if (!(await p.locator("#fr-assine").isVisible())) throw new Error("ao continuar com formato de assinatura, deveria abrir a janela 'Assine a Valen AI'");
+      if (!(await p.locator("#fr-assine").isVisible())) throw new Error("ao continuar com formato de assinatura, deveria abrir a janela 'Assine a Valenial AI'");
       if (!(await p.locator('.fr-passo[data-passo="3"]').isVisible())) throw new Error("deveria continuar no passo 3 enquanto o formato for de assinatura");
       await p.click('#fr-assine button:has-text("Agora não")');
       await p.click('#fr-st-layouts button:has-text("Serviços em lista")');
@@ -498,17 +498,17 @@ export default {
       if (nomes.join("|") !== "Enterprises|Gaming|Grátis") throw new Error("os menus do topo deveriam ser Enterprises, Gaming e Grátis, mas são: " + nomes.join("|"));
       await p.click(".topo details.mn:nth-of-type(1) summary");
       if (!(await p.locator(".topo details.mn[open] .mn-lista").isVisible())) throw new Error("a lista de Enterprises não abriu");
-      for (const h of ["enterprises.html", "valtym.html", "veltrix.html", "vexy-search.html#pro"]) if (!(await p.locator(`.topo details.mn[open] a[href="${h}"]`).isVisible())) throw new Error("falta na lista de Enterprises: " + h);
+      for (const h of ["enterprises.html", "vyntenial.html", "vindexial.html", "vixial.html#pro"]) if (!(await p.locator(`.topo details.mn[open] a[href="${h}"]`).isVisible())) throw new Error("falta na lista de Enterprises: " + h);
       await p.click(".topo details.mn:nth-of-type(2) summary");
       if ((await p.locator(".topo details.mn[open]").count()) !== 1) throw new Error("só um menu deveria ficar aberto");
-      for (const h of ["gaming.html", "hyperion.html", "voxix.html", "vexy-search.html#gaming"]) if (!(await p.locator(`.topo details.mn[open] a[href="${h}"]`).isVisible())) throw new Error("falta na lista de Gaming: " + h);
+      for (const h of ["gaming.html", "vortexial.html", "voxix.html", "vixial.html#gaming"]) if (!(await p.locator(`.topo details.mn[open] a[href="${h}"]`).isVisible())) throw new Error("falta na lista de Gaming: " + h);
       await p.click(".topo details.mn:nth-of-type(3) summary");
       if (!(await p.locator('.topo details.mn[open] a[href="criar/"]').isVisible())) throw new Error("falta Criar meu site na lista Grátis");
     }],
     ["areas-da-suite", "enterprises.html", async (p) => {
       await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("v")));
-      for (const h of ["./", "valtym.html", "veltrix.html", "vexy-search.html#pro", "criar/", "pdf/"]) if ((await p.locator(`main a[href="${h}"]`).count()) < 1) throw new Error("a página Enterprises não leva a " + h);
-      if ((await p.locator('main a[href="hyperion.html"]').count()) !== 0) throw new Error("produto gamer apareceu na área Enterprises");
+      for (const h of ["./", "vyntenial.html", "vindexial.html", "vixial.html#pro", "criar/", "pdf/"]) if ((await p.locator(`main a[href="${h}"]`).count()) < 1) throw new Error("a página Enterprises não leva a " + h);
+      if ((await p.locator('main a[href="vortexial.html"]').count()) !== 0) throw new Error("produto gamer apareceu na área Enterprises");
     }],
     ["gratis-escolha", "gratis.html", async (p) => {
       await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("v")));
@@ -517,12 +517,12 @@ export default {
     }],
     ["areas-gaming", "gaming.html", async (p) => {
       await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("v")));
-      for (const h of ["hyperion.html", "voxix.html", "vexy-search.html#gaming"]) if ((await p.locator(`main a[href="${h}"]`).count()) < 1) throw new Error("a página Gaming não leva a " + h);
-      if ((await p.locator('main a[href="valtym.html"]').count()) !== 0) throw new Error("produto de negócio apareceu na área Gaming");
+      for (const h of ["vortexial.html", "voxix.html", "vixial.html#gaming"]) if ((await p.locator(`main a[href="${h}"]`).count()) < 1) throw new Error("a página Gaming não leva a " + h);
+      if ((await p.locator('main a[href="vyntenial.html"]').count()) !== 0) throw new Error("produto de negócio apareceu na área Gaming");
     }],
-    ["velox-edicoes", "vexy-search.html", async (p) => {
+    ["velox-edicoes", "vixial.html", async (p) => {
       await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("v")));
-      if (!(await p.locator("#edicoes #gaming").isVisible()) || !(await p.locator("#edicoes #pro").isVisible())) throw new Error("as duas edições do Vexy Search não aparecem");
+      if (!(await p.locator("#edicoes #gaming").isVisible()) || !(await p.locator("#edicoes #pro").isVisible())) throw new Error("as duas edições do Vixial não aparecem");
     }],
     ["ferramentas-link-ok", "vitrine/#ferramentas", async (p) => {
       await p.evaluate(() => { document.querySelectorAll(".rev").forEach((e) => e.classList.add("on", "in", "visivel", "v")); localStorage.setItem("ferramentas.token", "token-de-teste"); });
@@ -557,11 +557,11 @@ export default {
       await p.getByRole("button", { name: "Assinar" }).click(); await p.waitForTimeout(700);
       if ((await p.locator(".as-forma").count()) !== 3 || !/R\$ 49,90/.test(await p.locator("#p-preco").innerText())) throw new Error("a tela de pagamento deveria ter 3 formas e o preço");
     }],
-    ["assinar-planos-veltrix", "assinar.html?motivo=teste_acabou&app=vindex", async (p) => {
+    ["assinar-planos-vindexial", "assinar.html?motivo=teste_acabou&app=vindex", async (p) => {
       await p.route("**/id/licenca**", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify({ pacotes: [{ chave: "vindex", precoCentavos: 3490 }, { chave: "venus_vindex", precoCentavos: 4990 }] }) }));
       await p.evaluate(() => sessionStorage.setItem("vid", "teste"));
       await p.getByRole("button", { name: "Assinar" }).click(); await p.waitForTimeout(700);
-      if ((await p.locator(".as-plano").count()) !== 2 || (await p.locator('.as-plano[aria-pressed="true"]').getAttribute("data-pacote")) !== "vindex") throw new Error("deveria oferecer 2 planos, com o do Veltrix marcado");
+      if ((await p.locator(".as-plano").count()) !== 2 || (await p.locator('.as-plano[aria-pressed="true"]').getAttribute("data-pacote")) !== "vindex") throw new Error("deveria oferecer 2 planos, com o do Vindexial marcado");
     }],
     ["assinar-pago", "assinar.html?pago=1", async (p) => {
       await p.route("**/id/licenca**", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify({ emTeste: false, diasPagosRestantes: 30, acesso: true }) }));
@@ -591,13 +591,13 @@ export default {
     }],
     ["vitrine", "vitrine/", async (p) => {
       await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("on", "in", "visivel")));
-      if (await p.locator("nav.abas-m, header.topo, .faixa-ig").count()) throw new Error("a Valen AI Vitrine ainda mostra o menu do site da Vetorial Tech");
+      if (await p.locator("nav.abas-m, header.topo, .faixa-ig").count()) throw new Error("a Valenial AI Vitrine ainda mostra o menu do site da Vetorial Tech");
       if (!(await p.locator(".vv-topo").isVisible()) || !(await p.locator(".vv-rodape").isVisible())) throw new Error("falta o cabeçalho ou o rodapé próprios da Vitrine");
     }],
     pagina("ferramentas-redireciona", "ferramentas.html"),
-    ["vindex-faixa-pdf", "veltrix.html", async (p) => {
+    ["vindex-faixa-pdf", "vindexial.html", async (p) => {
       const f = p.locator("a.vv-faixa"); await f.scrollIntoViewIfNeeded();
-      if (!(await f.isVisible())) throw new Error("a faixa do Veltrix PDF não aparece na página do Veltrix");
+      if (!(await f.isVisible())) throw new Error("a faixa do Vindexial PDF não aparece na página do Vindexial");
       if (!/pdf\/$/.test(await f.getAttribute("href"))) throw new Error("a faixa do PDF aponta para o lugar errado");
     }],
   ],

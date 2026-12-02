@@ -10,7 +10,7 @@ const req = (ip, ua) => { const r = pedido(ip, ua); return { headers: { get: (k)
 const AGORA = Date.UTC(2026, 10, 25, 15, 0, 0);
 
 test("visitas: página limpa só aceita endereço simples", () => {
-  assert.equal(paginaLimpa("/hyperion.html?x=1"), "hyperion.html");
+  assert.equal(paginaLimpa("/vortexial.html?x=1"), "vortexial.html");
   assert.equal(paginaLimpa(""), "inicio");
   assert.equal(paginaLimpa("pdf/"), "pdf/");
   assert.equal(paginaLimpa("<script>"), "");
@@ -19,15 +19,15 @@ test("visitas: página limpa só aceita endereço simples", () => {
 
 test("visitas: a mesma pessoa no mesmo dia conta uma vez, robô não conta", async () => {
   const env = mk();
-  assert.ok(await registrarVisita(env, req("1.1.1.1"), "hyperion.html", AGORA));
-  await registrarVisita(env, req("1.1.1.1"), "hyperion.html", AGORA + 1000);
-  await registrarVisita(env, req("2.2.2.2"), "hyperion.html", AGORA);
+  assert.ok(await registrarVisita(env, req("1.1.1.1"), "vortexial.html", AGORA));
+  await registrarVisita(env, req("1.1.1.1"), "vortexial.html", AGORA + 1000);
+  await registrarVisita(env, req("2.2.2.2"), "vortexial.html", AGORA);
   await registrarVisita(env, req("2.2.2.2"), "inicio", AGORA);
   assert.equal(await registrarVisita(env, req("3.3.3.3", "Googlebot/2.1"), "inicio", AGORA), false);
   assert.equal(await registrarVisita(env, req("4.4.4.4"), "<x>", AGORA), false);
   const r = await resumoDeVisitas(env, 7, AGORA);
   assert.equal(r.hoje, 2);
-  assert.equal(r.paginas[0].pagina, "hyperion.html");
+  assert.equal(r.paginas[0].pagina, "vortexial.html");
   assert.equal(r.paginas[0].visitas, 2);
   assert.equal(r.serie.length, 7);
   const l = JSON.stringify(env.DB._db.prepare("SELECT * FROM site_visitas").all());
@@ -52,8 +52,8 @@ test("downloads: um por pessoa/app/dia e nomes legíveis", async () => {
   assert.equal(await registrarDownload(env, req("2.2.2.2"), "../x", AGORA), false);
   const r = await resumoDeVisitas(env, 7, AGORA);
   assert.equal(r.downloads.find((d) => d.app === "vortex-android").total, 2);
-  assert.equal(nomeDoDownload("vortex-android"), "Hyperion Game Hub (Android)");
-  assert.equal(nomeDoDownload("vindex-windows"), "Veltrix (Windows)");
+  assert.equal(nomeDoDownload("vortex-android"), "Vortexial (Android)");
+  assert.equal(nomeDoDownload("vindex-windows"), "Vindexial (Windows)");
 });
 
 test("avisos: cadastro novo avisa uma vez com o app, download agrupa e volta a ficar novo", async () => {
@@ -67,14 +67,14 @@ test("avisos: cadastro novo avisa uma vez com o app, download agrupa e volta a f
   let l = await listarAlertas(env);
   assert.equal(l.alertas.length, 1);
   assert.equal(l.alertas[0].tipo, "cadastro");
-  assert.match(l.alertas[0].titulo, /Hyperion Game Hub/);
+  assert.match(l.alertas[0].titulo, /Vortexial/);
   assert.equal(l.alertas[0].detalhe, "ana@exemplo.com");
 
   await registrarDownload(env, req("1.1.1.1"), "vortex-android", AGORA);
   await verificarDownloads(env, AGORA);
   l = await listarAlertas(env);
   const d = l.alertas.find((a) => a.tipo === "download");
-  assert.match(d.titulo, /Hyperion Game Hub \(Android\)/);
+  assert.match(d.titulo, /Vortexial \(Android\)/);
   assert.match(d.detalhe, /^1 pessoa baixou/);
   await marcarAlerta(env, 0, { todos: true });
   await verificarDownloads(env, AGORA + 1000); // nada mudou: continua visto

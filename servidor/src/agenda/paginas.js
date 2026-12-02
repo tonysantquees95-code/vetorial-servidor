@@ -79,7 +79,7 @@ bt.disabled=true;bt.textContent="Marcando…";
 A.req("POST",base+"/reservar",{servico:S.servico.id,profissional:S.hora.profissional,data:S.data,ini:S.hora.ini,cliente:nome.value.trim(),telefone:tel.value,obs:obs.value,site:hp.value}).then(function(r){S.fim=r;try{sessionStorage.setItem("ag_"+L.slug,JSON.stringify({n:nome.value,t:tel.value}))}catch(e){}final()}).catch(function(e){bt.disabled=false;bt.textContent="Confirmar horário";mostrar(e.message);if(e.status===409){carregarHorarios()}})}});
 function mostrar(t){erro.textContent=t;erro.classList.remove("sumir")}
 p4.appendChild(bt);raiz.appendChild(p4);rodape()}
-function rodape(){raiz.appendChild(A.h("div",{class:"rodape"},["Agenda feita com a Valen AI · ",A.h("b",{text:"VETORIAL TECH"})]))}
+function rodape(){raiz.appendChild(A.h("div",{class:"rodape"},["Agenda feita com a Valenial AI · ",A.h("b",{text:"VETORIAL TECH"})]))}
 function final(){var r=S.fim;A.limpa(raiz);window.scrollTo(0,0);
 var msg="Olá! Acabei de marcar "+r.servico+" para "+r.quando+(r.profissional?" com "+r.profissional:"")+". Meu nome é "+(S.nome||"")+".";var z=A.zap(L.whatsapp,msg);
 raiz.appendChild(A.h("div",{class:"grande"},[A.h("div",{class:"ico",text:"✓"}),A.h("h1",{text:"Horário marcado!"}),A.h("p",{class:"mudo",text:"Guarde o link da sua marcação: nele você adiciona à agenda do celular ou cancela, se precisar."})]));
@@ -111,7 +111,7 @@ var z=A.zap(D.loja.whatsapp,"Olá! Sobre a minha marcação de "+r.servico_nome+
 ac.appendChild(A.h("button",{type:"button",class:"bt perigo",text:"Cancelar marcação",onclick:cancelar}))}
 ac.appendChild(A.h("a",{class:"bt sec",href:"/agenda/"+D.loja.slug,text:"Marcar outro horário"}));
 raiz.appendChild(ac);
-raiz.appendChild(A.h("div",{class:"rodape"},["Agenda feita com a Valen AI · ",A.h("b",{text:"VETORIAL TECH"})]))}
+raiz.appendChild(A.h("div",{class:"rodape"},["Agenda feita com a Valenial AI · ",A.h("b",{text:"VETORIAL TECH"})]))}
 function cancelar(){var f=A.folha("Cancelar esta marcação?");
 f.corpo.appendChild(A.h("p",{class:"mudo",text:"O horário volta a ficar livre para outras pessoas. O prazo para cancelar aqui é de "+D.cancelamentoHoras+" h antes."}));
 var erro=A.h("div",{class:"erro sumir"});f.corpo.appendChild(erro);
@@ -163,7 +163,7 @@ if(!d.reservas.length)raiz.appendChild(A.h("div",{class:"cartao mudo",text:"Nenh
 A.agrupar(d.reservas).forEach(function(g){raiz.appendChild(A.h("h3",{style:"margin:18px 0 8px;font-size:16px",text:A.rotuloDia(g.data,d.hoje)}));var l=A.h("div",{class:"lista"});
 g.itens.forEach(function(r){l.appendChild(A.cartaoReserva(r,{mostrarProf:d.escopo==="recepcao",lojaNome:d.loja.nome,status:mudar}))});raiz.appendChild(l)});
 raiz.appendChild(A.h("div",{class:"cartao",style:"margin-top:24px"},[A.h("b",{text:"Agenda no celular"}),A.h("p",{class:"mudo peq",text:"Assine este calendário no Google Agenda ou no Calendário do iPhone para ver os horários junto com seus compromissos, com lembrete 30 minutos antes."}),A.h("div",{style:"display:flex;gap:8px;flex-wrap:wrap"},[A.h("button",{type:"button",class:"bt peq",text:"Copiar link do calendário",onclick:function(){A.copiar(location.origin+base+".ics","Link do calendário copiado")}}),A.h("a",{class:"bt peq sec",href:base+".ics",text:"Baixar .ics"})])]));
-raiz.appendChild(A.h("div",{class:"rodape"},["Agenda feita com a Valen AI · ",A.h("b",{text:"VETORIAL TECH"})]))}
+raiz.appendChild(A.h("div",{class:"rodape"},["Agenda feita com a Valenial AI · ",A.h("b",{text:"VETORIAL TECH"})]))}
 carregar();temporizador=setInterval(function(){if(!document.hidden&&!document.querySelector(".folha-fundo"))carregar(true)},60000);
 `;
 
@@ -180,9 +180,9 @@ var ABAS=[["agenda","Agenda"],["servicos","Serviços"],["equipe","Equipe"],["aju
 function tudo(){return api("GET","").then(function(e){E.e=e;if(!E.dia)E.dia=e.hoje;return carregarReservas()})}
 function carregarReservas(){var de=E.dia,ate=A.somar(de,E.dias-1);return api("GET","/reservas?de="+de+"&ate="+ate+(E.prof?"&prof="+E.prof:"")).then(function(r){E.reservas=r.reservas})}
 function recarregar(){return tudo().then(desenhar).catch(falha)}
-function falha(e){if(e.status===401||!T){A.limpa(corpo);corpo.appendChild(A.h("div",{class:"aviso",text:"Abra a agenda de dentro da Valen AI (Minha loja › Agenda de serviços) para entrar."}));return}A.aviso(e.message||"Erro",true)}
+function falha(e){if(e.status===401||!T){A.limpa(corpo);corpo.appendChild(A.h("div",{class:"aviso",text:"Abra a agenda de dentro da Valenial AI (Minha loja › Agenda de serviços) para entrar."}));return}A.aviso(e.message||"Erro",true)}
 function abas(){var n=A.limpa(A.$("#abas"));ABAS.forEach(function(a){n.appendChild(A.h("button",{type:"button",class:"aba"+(E.aba===a[0]?" sel":""),role:"tab","aria-selected":E.aba===a[0]?"true":"false",text:a[1],onclick:function(){E.aba=a[0];desenhar()}}))})}
-function desenhar(){abas();A.limpa(corpo);({agenda:telaAgenda,servicos:telaServicos,equipe:telaEquipe,ajustes:telaAjustes})[E.aba]();corpo.appendChild(A.h("div",{class:"rodape"},["Agenda feita com a Valen AI · ",A.h("b",{text:"VETORIAL TECH"})]))}
+function desenhar(){abas();A.limpa(corpo);({agenda:telaAgenda,servicos:telaServicos,equipe:telaEquipe,ajustes:telaAjustes})[E.aba]();corpo.appendChild(A.h("div",{class:"rodape"},["Agenda feita com a Valenial AI · ",A.h("b",{text:"VETORIAL TECH"})]))}
 function reais2cent(t){var s=String(t||"").replace(/[^\d,.]/g,"").replace(/\./g,"").replace(",",".");if(!s)return null;var v=Math.round(parseFloat(s)*100);return isFinite(v)?v:null}
 function centavosTexto(c){return c==null?"":(c/100).toFixed(2).replace(".",",")}
 function salvarEm(fn,f,ok){return fn().then(function(){f&&f.fechar();A.aviso(ok||"Salvo");return recarregar()}).catch(function(e){A.aviso(e.message||"Erro",true)})}
@@ -266,7 +266,7 @@ var aviso=A.h("textarea",{maxlength:"300",placeholder:"Ex.: Tolerância de 10 mi
 var ops=function(rot,chave,lista){var d=A.h("div",{class:"campo"},[A.h("div",{class:"rot",text:rot})]);var fc=A.h("div",{class:"fichas"});function p(){A.limpa(fc);lista.forEach(function(o){fc.appendChild(A.ficha(o[1],st[chave]===o[0],function(){st[chave]=o[0];p()}))})}p();d.appendChild(fc);return d};
 corpo.appendChild(bloco("Regras da agenda",[ops("Agenda online","ativa",[[1,"Ligada"],[0,"Pausada"]]),ops("Intervalo entre horários","passo",[[15,"15 min"],[30,"30 min"],[45,"45 min"],[60,"1 h"]]),ops("Antecedência mínima","ant",[[0,"Nenhuma"],[60,"1 h"],[120,"2 h"],[240,"4 h"],[1440,"1 dia"]]),ops("Quantos dias à frente","jan",[[7,"7"],[15,"15"],[30,"30"],[60,"60"]]),ops("Cliente pode cancelar até","canc",[[0,"Sempre"],[2,"2 h antes"],[4,"4 h antes"],[24,"1 dia antes"]]),ops("Pausa entre atendimentos","intv",[[0,"Sem pausa"],[5,"5 min"],[10,"10 min"],[15,"15 min"]]),A.campo("Aviso na página de marcar (opcional)",aviso),A.h("button",{type:"button",class:"bt",text:"Salvar regras",onclick:function(){salvarEm(function(){return api("PUT","/config",{ativa:!!st.ativa,passo_min:st.passo,antecedencia_min:st.ant,janela_dias:st.jan,cancelamento_horas:st.canc,intervalo_min:st.intv,aviso:aviso.value})},null,"Regras salvas")}})]));
 /* como os avisos funcionam */
-corpo.appendChild(bloco("Como você é avisado",[A.h("p",{class:"peq",style:"margin:0 0 8px",text:"• A Valen AI avisa no seu celular quando um cliente marca."}),A.h("p",{class:"peq",style:"margin:0 0 8px",text:"• Cada profissional vê o próprio dia no link dele e pode assinar o calendário no celular, com lembrete."}),A.h("p",{class:"peq mudo",style:"margin:0",text:"• Para lembrar o cliente, toque em “Lembrar cliente” na marcação: abre o WhatsApp com a mensagem pronta."})]));
+corpo.appendChild(bloco("Como você é avisado",[A.h("p",{class:"peq",style:"margin:0 0 8px",text:"• A Valenial AI avisa no seu celular quando um cliente marca."}),A.h("p",{class:"peq",style:"margin:0 0 8px",text:"• Cada profissional vê o próprio dia no link dele e pode assinar o calendário no celular, com lembrete."}),A.h("p",{class:"peq mudo",style:"margin:0",text:"• Para lembrar o cliente, toque em “Lembrar cliente” na marcação: abre o WhatsApp com a mensagem pronta."})]));
 /* bloqueios */
 var bl=A.h("div",{class:"lista"});api("GET","/bloqueios").then(function(r){if(!r.bloqueios.length){bl.appendChild(A.h("p",{class:"mudo peq",style:"margin:0",text:"Nenhum bloqueio futuro."}));return}
 r.bloqueios.forEach(function(b){var quem=b.profissional?(e.equipe.filter(function(p){return p.id===b.profissional})[0]||{}).nome||"Profissional":"Todos";bl.appendChild(A.h("div",{style:"display:flex;gap:10px;align-items:center"},[A.h("div",{style:"flex:1;min-width:0"},[A.h("b",{text:A.dataBr(b.data)+(b.ini===0&&b.fim===1440?" · dia todo":" · "+A.hhmm(b.ini)+"–"+A.hhmm(b.fim))}),A.h("div",{class:"mudo peq",text:quem+(b.motivo?" · "+b.motivo:"")})]),A.h("button",{type:"button",class:"bt peq perigo",text:"Remover",onclick:function(){api("DELETE","/bloqueios/"+b.id).then(function(){A.aviso("Bloqueio removido");recarregar()}).catch(function(er){A.aviso(er.message,true)})}})]))})}).catch(function(){});

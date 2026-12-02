@@ -28,7 +28,7 @@ test("assinatura vencida: o motivo traz a data; pagar volta a abrir o app", asyn
   assert.ok((await entrar(env, base, T)).token); // pagou: entra de novo
 });
 
-test("apps grátis (Valtym, Vexy Search) continuam abrindo sem plano", async () => {
+test("apps grátis (Vyntenial, Vixial) continuam abrindo sem plano", async () => {
   const env = mundo(), T = Date.now();
   await cadastrar(env, { ...base, app: "vyntem" }, T - 9 * DIA);
   assert.ok((await entrar(env, { ...base, app: "vyntem" }, T)).token);

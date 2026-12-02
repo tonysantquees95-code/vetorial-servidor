@@ -12,7 +12,7 @@ const b = (o) => ({ id: 1, workflow: "App (interface e Windows)", estado: "compl
 test("alertas: só build concluído com falha vira aviso (cancelado e em andamento não)", () => {
   const r = falhasDeBuild(P, [b({}), b({ id: 2, resultado: "cancelled" }), b({ id: 3, estado: "in_progress", resultado: null }), b({ id: 4, resultado: "success" })]);
   assert.equal(r.length, 1);
-  assert.match(r[0].titulo, /Build falhou: Hyperion Game Hub/);
+  assert.match(r[0].titulo, /Build falhou: Vortexial/);
   assert.match(r[0].detalhe, /#98/);
 });
 

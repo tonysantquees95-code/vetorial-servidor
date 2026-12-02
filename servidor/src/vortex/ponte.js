@@ -1,9 +1,9 @@
-// Ponte Valen AI ↔ Hyperion Game Hub. A Valen AI (voz) pede; o Hyperion Game Hub aberto no aparelho busca, executa e responde.
+// Ponte Valenial AI ↔ Vortexial. A Valenial AI (voz) pede; o Vortexial aberto no aparelho busca, executa e responde.
 // Só existem as ações da lista: nenhum comando livre nem caminho de arquivo passa por aqui.
 import { ErroId } from "../id/conta.js";
 import { aleatorio } from "../loja/cripto.js";
 
-export const ACOES = { abrir_jogo: "Abrir um jogo", otimizar: "Otimizar o Hyperion Game Hub" };
+export const ACOES = { abrir_jogo: "Abrir um jogo", otimizar: "Otimizar o Vortexial" };
 export const VALIDADE_MS = 5 * 60_000;
 export const PRESENCA_MS = 20_000;
 
@@ -17,15 +17,15 @@ export async function pedir(env, usuario, comando, argumento, agora = Date.now()
   const arg = String(argumento || "").trim().slice(0, 100);
   if (comando === "abrir_jogo" && arg.length < 2) throw new ErroId(400, "jogo_faltando", "Diga qual jogo abrir.");
   const on = await vortexOnline(env, usuario, agora);
-  if (!on.online) throw new ErroId(409, "vortex_fechado", "O Hyperion Game Hub não está aberto no seu aparelho agora. Abra o Hyperion Game Hub e peça de novo.");
+  if (!on.online) throw new ErroId(409, "vortex_fechado", "O Vortexial não está aberto no seu aparelho agora. Abra o Vortexial e peça de novo.");
   const pend = await env.DB.prepare("SELECT COUNT(*) AS n FROM vortex_comandos WHERE usuario = ? AND status IN ('pendente','recebido') AND criado > ?").bind(usuario, agora - VALIDADE_MS).first();
-  if (pend.n >= 5) throw new ErroId(429, "muitos_pedidos", "Já há pedidos esperando o Hyperion Game Hub. Aguarde terminarem.");
+  if (pend.n >= 5) throw new ErroId(429, "muitos_pedidos", "Já há pedidos esperando o Vortexial. Aguarde terminarem.");
   const id = aleatorio(12);
   await env.DB.prepare("INSERT INTO vortex_comandos (id, usuario, comando, argumento, criado, atualizado) VALUES (?, ?, ?, ?, ?, ?)").bind(id, usuario, comando, arg, agora, agora).run();
   return { id, comando, rotulo: ACOES[comando], plataforma: on.plataforma };
 }
 
-/** O Hyperion Game Hub pergunta o que há para fazer (e com isso diz que está aberto). */
+/** O Vortexial pergunta o que há para fazer (e com isso diz que está aberto). */
 export async function buscar(env, usuario, plataforma, agora = Date.now()) {
   await env.DB.prepare("INSERT INTO vortex_presenca (usuario, plataforma, ultimo) VALUES (?, ?, ?) ON CONFLICT(usuario) DO UPDATE SET plataforma = excluded.plataforma, ultimo = excluded.ultimo").bind(usuario, plataforma, agora).run();
   await env.DB.prepare("UPDATE vortex_comandos SET status = 'expirado', atualizado = ? WHERE usuario = ? AND status IN ('pendente','recebido') AND criado <= ?").bind(agora, usuario, agora - VALIDADE_MS).run();

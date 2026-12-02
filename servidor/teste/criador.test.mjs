@@ -80,7 +80,7 @@ test("logo: nunca aceita SVG nem endereço vindo de fora", () => {
   assert.equal(imagemValida(JPEG).tipo, "image/jpeg");
 });
 
-test("salvar pelo site não gasta o teste e não libera publicar; publicar pede entrada na Valen AI e conferência", async () => {
+test("salvar pelo site não gasta o teste e não libera publicar; publicar pede entrada na Valenial AI e conferência", async () => {
   const env = ENV(), a = await conta(env);
   assert.equal((await chamar(env, "GET", "/criador/projeto")).s, 401);
   assert.equal((await salvar(env, undefined)).s, 401);
@@ -132,7 +132,7 @@ test("salvar não muda o site no ar até publicar de novo; o endereço não muda
   assert.equal((await chamar(env, "GET", "/m/pizza-da-ana")).s, 404);
 });
 
-test("pausa depois dos 7 dias, volta com assinatura; plano só do Veltrix não mantém no ar", async () => {
+test("pausa depois dos 7 dias, volta com assinatura; plano só do Vindexial não mantém no ar", async () => {
   const env = ENV(), a = await conta(env);
   await entrarNaVenus(env, a);
   await salvar(env, a); await publicar(env, a);

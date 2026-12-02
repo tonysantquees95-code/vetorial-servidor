@@ -1,4 +1,4 @@
-// Publicação automática dos posts da Central de Marketing: Instagram (API oficial da Meta) ou webhook (ex.: Valen AI Robô).
+// Publicação automática dos posts da Central de Marketing: Instagram (API oficial da Meta) ou webhook (ex.: Valenial AI Robô).
 import { cifrar, decifrar, hmacHex, aleatorio } from "./cripto.js";
 import { ErroLoja } from "./lojas.js";
 import { comPrazo } from "../prazo.js";

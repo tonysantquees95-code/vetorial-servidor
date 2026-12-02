@@ -8,7 +8,7 @@ process.removeAllListeners("warning");
 const DIA = 86_400_000;
 const mk = () => ({ DB: bancoDeTeste(), CHAVE_COFRE: "chave-de-teste-bem-longa-123", MERCADOPAGO_ACCESS_TOKEN: "TEST-x" });
 
-test("preços dos pacotes e pacote desconhecido vira Valen AI", () => {
+test("preços dos pacotes e pacote desconhecido vira Valenial AI", () => {
   assert.equal(PACOTES.venus.centavos, 4990);
   assert.equal(PACOTES.venus_vindex.centavos, 6990);
   assert.equal(PACOTES.venus_vortex.centavos, 7000);
@@ -17,7 +17,7 @@ test("preços dos pacotes e pacote desconhecido vira Valen AI", () => {
   assert.equal(pacoteDe("__proto__"), "venus");
 });
 
-test("o Hyperion Game Hub é grátis sempre; o Veltrix só no teste ou no pacote pago", () => {
+test("o Vortexial é grátis sempre; o Vindexial só no teste ou no pacote pago", () => {
   const agora = 1_800_000_000_000;
   assert.deepEqual(appsLiberados({ trial_fim: agora + DIA, ativo_ate: 0 }, agora), { vindex: true, vortex: true, vyntem: true });
   assert.deepEqual(appsLiberados({ trial_fim: agora - DIA, ativo_ate: 0 }, agora), { vindex: false, vortex: true, vyntem: true });
@@ -49,11 +49,11 @@ test("cobrança recorrente usa o valor do pacote e guarda o pacote no pagamento"
     assert.equal(corpos[1].auto_recurring.transaction_amount, 49.9);
   } finally { globalThis.fetch = antes; }
   const e = await estadoDaAssinatura(env, await env.DB.prepare("SELECT * FROM lojas WHERE id = ?").bind(l.id).first());
-  assert.deepEqual(e.pacotes.map((p) => p.chave), ["venus", "venus_vindex", "vindex"]); // o Hyperion Game Hub saiu das vendas
+  assert.deepEqual(e.pacotes.map((p) => p.chave), ["venus", "venus_vindex", "vindex"]); // o Vortexial saiu das vendas
   assert.deepEqual(e.apps, { vindex: true, vortex: true, vyntem: true });
 });
 
-test("plano anual: R$ 499 por 365 dias, só para a Valen AI, sem renovar sozinho", async () => {
+test("plano anual: R$ 499 por 365 dias, só para a Valenial AI, sem renovar sozinho", async () => {
   const env = mk();
   const l = await registrarLoja(env, { nome: "Loja anual" });
   const loja = await env.DB.prepare("SELECT * FROM lojas WHERE id = ?").bind(l.id).first();
@@ -62,7 +62,7 @@ test("plano anual: R$ 499 por 365 dias, só para a Valen AI, sem renovar sozinho
   globalThis.fetch = async (url, op) => { corpos.push({ url, corpo: JSON.parse(op.body) }); return new Response(JSON.stringify({ init_point: "https://mp.exemplo/pagar" }), { status: 201 }); };
   try {
     assert.equal(ANUAL.centavos, 49900);
-    await assert.rejects(() => iniciarCobranca(env, loja, "mercadopago", "https://v.test", Date.now(), "completo", "", "anual"), /só para a Valen AI/);
+    await assert.rejects(() => iniciarCobranca(env, loja, "mercadopago", "https://v.test", Date.now(), "completo", "", "anual"), /só para a Valenial AI/);
     const c = await iniciarCobranca(env, loja, "mercadopago", "https://v.test", Date.now(), "venus", "", "anual");
     assert.ok(c.id.startsWith("anu_"));
     assert.equal(c.valorCentavos, 49900);
@@ -105,7 +105,7 @@ test("atualização: escolhe a maior versão certa de cada app", () => {
 });
 
 import { acessoLiberado } from "../src/loja/lojas.js";
-test("Hyperion Game Hub e Veltrix vendidos sozinhos: liberam só o app, não a Valen AI", () => {
+test("Vortexial e Vindexial vendidos sozinhos: liberam só o app, não a Valenial AI", () => {
   const agora = 1_800_000_000_000;
   assert.equal(PACOTES.vortex.centavos, 2490);
   assert.equal(PACOTES.vindex_vortex.centavos, 5000);
@@ -183,7 +183,7 @@ test("promoção de lançamento: suíte a R$ 49,90 com 6 cobranças, preço trav
     // o estado mostra o preço de promoção e o preço cheio
     const e = await estadoDaAssinatura(env, loja, dentro);
     assert.equal(e.promocao.meses, 6);
-    assert.deepEqual(e.pacotes.find((p) => p.chave === "venus_vindex"), { chave: "venus_vindex", nome: "Valen AI + Veltrix", precoCentavos: 4990, precoCheioCentavos: 6990, promocao: true });
+    assert.deepEqual(e.pacotes.find((p) => p.chave === "venus_vindex"), { chave: "venus_vindex", nome: "Valenial AI + Vindexial", precoCentavos: 4990, precoCheioCentavos: 6990, promocao: true });
     // pagou durante a promoção: depois do fim, o preço continua 49,90 por 6 meses
     await confirmarPagamento(env, c.id, 4990, "m1", dentro);
     const depois = fim + 20 * DIA;
@@ -198,7 +198,7 @@ test("promoção de lançamento: suíte a R$ 49,90 com 6 cobranças, preço trav
   } finally { globalThis.fetch = antes; }
 });
 
-test("Hyperion Game Hub fora das vendas: pedido antigo vira o equivalente e quem travou o preço na suíte antiga não perde", async () => {
+test("Vortexial fora das vendas: pedido antigo vira o equivalente e quem travou o preço na suíte antiga não perde", async () => {
   const env = mk();
   const fim = Date.parse("2026-12-16T23:59:59-03:00");
   const l = await registrarLoja(env, { nome: "Antiga" });

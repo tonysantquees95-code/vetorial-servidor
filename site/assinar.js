@@ -15,10 +15,10 @@
     sem_plano: ["Escolha um plano", "Esta conta ainda não tem um plano ativo, por isso o app está bloqueado. Assine para começar."],
   };
   const motivo = MOTIVOS[Q.get("motivo")] ? Q.get("motivo") : "teste_acabou";
-  // quem veio do Veltrix precisa de um plano que inclua o Veltrix (o da Valen AI sozinha não libera)
-  const doVeltrix = Q.get("app") === "vindex";
-  const sufixo = doVeltrix ? "&app=vindex" : "";
-  let pacote = doVeltrix ? "vindex" : "venus";
+  // quem veio do Vindexial precisa de um plano que inclua o Vindexial (o da Valenial AI sozinha não libera)
+  const doVindexial = Q.get("app") === "vindex";
+  const sufixo = doVindexial ? "&app=vindex" : "";
+  let pacote = doVindexial ? "vindex" : "venus";
   const telas = ["carregando", "bloqueio", "pagar", "confirmando", "pago", "demora"];
   const ver = (qual) => telas.forEach((t) => { $(t).hidden = t !== qual; });
   const irLogin = (destino) => { location.href = A.entrar(destino); };
@@ -39,12 +39,12 @@
   }
   function mostrarPlanos(l) {
     const preco = (chave) => ((l.pacotes || []).find((x) => x.chave === chave) || {}).precoCentavos;
-    if (!doVeltrix) { $("p-preco").textContent = "Valen AI Comercial · " + reais(preco("venus") || l.precoCentavos) + " por 30 dias."; return; }
+    if (!doVindexial) { $("p-preco").textContent = "Valenial AI Comercial · " + reais(preco("venus") || l.precoCentavos) + " por 30 dias."; return; }
     $("p-preco").textContent = "Escolha o plano (30 dias):";
     const caixa = $("p-planos");
     caixa.hidden = false;
     caixa.textContent = "";
-    [["vindex", "Só o Veltrix"], ["venus_vindex", "Valen AI + Veltrix"]].forEach(([chave, nome]) => {
+    [["vindex", "Só o Vindexial"], ["venus_vindex", "Valenial AI + Vindexial"]].forEach(([chave, nome]) => {
       if (!preco(chave)) return;
       const botao = document.createElement("button");
       botao.type = "button";

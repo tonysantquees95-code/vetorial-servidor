@@ -1,5 +1,5 @@
 /**
- * Servidor da Valen AI (Cloudflare Workers + D1).
+ * Servidor da Valenial AI (Cloudflare Workers + D1).
  *
  *   GET  /saude                          → está no ar?
  *   GET  /atualizacao?app=venus|windows|robo|vindex-android|vindex-windows|vortex-android|vortex-windows|velox-android|velox-windows → versão mais nova {numero, tag, notas, tamanho, sha256, url}; &baixar=1 redireciona ao APK
@@ -99,7 +99,7 @@ export default {
       if (caminho === "/cobranca/aviso" && req.method === "POST") return await cobrancaAviso(req, env);
       if (caminho === "/cobranca/status" && req.method === "GET") return await cobrancaStatus(url, env);
       const ehChat = caminho === "/chat" && (req.method === "POST" || req.method === "OPTIONS");
-      // as chaves de IA vêm do cofre do Veltrix (guardadas 5 min); sem cofre, valem as variáveis do Worker
+      // as chaves de IA vêm do cofre do Vindexial (guardadas 5 min); sem cofre, valem as variáveis do Worker
       const envIA = ehRotaDaIA(caminho) || caminho.startsWith("/v1/") || ehChat || ehRotaFinancas(caminho) || ehRotaOrganizar(caminho) || ehRotaDeCardapio(caminho) ? await comChavesDoCofre(env) : env;
       if (ehRotaDaIA(caminho)) {
         // o app do Windows/navegador também usa a IA da conta: precisa do CORS (o celular fala direto e não precisa)

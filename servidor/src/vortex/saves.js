@@ -1,5 +1,5 @@
-// Saves do Hyperion Game Hub na nuvem (Cloudflare R2): um espaço por conta Vetorial ID, só para quem tem o Hyperion Game Hub liberado.
-//   GET    /vortex/licenca                      → o Hyperion Game Hub está liberado para esta conta?
+// Saves do Vortexial na nuvem (Cloudflare R2): um espaço por conta Vetorial ID, só para quem tem o Vortexial liberado.
+//   GET    /vortex/licenca                      → o Vortexial está liberado para esta conta?
 //   GET    /vortex/saves                        → lista (jogo, arquivo, bytes, atualizado)
 //   GET    /vortex/saves/<jogo>/<arquivo>       → baixa
 //   PUT    /vortex/saves/<jogo>/<arquivo>       → envia (corpo = bytes; cabeçalho x-base = versão que o aparelho tinha)
@@ -22,7 +22,7 @@ const NOME = /^[A-Za-z0-9][A-Za-z0-9._ -]{0,79}$/;
 const JOGO = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 
 async function liberado(env, usuario, agora) {
-  if (!usuario.loja) return true; // o Hyperion Game Hub é grátis para qualquer conta do Vetorial ID
+  if (!usuario.loja) return true; // o Vortexial é grátis para qualquer conta do Vetorial ID
   const loja = await env.DB.prepare("SELECT * FROM lojas WHERE id = ?").bind(usuario.loja).first();
   return !loja || !!appsLiberados(loja, agora).vortex;
 }
@@ -44,8 +44,8 @@ export async function tratarVortex(req, env, url, caminho, agora = Date.now()) {
     if (caminho === "/vortex/steam/retorno" && req.method === "GET") return steam.retorno(env, url, url.origin, env.fetchSteam ?? fetch, agora);
     const ctx = await validarSessao(env, req, { agora });
     const ok = await liberado(env, ctx.usuario, agora);
-    if (caminho === "/vortex/licenca") return json({ vortex: ok, mensagem: ok ? "" : "O Hyperion Game Hub não está liberado para esta conta. Assine um pacote com o Hyperion Game Hub ou comece o teste grátis." });
-    if (!ok) throw new ErroLoja(402, "vortex_nao_liberado", "O Hyperion Game Hub não está liberado para esta conta.");
+    if (caminho === "/vortex/licenca") return json({ vortex: ok, mensagem: ok ? "" : "O Vortexial não está liberado para esta conta. Assine um pacote com o Vortexial ou comece o teste grátis." });
+    if (!ok) throw new ErroLoja(402, "vortex_nao_liberado", "O Vortexial não está liberado para esta conta.");
     if (caminho === "/vortex/steam/iniciar" && req.method === "POST") return json(await steam.iniciar(env, ctx.usuario.id, url.origin, agora));
     if (caminho === "/vortex/steam" && req.method === "GET") return json(await steam.estado(env, ctx.usuario.id));
     if (caminho === "/vortex/steam" && req.method === "DELETE") return json(await steam.desligar(env, ctx.usuario.id));
@@ -68,7 +68,7 @@ export async function tratarVortex(req, env, url, caminho, agora = Date.now()) {
       const corpo = await req.json().catch(() => ({}));
       return json(await perfilJogo(env, corpo));
     }
-    // ponte de voz Valen AI ↔ Hyperion Game Hub
+    // ponte de voz Valenial AI ↔ Vortexial
     if (caminho === "/vortex/presenca" && req.method === "GET") return json(await vortexOnline(env, ctx.usuario.id, agora));
     if (caminho === "/vortex/pedidos" && req.method === "POST") {
       const d = await req.json().catch(() => ({}));

@@ -1,4 +1,4 @@
-// Cofre pessoal do Veltrix: o aparelho cifra tudo (AES-GCM, chave derivada da senha do cofre) e o servidor só guarda
+// Cofre pessoal do Vindexial: o aparelho cifra tudo (AES-GCM, chave derivada da senha do cofre) e o servidor só guarda
 // o pacote cifrado de cada conta Vetorial ID, para o cofre aparecer em qualquer aparelho em que a pessoa entrar.
 //   GET    /cofre         → {existe, versao, atualizado, criado}
 //   GET    /cofre/pacote  → {pacote, versao, atualizado}   (ler é sempre permitido, mesmo com a assinatura vencida)
@@ -43,7 +43,7 @@ export async function tratarCofre(req, env, url, caminho, agora = Date.now()) {
       if (!pacote || !FORMATO.test(pacote)) throw new ErroLoja(400, "pacote_invalido", "O pacote do cofre não é válido.");
       const base = Number.isInteger(d.base) ? d.base : -1;
       if (base < 0) throw new ErroLoja(400, "base_invalida", "Informe a versão em que o cofre estava (0 para um cofre novo).");
-      if (!(await podeGravar(env, ctx.usuario, agora))) throw new ErroLoja(402, "assinatura", "Sua assinatura do Veltrix venceu: você ainda pode abrir e copiar o cofre, mas não alterá-lo. Renove para editar.");
+      if (!(await podeGravar(env, ctx.usuario, agora))) throw new ErroLoja(402, "assinatura", "Sua assinatura do Vindexial venceu: você ainda pode abrir e copiar o cofre, mas não alterá-lo. Renove para editar.");
       const dispositivo = String(ctx.dispositivo || "").slice(0, 80);
       if (!atual) {
         if (base !== 0) throw new ErroLoja(409, "versao_mudou", "O cofre não existe mais na nuvem. Abra de novo.");

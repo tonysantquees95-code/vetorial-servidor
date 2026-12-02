@@ -111,10 +111,10 @@ async function lojaDoPedidoBruta(env, req) {
   return loja;
 }
 
-/** Pacotes que não incluem a Valen AI (Veltrix e/ou Hyperion Game Hub vendidos sozinhos): o pagamento não abre a loja, os canais e a vitrine da Valen AI. */
+/** Pacotes que não incluem a Valenial AI (Vindexial e/ou Vortexial vendidos sozinhos): o pagamento não abre a loja, os canais e a vitrine da Valenial AI. */
 export const PACOTES_SEM_VENUS = new Set(["vindex", "vortex", "vindex_vortex"]);
 
-/** O acesso à Valen AI vale durante o teste grátis ou enquanto a assinatura de um pacote COM a Valen AI estiver paga. */
+/** O acesso à Valenial AI vale durante o teste grátis ou enquanto a assinatura de um pacote COM a Valenial AI estiver paga. */
 export function acessoLiberado(loja, agora = Date.now()) {
   const pago = agora < (loja.ativo_ate || 0) && !PACOTES_SEM_VENUS.has(loja.pacote);
   return agora < (loja.trial_fim || 0) || pago;

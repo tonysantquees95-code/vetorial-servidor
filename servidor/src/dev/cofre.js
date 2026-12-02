@@ -137,7 +137,7 @@ const VALIDADE_CHAVES_MS = 5 * 60_000;
 let cacheChaves = { ate: 0, valores: null };
 
 /**
- * Entrega o `env` com as chaves de IA que estão no cofre do Veltrix (o cofre vale mais que a variável do Worker).
+ * Entrega o `env` com as chaves de IA que estão no cofre do Vindexial (o cofre vale mais que a variável do Worker).
  * Uma só consulta ao banco, guardada por 5 minutos na memória do Worker: as rotas de IA continuam lendo `env.GROQ_API_KEY` etc.
  * Se o cofre não estiver legível ou não tiver a chave, fica a variável de ambiente, como antes.
  */

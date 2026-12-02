@@ -52,17 +52,17 @@ test("sem a chave da Groq no servidor, a foto responde 503 claro (e não vaza na
   assert.equal(r.status, 503);
   assert.match((await r.json()).error, /não está configurada/);
 });
-test("CI: Valtym pode assinar e o repositório 'Veltrix' usa a chave guardada em 'Vindex-'", () => {
+test("CI: Vyntenial pode assinar e o repositório 'Vindexial' usa a chave guardada em 'Vindex-'", () => {
   assert.ok(REPOS_PERMITIDOS.includes("tonysantquees95-code/Vyntem"));
   assert.equal(APELIDOS["tonysantquees95-code/vindex"], "tonysantquees95-code/Vindex-");
 });
-test("atualização: o servidor conhece o Valtym", () => {
+test("atualização: o servidor conhece o Vyntenial", () => {
   const lista = [{ tag_name: "1.7", assets: [{ name: "Vyntem.apk" }, { name: "VyntemSetup.exe" }] }, { tag_name: "1.9", assets: [{ name: "Vyntem.apk" }, { name: "VyntemSetup.exe" }] }];
   assert.equal(escolherVersao(lista, "vyntem-android").numero, 9);
   assert.equal(escolherVersao(lista, "vyntem-windows").apk.name, "VyntemSetup.exe");
 });
 
-test("sem login a rota responde 401; sem o Valtym no plano, 402", async () => {
+test("sem login a rota responde 401; sem o Vyntenial no plano, 402", async () => {
   _zerarLimites();
   const req = () => new Request("https://x/financas/ia", { method: "POST", body: JSON.stringify({ tarefa: "texto", texto: "oi" }) });
   const semLogin = await tratarFinancas(req(), {}, {}, { validar: async () => { const e = new Error("Entre de novo."); e.status = 401; throw e; } });
@@ -70,7 +70,7 @@ test("sem login a rota responde 401; sem o Valtym no plano, 402", async () => {
   const semPlano = await tratarFinancas(req(), {}, {}, { validar: logado.validar, liberado: async () => false });
   assert.equal(semPlano.status, 402);
 });
-test("licença: o Valtym entra no teste grátis, no dono e no pacote completo, e em mais nenhum", async () => {
+test("licença: o Vyntenial entra no teste grátis, no dono e no pacote completo, e em mais nenhum", async () => {
   const { appsLiberados } = await import("../src/loja/assinatura.js");
   const agora = 1_800_000_000_000, DIA = 86_400_000;
   assert.equal(appsLiberados({ trial_fim: agora + DIA, ativo_ate: 0 }, agora).vyntem, true);
@@ -78,7 +78,7 @@ test("licença: o Valtym entra no teste grátis, no dono e no pacote completo, e
   assert.equal(appsLiberados({ ativo_ate: agora + DIA, pacote: "completo" }, agora).vyntem, true);
   assert.equal(appsLiberados({ ativo_ate: agora + DIA, pacote: "venus_vindex" }, agora).vyntem, true); // grátis para qualquer conta
   assert.equal(appsLiberados({ trial_fim: 0, ativo_ate: 0 }, agora).vyntem, true);
-  assert.equal(appsLiberados({ ativo_ate: agora + DIA, pacote: "venus_vindex" }, agora).vortex, true); // o Hyperion Game Hub é grátis para todos
+  assert.equal(appsLiberados({ ativo_ate: agora + DIA, pacote: "venus_vindex" }, agora).vortex, true); // o Vortexial é grátis para todos
   assert.equal(appsLiberados({ ativo_ate: agora + DIA, pacote: "venus_vindex" }, agora, { gratis: false }).vortex, false);
 });
 
@@ -90,7 +90,7 @@ test("data da nota: dia/mês/ano, nunca o formato americano", () => {
   assert.equal(dataDaNota("sem data"), null);
 });
 
-test("Valtym é grátis para qualquer conta do Vetorial ID", async () => {
+test("Vyntenial é grátis para qualquer conta do Vetorial ID", async () => {
   const { appLiberadoParaConta } = await import("../src/id/acesso.js");
   assert.equal(await appLiberadoParaConta({ DB: {} }, { id: "u1" }, "vyntem"), true);
   assert.equal(await appLiberadoParaConta({ DB: {} }, null, "vyntem"), false);

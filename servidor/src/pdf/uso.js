@@ -1,4 +1,4 @@
-// Veltrix PDF na web: o download pede o Vetorial ID e tem limite diário por conta (quem tem plano pago não tem limite).
+// Vindexial PDF na web: o download pede o Vetorial ID e tem limite diário por conta (quem tem plano pago não tem limite).
 // Só guardamos a contagem por dia; o arquivo é processado no aparelho e nunca é enviado.
 import { ErroId, validarSessao } from "../id/conta.js";
 import { comPrivilegios } from "../loja/lojas.js";

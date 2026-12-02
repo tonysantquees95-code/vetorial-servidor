@@ -313,7 +313,7 @@ test("trava no servidor: com o teste vencido, sincronização e IA respondem 402
   await cadastrarConta(env, { email: "v@b.com", senha: "senha-forte-1", telefone: "51944443333", dispositivo: D(9) }, T - 9 * 86_400_000);
   const e = await entrarConta(env, { email: "v@b.com", senha: "senha-forte-1", dispositivo: D(9), origem: "site" }, T);
   assert.deepEqual((await chamarId(env, "GET", "/id/sync", null, e.token)).docs ?? [], []); // sem plano: só os dados dos apps grátis
-  assert.equal((await chamarId(env, "PUT", "/id/sync/velox", { valor: { favoritos: [] }, versao: 0 }, e.token)).status, 200); // Vexy Search é grátis
+  assert.equal((await chamarId(env, "PUT", "/id/sync/velox", { valor: { favoritos: [] }, versao: 0 }, e.token)).status, 200); // Vixial é grátis
   assert.equal((await chamarId(env, "PUT", "/id/sync/tema", { valor: {}, versao: 0 }, e.token)).codigo, "teste_acabou");
   assert.equal((await chamarId(env, "GET", "/id/licenca", null, e.token)).acesso, false);
   const { tratarProxyIA } = await import("../src/ia/proxy.js");
@@ -350,18 +350,18 @@ test("teste grátis: fora da janela promocional, ou a conta acima do limite anti
   assert.equal(await acesso(6), true);
 });
 
-test("limites por aplicativo: Valen AI, Veltrix e Hyperion Game Hub contam separados; o Vexy Search não tem limite", async () => {
+test("limites por aplicativo: Valenial AI, Vindexial e Vortexial contam separados; o Vixial não tem limite", async () => {
   const env = ENV();
   await conta(env);
   // cada login acontece 10 minutos depois do anterior, para não bater no limite de uso simultâneo
   const logar = (n, app) => entrar(env, { email: "toni@exemplo.com", senha: "senha-forte-1", dispositivo: disp(n), app }, T0 + n * 600_000);
-  for (const n of [11, 12, 13]) await logar(n, "vindex"); // 3 aparelhos no Veltrix não ocupam vaga da Valen AI (que já tem o aparelho 1)
+  for (const n of [11, 12, 13]) await logar(n, "vindex"); // 3 aparelhos no Vindexial não ocupam vaga da Valenial AI (que já tem o aparelho 1)
   assert.equal((await erro(logar(14, "vindex"))).codigo, "limite_dispositivos");
   await logar(2, "venus");
   await logar(3, "venus");
   assert.equal((await erro(logar(4, "venus"))).codigo, "limite_dispositivos");
-  await logar(21, "vortex"); // o Hyperion Game Hub tem a sua própria lista
-  for (const n of [31, 32, 33, 34, 35]) await logar(n, "velox"); // Vexy Search: sem limite nenhum
+  await logar(21, "vortex"); // o Vortexial tem a sua própria lista
+  for (const n of [31, 32, 33, 34, 35]) await logar(n, "velox"); // Vixial: sem limite nenhum
   assert.equal((await erro(logar(1, "windows-xyz"))).codigo, "app_invalido");
 });
 
@@ -372,13 +372,13 @@ test("limite de uso simultâneo vale por aplicativo", async () => {
   await logar(1, "venus"); // já existia (cadastro) — reentra no mesmo aparelho
   await logar(2, "venus");
   assert.equal((await erro(logar(3, "venus"))).codigo, "limite_simultaneo");
-  // Veltrix tem as suas 2 vagas livres, apesar de a Valen AI estar cheia
+  // Vindexial tem as suas 2 vagas livres, apesar de a Valenial AI estar cheia
   await logar(3, "vindex");
   await logar(4, "vindex");
   assert.equal((await erro(logar(5, "vindex"))).codigo, "limite_simultaneo");
 });
 
-test("sync aceita as chaves do Vexy Search com hífen (tema e senhas)", async () => {
+test("sync aceita as chaves do Vixial com hífen (tema e senhas)", async () => {
   const { CHAVES_SYNC } = await import("../src/id/conta.js");
   assert.ok(CHAVES_SYNC.has("velox-tema") && CHAVES_SYNC.has("velox-senhas") && CHAVES_SYNC.has("velox-abas"));
   assert.match("/id/sync/velox-senhas", /^\/id\/sync\/([a-z-]{3,20})$/);
@@ -443,9 +443,9 @@ test("conta antiga define a recuperação logada (pede a senha atual)", async ()
   assert.equal((await q(null, "GET")).configurada, true);
 });
 
-test("Veltrix antigo (sem app) cai em vindex pelo identificador; reinstalação do mesmo celular não vira aparelho a mais", async () => {
+test("Vindexial antigo (sem app) cai em vindex pelo identificador; reinstalação do mesmo celular não vira aparelho a mais", async () => {
   const env = ENV();
-  await cadastrar(env, { email: "a@exemplo.com", senha: "senha-forte-1", nome: "A", dispositivo: { id: "vindex-android-abc12345", nome: "Celular (Veltrix)", plataforma: "android" } , recuperacao: REC });
+  await cadastrar(env, { email: "a@exemplo.com", senha: "senha-forte-1", nome: "A", dispositivo: { id: "vindex-android-abc12345", nome: "Celular (Vindexial)", plataforma: "android" } , recuperacao: REC });
   assert.equal((await env.DB.prepare("SELECT app FROM dispositivos").first()).app, "vindex");
   const cel = (id) => ({ id, nome: "moto g75 5G", plataforma: "android" });
   await entrar(env, { email: "a@exemplo.com", senha: "senha-forte-1", dispositivo: cel("aaaaaaaa1"), app: "venus" });
@@ -465,7 +465,7 @@ test("Vetorial ID: o V-Space (vspace) cria conta e entra, sem limite de aparelho
   assert.equal((await post(env, "/id/entrar", { email: base.email, senha: base.senha, dispositivo: disp(5), app: "vspace" })).status, 200);
 });
 
-test("/id/github: só o administrador recebe o token de leitura do GitHub (Vulpyx OS OS)", async () => {
+test("/id/github: só o administrador recebe o token de leitura do GitHub (DeepNux)", async () => {
   const env = { ...ENV(), GITHUB_TOKEN: "github_pat_de_teste_0123456789", ADMIN_EMAIL: "dono@vetorial.test" };
   const get = (t) => tratarId(req(t, "https://v.test/id/github", { method: "GET" }), env, new URL("https://v.test/id/github"), "/id/github");
   const comum = await cadastrar(env, { email: "gente@exemplo.com", senha: "senha-forte-1", nome: "Gente", dispositivo: disp(1, "windows"), app: "vynx" });

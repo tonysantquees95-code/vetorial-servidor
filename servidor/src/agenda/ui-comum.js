@@ -1,7 +1,7 @@
 // Peças comuns das páginas da agenda (visual e ajudantes). O código das páginas é JavaScript simples, sem template literal,
 // para ser embutido como texto; nada é montado com innerHTML (tudo por createElement/textContent).
 
-/** Variáveis de cor: o painel e a equipe usam o escuro da Valen AI; a página do cliente usa o tema do site da loja. */
+/** Variáveis de cor: o painel e a equipe usam o escuro da Valenial AI; a página do cliente usa o tema do site da loja. */
 export const TEMA_ESCURO = { fundo: "#070a1c", painel: "#0e1330", texto: "#f3f4ff", suave: "#8b95c0", borda: "#ffffff1f", cor: "#E36BD0", sobre: "#06081a", titulo: "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif", peso: 800, estilo: "normal", escuro: true };
 
 export const cssBase = (t) => `:root{--fundo:${t.fundo};--painel:${t.painel};--texto:${t.texto};--suave:${t.suave};--borda:${t.borda};--cor:${t.cor};--sobre:${t.sobre};--titulo:${t.titulo};--ok:#2ECC8F;--ruim:#E5384F;--aviso:#F5B93A;color-scheme:${t.escuro ? "dark" : "light"}}

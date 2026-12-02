@@ -1,4 +1,4 @@
-/* Logos animados dos apps (mesmo desenho dos apps): Vexy Search e Voxix com a luz correndo em volta das letras. */
+/* Logos animados dos apps (mesmo desenho dos apps): Vixial e Voxix com a luz correndo em volta das letras. */
 (function () {
   var V = "M0 0 L64 0 L110 124 L156 0 L220 0 L142 190 L78 190 Z", X1 = "M190 0 L254 0 L400 190 L336 190 Z", X2 = "M336 0 L400 0 L254 190 L190 190 Z";
   var VL = "M-6 -8 L28 26 L60 88 L92 26 L126 -8 L60 128 Z";

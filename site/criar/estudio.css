@@ -38,7 +38,7 @@ body.cheio #palco{position:fixed;inset:0;z-index:5;background:#05050bf7;border-r
 @media(max-width:699px),(max-width:899px) and (orientation:portrait){#corpo{grid-template-columns:1fr;grid-template-rows:minmax(0,43fr) minmax(0,57fr)}#palco{order:-1}#opcoes h1{font-size:18px}}
 @media(min-width:700px) and (max-width:899px) and (orientation:landscape),(min-width:700px) and (max-height:500px){#app{gap:6px;padding:6px}#topo{padding:4px 10px}#orbe-topo{width:30px;height:30px}#topo small{display:none}#corpo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}#opcoes{padding:9px;gap:8px}#opcoes h1{font-size:16px}#rodape{padding:6px}.bt{min-height:36px}}
 
-/* apresentação da Valen AI e simulação final */
+/* apresentação da Valenial AI e simulação final */
 #cena{position:fixed;inset:0;z-index:10;background:radial-gradient(circle at 50% 38%,#2a1034,#04040a 68%);display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:18px;text-align:center;overflow:auto}
 #cena.aberta{display:flex}#orbe{width:min(300px,70vw,42vh);height:min(300px,70vw,42vh);flex:none}
 #fala{font-size:clamp(18px,4.6vw,26px);font-weight:700;max-width:640px;min-height:3.2em}
@@ -70,7 +70,7 @@ a.bt{display:inline-flex;align-items:center;justify-content:center;text-decorati
 @media(max-width:420px),(max-height:640px){#cena .acoes{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:420px;gap:8px}#cena .acoes .bt{padding:0 10px;min-height:42px}#cena .acoes .bt.forte:first-child{grid-column:1/-1}}
 @media(max-height:640px){#orbe{width:26vh;height:26vh}#cena{gap:8px}#fala{font-size:17px}}
 
-/* visual claro da Valen AI (o mesmo da página inicial): ametista na marca, âmbar na ação. A prévia do site criado mantém as cores do modelo. */
+/* visual claro da Valenial AI (o mesmo da página inicial): ametista na marca, âmbar na ação. A prévia do site criado mantém as cores do modelo. */
 html:not([data-tema=escuro]) :focus-visible{outline-color:#6d3fd1}
 html:not([data-tema=escuro]) body{background:#fbf9fe;color:#1c1330}html:not([data-tema=escuro]) .fundo{background:radial-gradient(circle at 85% 6%,#6d3fd122,transparent 42%),radial-gradient(circle at 4% 80%,#f5a52418,transparent 40%)}
 html:not([data-tema=escuro]) .vidro{background:#ffffffd9;border-color:#1c13301f}

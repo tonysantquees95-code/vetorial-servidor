@@ -67,7 +67,7 @@ test("rotas /dev exigem o token de superadmin; token de lojista (mesmo válido) 
   assert.ok(ehAdmin(env, "  VETORIALTECH.DEV@gmail.com "));
 });
 
-test("painel: projetos, fases e progresso (Hyperion Game Hub já vem ligado ao repositório dele)", async () => {
+test("painel: projetos, fases e progresso (Vortexial já vem ligado ao repositório dele)", async () => {
   const env = ENV();
   const a = await admin(env);
   const { d } = await chamar(env, a.token, "/dev/painel");
@@ -174,7 +174,7 @@ test("dispositivos de todas as contas e encerramento remoto de sessão", async (
   assert.equal((await chamar(env, a.token, `/dev/sessoes/${a.sessao}/encerrar`, "POST")).status, 400);
 });
 
-test("telemetria do Veltrix: só o app certo envia e os campos são limpos", async () => {
+test("telemetria do Vindexial: só o app certo envia e os campos são limpos", async () => {
   const lixo = limparTelemetria({ bateria: { nivel: 250, carregando: 1, temperatura: "abc" }, hardware: { modelo: "x".repeat(200), ramMb: -5, extra: "descartado" } });
   assert.equal(lixo.bateria.nivel, 100);
   assert.equal(lixo.bateria.temperatura, null);
@@ -252,18 +252,18 @@ test("atalhos curtos: /venus, /venus/android, /venus/windows e /paineldev", asyn
   assert.doesNotMatch(await responderAtalho(u, "/vindex").text(), /Mac/);
 });
 
-test("atalho /venus/web leva à Valen AI web (iPhone)", () => {
+test("atalho /venus/web leva à Valenial AI web (iPhone)", () => {
   const u = new URL("https://v.test/venus/web");
   assert.ok(ehAtalho("/venus/web"));
   assert.equal(responderAtalho(u, "/venus/web").headers.get("location"), "https://v.test/app/");
   assert.ok(!ehAtalho("/vindex/web") === false); // regex comum aos dois prefixos
 });
 
-test("atalhos do Veltrix e projeto Veltrix ligado ao repositório", async () => {
+test("atalhos do Vindexial e projeto Vindexial ligado ao repositório", async () => {
   const u = new URL("https://v.test/x");
   assert.equal(ehAtalho("/vindex/windows"), true);
   assert.equal(responderAtalho(u, "/vindex/android").headers.get("location"), "https://github.com/tonysantquees95-code/Vindex-/releases/latest/download/Vindex.apk");
-  assert.match(await responderAtalho(u, "/vindex").text(), /<h1>Veltrix<\/h1>[\s\S]*\/vindex\/windows/);
+  assert.match(await responderAtalho(u, "/vindex").text(), /<h1>Vindexial<\/h1>[\s\S]*\/vindex\/windows/);
   assert.equal(ehAtalho("/vortex/android") && ehAtalho("/vortex"), true);
   assert.equal(ehAtalho("/vortex/pedidos") || ehAtalho("/vortex/fila"), false);
   assert.equal(responderAtalho(u, "/vortex/android").headers.get("location"), "https://github.com/tonysantquees95-code/Vortex/releases/latest/download/Vortex.apk");
@@ -409,7 +409,7 @@ test("DeepSeek lê a chave do cofre (cifrada) e, sem ela, do segredo do Worker",
   } finally { globalThis.fetch = orig; }
 });
 
-test("atalhos de Voxix, Vexy Search, Drive e Painel Dev levam ao download certo", async () => {
+test("atalhos de Voxix, Vixial, Drive e Painel Dev levam ao download certo", async () => {
   const u = new URL("https://v.test/x");
   for (const c of ["/voxix", "/voxix/android", "/voxix/windows", "/velox", "/velox/android", "/velox/windows", "/drive", "/drive/android", "/paineldev/android", "/paineldev/windows"]) assert.equal(ehAtalho(c), true, c);
   for (const c of ["/drive/arquivos", "/voxix/perfil", "/drive/windows", "/velox/mac"]) assert.equal(ehAtalho(c), false, c);

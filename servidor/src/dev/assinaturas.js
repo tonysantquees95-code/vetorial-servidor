@@ -4,7 +4,7 @@ import { PACOTES } from "../loja/assinatura.js";
 const HORA = 3600000;
 const DIA = 86400000;
 const reais = (c) => "R$ " + (Math.round(c) / 100).toFixed(2).replace(".", ",");
-const nomeDoPacote = (p) => (PACOTES[p] ? PACOTES[p].nome : "Valen AI");
+const nomeDoPacote = (p) => (PACOTES[p] ? PACOTES[p].nome : "Valenial AI");
 const diaDeBrasilia = (t) => new Date(t - 3 * HORA).toISOString().slice(0, 10);
 /** Primeiro instante do mês de Brasília que contém `t`. */
 export const inicioDoMes = (t) => Date.parse(diaDeBrasilia(t).slice(0, 8) + "01T00:00:00Z") + 3 * HORA;

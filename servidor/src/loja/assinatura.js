@@ -8,28 +8,28 @@ import { conferirTotp, novoSegredo, uriOtp } from "./totp.js";
 
 export const PRECO_CENTAVOS = 4990;
 export const DIAS_DO_PLANO = 30;
-/** Plano anual da Valen AI: R$ 499 de uma vez (2 meses grátis), Pix ou débito, 365 dias, sem renovar sozinho. */
+/** Plano anual da Valenial AI: R$ 499 de uma vez (2 meses grátis), Pix ou débito, 365 dias, sem renovar sozinho. */
 export const ANUAL = { pacote: "venus", centavos: 49900, dias: 365 };
 const diasDoPagamento = (id) => (String(id).startsWith("anu_") ? ANUAL.dias : DIAS_DO_PLANO);
 const DIA = 86_400_000;
-const titulo = "Valen AI — Plano Fundadores (mensal)";
+const titulo = "Valenial AI — Plano Fundadores (mensal)";
 
 /**
- * Pacotes mensais. O teste grátis de 7 dias libera Valen AI e Veltrix (o Hyperion Game Hub é grátis); depois, vale o pacote assinado.
- * `fora: true` = não é mais vendido (o Hyperion Game Hub ficou grátis). Continua aqui só para quem já pagou não perder nada.
+ * Pacotes mensais. O teste grátis de 7 dias libera Valenial AI e Vindexial (o Vortexial é grátis); depois, vale o pacote assinado.
+ * `fora: true` = não é mais vendido (o Vortexial ficou grátis). Continua aqui só para quem já pagou não perder nada.
  */
 export const PACOTES = {
-  venus: { nome: "Valen AI", centavos: 4990, apps: { vindex: false, vortex: false, vyntem: false } },
-  venus_vindex: { nome: "Valen AI + Veltrix", centavos: 6990, apps: { vindex: true, vortex: false, vyntem: false } },
-  venus_vortex: { fora: true, nome: "Valen AI + Hyperion Game Hub", centavos: 7000, apps: { vindex: false, vortex: true, vyntem: false } },
-  completo: { fora: true, nome: "Valen AI + Veltrix + Hyperion Game Hub", centavos: 10000, apps: { vindex: true, vortex: true, vyntem: true } },
-  // vendidos sozinhos, sem a Valen AI
-  vortex: { fora: true, nome: "Hyperion Game Hub", centavos: 2490, apps: { vindex: false, vortex: true, vyntem: false } },
-  vindex: { nome: "Veltrix", centavos: 3490, apps: { vindex: true, vortex: false, vyntem: false } },
-  vindex_vortex: { fora: true, nome: "Veltrix + Hyperion Game Hub", centavos: 5000, apps: { vindex: true, vortex: true, vyntem: false } },
+  venus: { nome: "Valenial AI", centavos: 4990, apps: { vindex: false, vortex: false, vyntem: false } },
+  venus_vindex: { nome: "Valenial AI + Vindexial", centavos: 6990, apps: { vindex: true, vortex: false, vyntem: false } },
+  venus_vortex: { fora: true, nome: "Valenial AI + Vortexial", centavos: 7000, apps: { vindex: false, vortex: true, vyntem: false } },
+  completo: { fora: true, nome: "Valenial AI + Vindexial + Vortexial", centavos: 10000, apps: { vindex: true, vortex: true, vyntem: true } },
+  // vendidos sozinhos, sem a Valenial AI
+  vortex: { fora: true, nome: "Vortexial", centavos: 2490, apps: { vindex: false, vortex: true, vyntem: false } },
+  vindex: { nome: "Vindexial", centavos: 3490, apps: { vindex: true, vortex: false, vyntem: false } },
+  vindex_vortex: { fora: true, nome: "Vindexial + Vortexial", centavos: 5000, apps: { vindex: true, vortex: true, vyntem: false } },
 };
 /**
- * Promoção de lançamento: a suíte completa (Valen AI + Veltrix) a R$ 49,90 por mês para quem assinar até o fim da promoção;
+ * Promoção de lançamento: a suíte completa (Valenial AI + Vindexial) a R$ 49,90 por mês para quem assinar até o fim da promoção;
  * quem assina nesse período mantém os R$ 49,90 por 6 meses (no cartão, a assinatura tem 6 cobranças; no Pix/débito, o preço fica travado).
  * Depois disso valem os preços normais. A data do fim pode ser mudada pela variável PROMO_FIM (ex.: 2026-12-16T23:59:59-03:00).
  */
@@ -56,11 +56,11 @@ export async function precoDoPacote(env, loja, pacote, agora = Date.now()) {
 export const pacoteDe = (chave) => (Object.prototype.hasOwnProperty.call(PACOTES, chave) ? chave : "venus");
 const tituloDo = (pacote) => (pacote === "venus" ? titulo : `${PACOTES[pacote].nome} — Plano mensal`);
 
-/** Quais apps estão liberados agora: no teste grátis, todos; pago, os do pacote; o dono, todos. O Valtym e o Hyperion Game Hub são gratuitos para qualquer conta do Vetorial ID (o Hyperion Game Hub é a porta de entrada da Vetorial Tech). */
+/** Quais apps estão liberados agora: no teste grátis, todos; pago, os do pacote; o dono, todos. O Vyntenial e o Vortexial são gratuitos para qualquer conta do Vetorial ID (o Vortexial é a porta de entrada da Vetorial Tech). */
 export function appsLiberados(loja, agora = Date.now(), { gratis = true } = {}) {
   if (loja.plano === "dono" || loja.plano === "testador") return { vindex: true, vortex: true, vyntem: true };
   const pago = agora < (loja.ativo_ate || 0);
-  // `gratis: false` dá a regra de antes (o Hyperion Game Hub só no teste ou no pacote): o Drive em nuvem continua só para quem paga
+  // `gratis: false` dá a regra de antes (o Vortexial só no teste ou no pacote): o Drive em nuvem continua só para quem paga
   if (pago) { const p = PACOTES[pacoteDe(loja.pacote)].apps; return { ...p, vortex: gratis || !!p.vortex, vyntem: true }; }
   const teste = agora < (loja.trial_fim || 0);
   return { vindex: teste, vortex: gratis || teste, vyntem: true };
@@ -88,17 +88,17 @@ export const tokenMercadoPago = (env) => lerSegredo(env, "MERCADOPAGO_ACCESS_TOK
 /**
  * forma "recorrente": assinatura mensal no cartão de crédito (renova sozinha).
  * forma "avulso": paga 30 dias por Pix ou cartão de débito, sem renovação automática: vencendo, a pessoa paga mais 30 dias quando puder.
- * forma "anual": só para a Valen AI; paga 365 dias de uma vez (R$ 499) por Pix ou débito, também sem renovar sozinho.
+ * forma "anual": só para a Valenial AI; paga 365 dias de uma vez (R$ 499) por Pix ou débito, também sem renovar sozinho.
  */
 export async function iniciarCobranca(env, loja, gateway, origem, agora = Date.now(), pacoteEscolhido = "venus", emailPagador = "", forma = "recorrente", retorno = "") {
   const volta = retornoValido(retorno, origem) || origem; // depois de pagar, volta para a página de agradecimento do site
   const anual = forma === "anual";
   const pacote = aVenda(pacoteEscolhido);
-  if (PACOTES[pacote].fora) throw new ErroLoja(409, "pacote_fora_de_venda", "O Hyperion Game Hub agora é grátis: é só entrar com o Vetorial ID.");
-  if (anual && pacote !== ANUAL.pacote) throw new ErroLoja(400, "anual_so_venus", "O plano anual vale só para a Valen AI.");
+  if (PACOTES[pacote].fora) throw new ErroLoja(409, "pacote_fora_de_venda", "O Vortexial agora é grátis: é só entrar com o Vetorial ID.");
+  if (anual && pacote !== ANUAL.pacote) throw new ErroLoja(400, "anual_so_venus", "O plano anual vale só para a Valenial AI.");
   const { centavos: precoMensal, promo } = await precoDoPacote(env, loja, pacote, agora);
   const preco = anual ? ANUAL.centavos : precoMensal;
-  const titulo = anual ? "Valen AI — Plano anual (365 dias)" : tituloDo(pacote);
+  const titulo = anual ? "Valenial AI — Plano anual (365 dias)" : tituloDo(pacote);
   if (!["infinitepay", "mercadopago"].includes(gateway)) throw new ErroLoja(400, "gateway_invalido", "Use infinitepay ou mercadopago.");
   const avulso = forma === "avulso" || anual;
   const id = `${anual ? "anu" : avulso ? "avu" : "ass"}_${loja.id}_${aleatorio(4)}`;
@@ -112,13 +112,13 @@ export async function iniciarCobranca(env, loja, gateway, origem, agora = Date.n
     url = d.url || d.checkout_url || d.link;
   } else {
     const tokenMP = await tokenMercadoPago(env);
-    if (!tokenMP) throw new ErroLoja(503, "gateway_desligado", "O Mercado Pago da Valen AI ainda não foi ligado neste servidor. O dono precisa enviar o token (veja o aviso nos Ajustes).");
+    if (!tokenMP) throw new ErroLoja(503, "gateway_desligado", "O Mercado Pago da Valenial AI ainda não foi ligado neste servidor. O dono precisa enviar o token (veja o aviso nos Ajustes).");
     if (avulso) {
       // pagamento único de 30 dias: só Pix e débito (sem cartão de crédito e sem boleto); o aviso do pagamento chega pelo mesmo webhook
       const pref = await http("https://api.mercadopago.com/checkout/preferences", {
         method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${tokenMP}` },
         body: JSON.stringify({
-          items: [{ id: pacote, title: `${anual ? "Valen AI — Plano anual" : tituloDo(pacote)} · ${anual ? ANUAL.dias : DIAS_DO_PLANO} dias`, quantity: 1, currency_id: "BRL", unit_price: preco / 100 }],
+          items: [{ id: pacote, title: `${anual ? "Valenial AI — Plano anual" : tituloDo(pacote)} · ${anual ? ANUAL.dias : DIAS_DO_PLANO} dias`, quantity: 1, currency_id: "BRL", unit_price: preco / 100 }],
           external_reference: id, notification_url: `${origem}/assinatura/webhook/mercadopago`,
           back_urls: { success: volta, failure: volta, pending: volta }, auto_return: "approved",
           payment_methods: { excluded_payment_types: [{ id: "credit_card" }, { id: "ticket" }, { id: "atm" }] },
@@ -320,8 +320,8 @@ export async function estadoDaAssinatura(env, loja, agora = Date.now()) {
     promocao: agora <= promocaoFim(env) ? { fim: promocaoFim(env), meses: PROMO.meses, pacote: PROMO.pacote, precoCentavos: PROMO.centavos } : null,
     emTeste: agora < loja.trial_fim && agora >= (loja.ativo_ate || 0), diasDeTesteRestantes: trialRestante, diasPagosRestantes: pagoRestante,
     fimDoAcesso: Math.max(loja.trial_fim || 0, loja.ativo_ate || 0),
-    acesso: agora < Math.max(loja.trial_fim || 0, loja.ativo_ate || 0), // conta ativa (vale para o Veltrix e o Hyperion Game Hub)
-    venus: acessoLiberado(loja, agora), // a Valen AI em si: pacotes sem ela não abrem a loja
+    acesso: agora < Math.max(loja.trial_fim || 0, loja.ativo_ate || 0), // conta ativa (vale para o Vindexial e o Vortexial)
+    venus: acessoLiberado(loja, agora), // a Valenial AI em si: pacotes sem ela não abrem a loja
     pagamentoAguardandoLiberacao: pend.n > 0, doisFatores: !!loja.totp_ativo,
   };
 }

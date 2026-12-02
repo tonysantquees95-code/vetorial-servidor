@@ -9,28 +9,28 @@ export function ehAtalho(caminho) {
   return /^\/(venus|vindex|vortex)(\/(android|windows|web))?$|^\/venus\/mac$|^\/paineldev(\/(android|windows))?$|^\/(voxix|velox|vyntem)(\/(android|windows))?$|^\/(drive|vspace|vetogoshi)(\/android)?$|^\/vexperyon\/(android|windows)$/i.test(caminho.toLowerCase());
 }
 
-const pagina = (origem) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Valen AI · Vetorial Tech</title>
+const pagina = (origem) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Valenial AI · Vetorial Tech</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#070B14;color:#e8ecf4;font:16px system-ui,sans-serif}main{max-width:420px;padding:24px;text-align:center}h1{margin:0 0 6px}p{color:#9aa6bd}a{display:block;margin:12px 0;padding:14px;border-radius:14px;background:#7c3aed;color:#fff;text-decoration:none;font-weight:600}a.s{background:#1b2436}.q{text-align:left;background:#0f1626;border:1px solid #1e2a44;border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px;color:#c4cde0}.q b{color:#fff}.q ul{margin:6px 0 0;padding-left:18px}</style></head>
-<body><main><h1>Valen AI</h1><p>Assistente e central da sua loja. Baixe o app:</p>
+<body><main><h1>Valenial AI</h1><p>Assistente e central da sua loja. Baixe o app:</p>
 <div class="q"><b>Android:</b> assistente pessoal e comercial. Controla o celular e pode ser a sua assistente principal.</div>
 <a href="${origem}/venus/android">Baixar para Android</a><a href="${origem}/venus/windows">Baixar para Windows</a><a href="${origem}/venus/mac">Baixar para Mac</a>
 <div class="q"><b>iPhone (pelo navegador):</b> só assistente comercial. Não funciona como assistente pessoal nem controla o aparelho. Abra o link, toque em Compartilhar e em "Adicionar à Tela de Início".</div>
 <a href="${origem}/app/">Usar no navegador / iPhone</a>
-<div class="q"><b>Como a Valen AI funciona:</b> a inteligência (conversa, PDF, áudio, fotos, imagens) já vem do nosso servidor, sem você criar chave nenhuma. Você só configura a loja e, se quiser publicar no Instagram, a conexão com a Meta.<ul><li>WhatsApp: respostas automáticas.</li><li>Instagram: posts e stories automáticos, acompanhamento de seguidores e criação de imagens. Sem resposta automática no direct: a Valen AI escreve e você copia e cola nas respostas rápidas.</li></ul></div>
+<div class="q"><b>Como a Valenial AI funciona:</b> a inteligência (conversa, PDF, áudio, fotos, imagens) já vem do nosso servidor, sem você criar chave nenhuma. Você só configura a loja e, se quiser publicar no Instagram, a conexão com a Meta.<ul><li>WhatsApp: respostas automáticas.</li><li>Instagram: posts e stories automáticos, acompanhamento de seguidores e criação de imagens. Sem resposta automática no direct: a Valenial AI escreve e você copia e cola nas respostas rápidas.</li></ul></div>
 <a class="s" href="${PAINEL_DEV}">Painel Dev (administrador)</a></main></body></html>`;
 
-const paginaVortex = (origem) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hyperion Game Hub · Vetorial Tech</title>
+const paginaVortex = (origem) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vortexial · Vetorial Tech</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#04040a;color:#e8ecf4;font:16px system-ui,sans-serif}main{max-width:420px;padding:24px;text-align:center}h1{margin:0 0 6px;letter-spacing:.3em;text-shadow:0 0 24px #ff2a3d}p{color:#9aa6bd}a{display:block;margin:10px 0;padding:14px;border-radius:12px;background:#ff2a3d;color:#fff;text-decoration:none;font-weight:700}</style>
 <body><main><h1>VORTEX</h1><p>Central de jogos retrô. Baixe o app:</p>
 <a href="${origem}/vortex/android">Baixar para Android</a><a href="${origem}/vortex/windows">Baixar para Windows</a></main></body></html>`;
 
-const paginaVindex = (origem) => pagina(origem).replace("<h1>Valen AI</h1><p>Assistente e central da sua loja. Baixe o app:</p>", "<h1>Veltrix</h1><p>Otimizador e organizador de arquivos. Baixe o app:</p>").replace(`${origem}/venus/android`, `${origem}/vindex/android`).replace(`${origem}/venus/windows`, `${origem}/vindex/windows`).replace("<title>Valen AI", "<title>Veltrix").replace(/<a href="[^"]*\/venus\/mac">[^<]*<\/a>/, "").replace(/<div class="q">[\s\S]*?<\/div>\n?/g, "").replace(/<a href="[^"]*\/app\/">[^<]*<\/a>/, "");
+const paginaVindex = (origem) => pagina(origem).replace("<h1>Valenial AI</h1><p>Assistente e central da sua loja. Baixe o app:</p>", "<h1>Vindexial</h1><p>Otimizador e organizador de arquivos. Baixe o app:</p>").replace(`${origem}/venus/android`, `${origem}/vindex/android`).replace(`${origem}/venus/windows`, `${origem}/vindex/windows`).replace("<title>Valenial AI", "<title>Vindexial").replace(/<a href="[^"]*\/venus\/mac">[^<]*<\/a>/, "").replace(/<div class="q">[\s\S]*?<\/div>\n?/g, "").replace(/<a href="[^"]*\/app\/">[^<]*<\/a>/, "");
 
-/** Páginas curtas de download dos apps que só têm atalho (Voxix, Vexy Search, Vetorial Drive). */
+/** Páginas curtas de download dos apps que só têm atalho (Voxix, Vixial, Vetorial Drive). */
 const APPS_COM_PAGINA = {
   voxix: { nome: "Voxix", frase: "Gaming chat da Vetorial Tech. Em breve: o download ainda não está liberado.", cor: "#ef2b3d", botoes: [] },
-  velox: { nome: "Vexy Search", frase: "Busca e central gamer. Baixe o app:", cor: "#19e3ff", botoes: [["android", "Baixar para Android"], ["windows", "Baixar para Windows"]] },
-  vyntem: { nome: "Valtym", frase: "Finanças com inteligência artificial. Baixe o app:", cor: "#22E3C4", botoes: [["android", "Baixar para Android"], ["windows", "Baixar para Windows"]] },
+  velox: { nome: "Vixial", frase: "Busca e central gamer. Baixe o app:", cor: "#19e3ff", botoes: [["android", "Baixar para Android"], ["windows", "Baixar para Windows"]] },
+  vyntem: { nome: "Vyntenial", frase: "Finanças com inteligência artificial. Baixe o app:", cor: "#22E3C4", botoes: [["android", "Baixar para Android"], ["windows", "Baixar para Windows"]] },
   vspace: { nome: "V-Space", frase: "O launcher da suíte Vetorial. Sua tela inicial, do seu jeito. Baixe o app:", cor: "#22d3ee", botoes: [["android", "Baixar para Android"]] },
   vetogoshi: { nome: "Vetogoshi", frase: "Seu bichinho virtual com minijogos. Baixe o app:", cor: "#e879f9", botoes: [["android", "Baixar para Android"]] },
   drive: { nome: "Vetorial Drive", frase: "Seus arquivos na nuvem da Vetorial Tech. Baixe o app:", cor: "#7c3aed", botoes: [["android", "Baixar para Android"]] },

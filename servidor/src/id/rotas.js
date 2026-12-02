@@ -61,7 +61,7 @@ export async function tratarId(req, env, url, caminho) {
       const t = tokenDoPedido(req);
       if (/^vl_[a-f0-9]{48}$/.test(t)) {
         const { lojaDoPedido } = await import("../loja/lojas.js");
-        lojaExistente = await lojaDoPedido(env, req); // quem já usa a Valen AI liga a loja atual à conta
+        lojaExistente = await lojaDoPedido(env, req); // quem já usa a Valenial AI liga a loja atual à conta
       }
       // Senha de 6 números + pergunta secreta são obrigatórias no cadastro (recuperar a senha sem e-mail).
       if (d.recuperacao) conferirRecuperacao(d.recuperacao);
@@ -85,7 +85,7 @@ export async function tratarId(req, env, url, caminho) {
       if (l.acesso) await env.DB.prepare("UPDATE dispositivos SET usado = ? WHERE id = ?").bind(Date.now(), ctx.dispositivo).run();
       return json({ ok: true, ativa: true, selo: l.selo, perfil: ctx.usuario.atualizado || 0, admin: ehAdmin(env, ctx.usuario.email), licenca: { acesso: l.acesso, renovar: !!l.renovar } });
     }
-    if (caminho === "/id/verificar" && req.method === "GET") { // para o Veltrix e o Hyperion Game Hub validarem o login
+    if (caminho === "/id/verificar" && req.method === "GET") { // para o Vindexial e o Vortexial validarem o login
       return json({ usuario: perfilPublico(ctx.usuario), app: null, sessao: ctx.sessao, licenca: await licenca(env, ctx.usuario, origem, false, undefined, undefined, ctx.dispositivo) });
     }
     if (caminho === "/id/conta" && req.method === "GET") { // tudo para o avatar: perfil, licença e este aparelho
@@ -98,7 +98,7 @@ export async function tratarId(req, env, url, caminho) {
     if (caminho === "/id/telefone" && req.method === "PUT") return json(await salvarTelefone(env, ctx, (await corpo(req)).telefone));
     if (caminho === "/id/perfil" && req.method === "PUT") return json({ usuario: await salvarPerfil(env, ctx, await corpo(req)) });
     if (caminho === "/id/app-token" && req.method === "POST") return json(await tokenDeApp(env, ctx, String((await corpo(req)).app || "")));
-    if (caminho === "/id/github" && req.method === "GET") { // Vulpyx OS OS: o administrador recebe o token de LEITURA do GitHub que já está no servidor
+    if (caminho === "/id/github" && req.method === "GET") { // DeepNux: o administrador recebe o token de LEITURA do GitHub que já está no servidor
       if (!ehAdmin(env, ctx.usuario.email)) throw new ErroId(403, "nao_admin", "Só o administrador usa o GitHub do servidor.");
       if (!env.GITHUB_TOKEN) throw new ErroId(503, "sem_github", "O servidor ainda não tem o token do GitHub.");
       return json({ token: String(env.GITHUB_TOKEN) });
@@ -118,7 +118,7 @@ export async function tratarId(req, env, url, caminho) {
       const g = url.searchParams.get("gerar") === "1";
       return json(await licenca(env, ctx.usuario, origem, g, url.searchParams.get("gateway"), url.searchParams.get("pacote") || "venus", "", url.searchParams.get("forma") || "recorrente", url.searchParams.get("retorno") || ""));
     }
-    // Quem não tem plano (conta só dos apps grátis, Vexy Search e Valtym) sincroniza apenas os dados desses apps.
+    // Quem não tem plano (conta só dos apps grátis, Vixial e Vyntenial) sincroniza apenas os dados desses apps.
     const semPlano = caminho.startsWith("/id/sync") && !(await contaComAcesso(env, ctx.usuario));
     if (caminho === "/id/sync" && req.method === "GET") {
       const r = await lerSync(env, ctx, Number(url.searchParams.get("desde")) || 0);

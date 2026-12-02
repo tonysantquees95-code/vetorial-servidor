@@ -23,7 +23,7 @@
   $("dl-vindex-w").href = A.api + "/vindex/windows";
   const escolhido = new URLSearchParams(location.search).get("pacote") || "";
 
-  const NOMES = { venus: "Valen AI", venus_vindex: "Suíte completa (Valen AI + Veltrix)", venus_vortex: "Valen AI + Hyperion Game Hub", completo: "Completo (Valen AI + Veltrix + Hyperion Game Hub)", vortex: "Hyperion Game Hub", vindex: "Veltrix", vindex_vortex: "Veltrix + Hyperion Game Hub" };
+  const NOMES = { venus: "Valenial AI", venus_vindex: "Suíte completa (Valenial AI + Vindexial)", venus_vortex: "Valenial AI + Vortexial", completo: "Completo (Valenial AI + Vindexial + Vortexial)", vortex: "Vortexial", vindex: "Vindexial", vindex_vortex: "Vindexial + Vortexial" };
   const mostrar = (qual) => { $("carregando").hidden = true; $("deslogado").hidden = qual !== "d"; $("logado").hidden = qual !== "l"; $("sair").hidden = qual !== "l"; };
   async function api(caminho, token) {
     const r = await fetch(A.api + caminho, { headers: { authorization: "Bearer " + token } });
@@ -51,11 +51,11 @@
   function estado(l) {
     const e = $("estado");
     $("liberar").hidden = !(l && l.pagamentoAguardandoLiberacao);
-    const pacote = l && l.pacote && NOMES[l.pacote] ? NOMES[l.pacote] : "Valen AI";
-    if (!l || l.plano === "sem_loja") { e.className = "aviso"; e.textContent = "Sua conta está pronta. Abra a Valen AI e entre."; return; }
+    const pacote = l && l.pacote && NOMES[l.pacote] ? NOMES[l.pacote] : "Valenial AI";
+    if (!l || l.plano === "sem_loja") { e.className = "aviso"; e.textContent = "Sua conta está pronta. Abra a Valenial AI e entre."; return; }
     if (l.plano === "dono") { e.className = "aviso ok"; e.textContent = "Conta do dono da Vetorial Tech: acesso total, sem limites."; $("acoes").hidden = true; return; }
-    if (l.testeAindaNaoComecou && !l.diasPagosRestantes) { e.className = "aviso ok"; e.textContent = "Sua conta está pronta. Os 7 dias grátis ainda não começaram: eles começam na sua primeira entrada na Valen AI."; return; }
-    if (l.emTeste) { e.className = "aviso ok"; e.innerHTML = `Você está nos <b>7 dias grátis</b> com Valen AI e Veltrix: faltam ${Number(l.diasDeTesteRestantes) || 0} dia(s).`; return; }
+    if (l.testeAindaNaoComecou && !l.diasPagosRestantes) { e.className = "aviso ok"; e.textContent = "Sua conta está pronta. Os 7 dias grátis ainda não começaram: eles começam na sua primeira entrada na Valenial AI."; return; }
+    if (l.emTeste) { e.className = "aviso ok"; e.innerHTML = `Você está nos <b>7 dias grátis</b> com Valenial AI e Vindexial: faltam ${Number(l.diasDeTesteRestantes) || 0} dia(s).`; return; }
     if (l.acesso) { e.className = "aviso ok"; e.textContent = `Assinatura ativa: ${pacote}. Faltam ${l.diasPagosRestantes} dia(s) pagos.`; return; }
     e.className = "aviso al"; e.textContent = "O seu período grátis acabou. Escolha um pacote para continuar.";
   }
@@ -70,7 +70,7 @@
       const ate = s.apagaEm ? " O projeto fica salvo até " + new Date(s.apagaEm).toLocaleDateString("pt-BR") + "." : "";
       if (!r.publicado) { e.textContent = "Seu projeto está salvo e ainda não foi publicado." + ate; return; }
       e.className = s.noAr ? "aviso ok" : "aviso al";
-      e.textContent = s.noAr ? "Seu site está no ar." + (r.mudancasPendentes ? " Há mudanças salvas que ainda não foram publicadas." : "") : "Seu site está pausado e volta quando você assinar um plano com a Valen AI." + ate;
+      e.textContent = s.noAr ? "Seu site está no ar." + (r.mudancasPendentes ? " Há mudanças salvas que ainda não foram publicadas." : "") : "Seu site está pausado e volta quando você assinar um plano com a Valenial AI." + ate;
       const a = $("site-abrir"); a.href = r.link; a.textContent = r.link; $("site-link").hidden = false;
     } catch (x) { e.textContent = "Não consegui consultar o seu site agora. Abra o criador para ver."; }
   }

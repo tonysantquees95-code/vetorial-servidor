@@ -1,4 +1,4 @@
-// Vetorial Drive: espaço de arquivos por conta (documentos e ROMs), no mesmo R2 dos saves do Hyperion Game Hub (binding SAVES, prefixo "drive/").
+// Vetorial Drive: espaço de arquivos por conta (documentos e ROMs), no mesmo R2 dos saves do Vortexial (binding SAVES, prefixo "drive/").
 //   GET    /drive/arquivos[?pasta=roms/gba]       → { arquivos:[{pasta,nome,bytes,atualizado}], usado, cota, maxArquivo }
 //   POST   /drive/enviar    {pasta,nome,tamanho}  → abre um envio em partes: { envio, parte }
 //   PUT    /drive/parte?pasta=&nome=&envio=&n=    → corpo = bytes da parte n (1, 2, 3…): { n, etag }
@@ -7,7 +7,7 @@
 //   GET    /drive/arquivo/<pasta>/<nome>          → baixa (aceita Range)
 //   DELETE /drive/arquivo/<pasta>/<nome>
 // Armazenamento: R2 (binding SAVES) se existir; senão o próprio D1 (arquivos até 100 MB, 1 GB por conta).
-// Por enquanto só a conta de dono usa o Drive (DRIVE_PUBLICO=1 abre para quem tem Hyperion Game Hub ou Veltrix).
+// Por enquanto só a conta de dono usa o Drive (DRIVE_PUBLICO=1 abre para quem tem Vortexial ou Vindexial).
 // Cota e tamanho máximo podem ser mudados no ambiente (DRIVE_COTA_BYTES, DRIVE_ARQUIVO_MAX).
 import { ErroId, validarSessao } from "../id/conta.js";
 import { appsLiberados } from "../loja/assinatura.js";
