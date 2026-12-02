@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Assinar · Vetorial Tech</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fbf9fe">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="fontes/fontes.css">
+<link rel="stylesheet" href="home.css"><link rel="stylesheet" href="tema.css"><link rel="stylesheet" href="assinar.css"><script src="tema.js"></script>
+</head><body class="assinar">
+<main class="as-caixa">
+  <a class="as-marca" href="index.html"><img src="logo-oficial-cab.webp" alt="Vetorial Tech" width="182" height="56"></a>
+
+  <section id="carregando" class="as-cartao"><p class="as-nota">Um instante…</p></section>
+
+  <section id="bloqueio" class="as-cartao" hidden>
+    <span class="as-selo as-alerta">Acesso bloqueado</span>
+    <h1 id="b-titulo">O seu teste grátis acabou</h1>
+    <p id="b-texto" class="as-texto"></p>
+    <div class="as-botoes">
+      <button type="button" id="b-assinar" class="as-primario">Assinar</button>
+      <button type="button" id="b-sair" class="as-secundario">Sair</button>
+    </div>
+  </section>
+
+  <section id="pagar" class="as-cartao" hidden>
+    <h1>Como você quer pagar?</h1>
+    <p class="as-texto" id="p-preco"></p>
+    <div class="as-formas" role="group" aria-label="Forma de pagamento">
+      <button type="button" class="as-forma" data-gateway="mercadopago" data-forma="avulso"><b>Pix ou débito</b><span>Mercado Pago · 30 dias, sem renovação automática</span></button>
+      <button type="button" class="as-forma" data-gateway="mercadopago" data-forma="recorrente"><b>Cartão com renovação mensal</b><span>Mercado Pago · cobra todo mês, cancele quando quiser</span></button>
+      <button type="button" class="as-forma" data-gateway="infinitepay" data-forma="avulso"><b>Pix ou cartão pela InfinitePay</b><span>30 dias, sem renovação automática</span></button>
+    </div>
+    <p id="p-msg" class="as-nota" role="status"></p>
+    <button type="button" id="p-voltar" class="as-link">Voltar</button>
+  </section>
+
+  <section id="confirmando" class="as-cartao" hidden>
+    <h1>Confirmando o seu pagamento…</h1>
+    <p class="as-texto">Isso leva alguns segundos. Não feche esta página.</p>
+  </section>
+
+  <section id="pago" class="as-cartao" hidden>
+    <span class="as-selo as-ok">Pagamento confirmado</span>
+    <h1>Obrigado por assinar!</h1>
+    <p class="as-texto">Sua assinatura já está ativa. Para começar a usar, <b>entre novamente</b> com o seu e-mail e senha.</p>
+    <div class="as-botoes"><button type="button" id="o-login" class="as-primario">Voltar ao login</button></div>
+  </section>
+
+  <section id="demora" class="as-cartao" hidden>
+    <h1>Ainda não recebemos a confirmação</h1>
+    <p class="as-texto">Se você pagou, ela pode levar alguns minutos. Quando chegar, é só entrar novamente com o seu e-mail e senha.</p>
+    <div class="as-botoes"><button type="button" id="d-tentar" class="as-primario">Verificar de novo</button><button type="button" id="d-login" class="as-secundario">Voltar ao login</button></div>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="assinar.js"></script>
+</body></html>

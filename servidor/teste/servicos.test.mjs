@@ -136,7 +136,7 @@ test("QR e Pix pela API; link http é recusado", async () => {
   assert.equal((await chamar(env, "POST", "/qr", l.token, { tipo: "rede", texto: "https://instagram.com/loja", svg: true, cor: "#E36BD0" })).status, 200);
 });
 
-test("assinatura: webhook confirma, mas o acesso só sai com 2FA; pagamento repetido não soma duas vezes", async () => {
+test("assinatura: webhook confirma e libera o acesso sozinho; pagamento repetido não soma duas vezes", async () => {
   const env = mk({ INFINITEPAY_HANDLE: "$minha", MERCADOPAGO_ACCESS_TOKEN: "tk", MERCADOPAGO_WEBHOOK_SECRET: "wh" });
   const l = await registrarLoja(env, { nome: "Loja" });
   const orig = globalThis.fetch;
@@ -163,32 +163,17 @@ test("assinatura: webhook confirma, mas o acesso só sai com 2FA; pagamento repe
     const sig = await hmacHex("wh", `id:555;request-id:r1;ts:${ts};`);
     const mk2 = () => new Request(ORIGEM + "/assinatura/webhook/mercadopago", { method: "POST", headers: { "x-signature": `ts=${ts},v1=${sig}`, "x-request-id": "r1" }, body: JSON.stringify({ type: "payment", data: { id: "555" } }) });
     for (let i = 0; i < 2; i++) assert.equal((await tratarLoja(mk2(), env, {}, new URL(ORIGEM + "/assinatura/webhook/mercadopago"), "/assinatura/webhook/mercadopago")).status, 200);
-    e = await (await chamar(env, "GET", "/assinatura", l.token)).json();
-    assert.equal(e.pagamentoAguardandoLiberacao, true);
-    // liberar sem 2FA ativo
-    let r = await chamar(env, "POST", "/assinatura/liberar", l.token, { codigo: "123456" });
-    assert.equal(r.status, 409);
-    const dois = await (await chamar(env, "POST", "/seguranca/2fa/iniciar", l.token)).json();
-    assert.ok(dois.otpauth.startsWith("otpauth://totp/"));
-    const agora = Date.now();
-    const cod = await codigoTotp(dois.segredo, Math.floor(agora / 30000));
-    assert.equal((await chamar(env, "POST", "/seguranca/2fa/confirmar", l.token, { codigo: "000000" })).status, 401);
-    assert.equal((await chamar(env, "POST", "/seguranca/2fa/confirmar", l.token, { codigo: cod })).status, 200);
-    // o mesmo código não serve de novo; precisa do código seguinte
-    assert.equal((await chamar(env, "POST", "/assinatura/liberar", l.token, { codigo: cod })).status, 401);
-    const prox = await codigoTotp(dois.segredo, Math.floor(agora / 30000) + 1);
-    r = await chamar(env, "POST", "/assinatura/liberar", l.token, { codigo: prox });
-    assert.equal(r.status, 200);
+    // o acesso sai sozinho, uma vez só (o aviso repetido não soma de novo)
     e = await (await chamar(env, "GET", "/assinatura", l.token)).json();
     assert.equal(e.plano, "fundadores");
-    assert.ok(e.diasPagosRestantes >= 29);
+    assert.ok(e.diasPagosRestantes >= 29 && e.diasPagosRestantes <= 30);
     assert.equal(e.pagamentoAguardandoLiberacao, false);
     // InfinitePay
     const c2 = await (await chamar(env, "POST", "/assinatura/cobrar", l.token, { gateway: "infinitepay" })).json();
     assert.equal(c2.url, "https://ip.test/pagar");
     const ip = new Request(ORIGEM + "/assinatura/webhook/infinitepay", { method: "POST", body: JSON.stringify({ order_nsu: c2.id, transaction_nsu: "t1", invoice_slug: "s1" }) });
     assert.equal((await tratarLoja(ip, env, {}, new URL(ip.url), "/assinatura/webhook/infinitepay")).status, 200);
-    assert.equal((await (await chamar(env, "GET", "/assinatura", l.token)).json()).pagamentoAguardandoLiberacao, true);
+    assert.ok((await (await chamar(env, "GET", "/assinatura", l.token)).json()).diasPagosRestantes >= 58); // 30 + 30
   } finally { globalThis.fetch = orig; }
 });
 

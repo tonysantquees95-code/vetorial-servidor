@@ -86,7 +86,7 @@ test("limite por arquivo, cota e nomes inválidos" + rot, async () => {
   assert.equal((await ab(6, "docs", "a.txt")).status, 201); // substituir o mesmo arquivo cabe
 });
 
-test("sem sessão, sem Vortex e contas separadas" + rot, async () => {
+test("sem sessão, sem Hyperion Game Hub e contas separadas" + rot, async () => {
   const { env, token } = await mundo({}, d1);
   assert.notEqual((await chamar(env, "falso", "GET", "/drive/arquivos")).status, 200);
   const outra = await cadastrar(env, { email: "o@exemplo.com", senha: "senha-forte-1", nome: "O", dispositivo: { id: "aparelho-2-xxxxxxxx", nome: "B", plataforma: "android" } }, T0);

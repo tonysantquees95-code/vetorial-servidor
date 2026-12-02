@@ -1,13 +1,13 @@
-// Criador de sites da Vênus: escolher o modelo, personalizar, salvar na conta e publicar.
+// Criador de sites da Valen AI: escolher o modelo, personalizar, salvar na conta e publicar.
 // O desenho do site e do logo vem de modelos.mjs (o mesmo que o servidor usa na página publicada).
 // Todo texto que vem da pessoa ou do servidor passa por esc() antes de entrar no HTML.
 import { M, ORIG, FRASES, GRUPOS, CORES, CAPAS, FONTES_T, LOGOS, SIMB, TODOS, ESTILOS, TINTAS, FORMA, NF, MENUS, SUPERFICIES, CANTOS, BOTOES, esc, textosDe, iniciais, prontos, simbolo, meu, marca, paletaDe, capaCss, estiloDe, capaDe, desenharSite, docValido } from "./modelos.mjs";
 const $=q=>document.querySelector(q);
 function orbe(pronta){const cv=$('#orbe');if(!cv)return;const x=cv.getContext('2d'),N=170,pts=[...Array(N)].map((_,i)=>{const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*2.39996;return[Math.cos(a)*r,y,Math.sin(a)*r]});cv.width=cv.height=600;const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;const t0=performance.now()-(pronta?2000:0);
- const quadro=t=>{const d=(t-t0)/1000,abre=calmo?1:Math.min(1,d/1.6),e=1-Math.pow(1-abre,3),ang=calmo?0:d*.45,pulso=calmo?1:1+Math.sin(d*3)*.025;x.clearRect(0,0,600,600);const g=x.createRadialGradient(300,300,20,300,300,290);g.addColorStop(0,'rgba(190,80,190,.38)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,600,600);
+ const quadro=t=>{const d=(t-t0)/1000,abre=calmo?1:Math.min(1,d/1.6),e=1-Math.pow(1-abre,3),ang=calmo?0:d*.45,pulso=calmo?1:1+Math.sin(d*3)*.025;x.clearRect(0,0,600,600);const g=x.createRadialGradient(300,300,20,300,300,290);g.addColorStop(0,'rgba(109,63,209,.22)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,600,600);
   const q=pts.map(([a,b,c])=>{const X=a*Math.cos(ang)+c*Math.sin(ang),Z=c*Math.cos(ang)-a*Math.sin(ang),R=(215*pulso)*(e+(1-e)*(1.9+b));return[300+X*R,300+b*R,Z]});
-  x.strokeStyle='rgba(244,166,224,.14)';for(let i=0;i<N;i++)for(let j=i+1;j<Math.min(N,i+24);j++){const dx=q[i][0]-q[j][0],dy=q[i][1]-q[j][1];if(dx*dx+dy*dy<3100){x.beginPath();x.moveTo(q[i][0],q[i][1]);x.lineTo(q[j][0],q[j][1]);x.stroke();}}
-  for(const [X,Y,Z] of q){x.fillStyle='rgba(255,196,238,'+(.35+(Z+1)*.32)+')';x.beginPath();x.arc(X,Y,2.4+(Z+1)*1.9,0,7);x.fill();}if(!calmo)anim=requestAnimationFrame(quadro);};anim=requestAnimationFrame(quadro);}
+  x.strokeStyle='rgba(109,63,209,.2)';for(let i=0;i<N;i++)for(let j=i+1;j<Math.min(N,i+24);j++){const dx=q[i][0]-q[j][0],dy=q[i][1]-q[j][1];if(dx*dx+dy*dy<3100){x.beginPath();x.moveTo(q[i][0],q[i][1]);x.lineTo(q[j][0],q[j][1]);x.stroke();}}
+  for(const [X,Y,Z] of q){x.fillStyle='rgba(109,63,209,'+(.35+(Z+1)*.32)+')';x.beginPath();x.arc(X,Y,2.4+(Z+1)*1.9,0,7);x.fill();}if(!calmo)anim=requestAnimationFrame(quadro);};anim=requestAnimationFrame(quadro);}
 const CAPA_NOMES=CAPAS.map(c=>c[0]);
 const novo=k=>({t:textosDe(k),itens:M[k].itens.map(p=>({...p})),filtro:'Tudo',pedido:{},capa:'foto',minhaCapa:''});
 const dados=Object.fromEntries(Object.keys(M).map(k=>[k,novo(k)]));
@@ -79,7 +79,7 @@ function etapaLogo(){const c=paleta();let h='<div class="abas">'+['Prontos','Sí
 function etapaVisual(){const d=D(),c=paleta();const bolas=p=>'<span class="bolas">'+[p[1],p[3],p[4]].map(x=>'<i style="background:'+x+';border:1px solid #fff6"></i>').join('')+'</span>';
  return '<p>"Original" mantém o desenho profissional do modelo.</p><h2>Cores</h2><div class="grade">'+op('cor','orig',s.cor==='orig',bolas(ORIG[s.k])+'Original')+CORES.map((p,i)=>op('cor',i,s.cor===i,bolas(p)+p[0])).join('')+'</div><h2>Fundo da abertura</h2><div class="grade">'+op('capa','foto',d.capa==='foto','<span class="mini" style="background:url('+M[s.k].capa+') center/cover"></span>Foto do modelo')+(d.minhaCapa?op('capa','minha',d.capa==='minha','<span class="mini" style="background:url('+esc(url(d.minhaCapa))+') center/cover"></span>Minha foto'):'')+CAPA_NOMES.map((n,i)=>op('capa',i,d.capa===String(i),'<span class="mini" style="background:'+capaCss(i,c)+','+c[1]+'"></span>'+n)).join('')+'</div>'+arquivo('Usar a minha foto na abertura','capa')+ERRO+grupo('Menu','menu',MENUS)+(s.menu==='Lateral'?'<p>O menu lateral aparece na tela de computador. No celular, ele fica no alto.</p>':'')+grupo('Material','sup',SUPERFICIES)+grupo('Letra dos títulos','fonte',Object.keys(FONTES_T))+grupo('Cantos','cantos',CANTOS)+grupo('Botões','botao',BOTOES);}
 const ETAPAS=[
- ['Monte à vontade',()=>'<p>Escolha um dos 5 modelos prontos e deixe com a sua cara, vendo cada mudança na hora.</p><div class="aviso"><b>Antes de começar, saiba:</b><ul><li>Para publicar, é preciso entrar na Vênus com a mesma conta.</li><li>Os 7 dias de teste começam na sua primeira entrada na Vênus.</li><li>Depois dos 7 dias, sem assinatura, o site <b>pausa</b>. O projeto fica salvo por 90 dias e volta quando você assinar.</li><li>Assinatura: <b>R$ 49,90/mês</b>. Você só assina se quiser.</li></ul></div>'],
+ ['Monte à vontade',()=>'<p>Escolha um dos 5 modelos prontos e deixe com a sua cara, vendo cada mudança na hora.</p><div class="aviso"><b>Antes de começar, saiba:</b><ul><li>Para publicar, é preciso entrar na Valen AI com a mesma conta.</li><li>Os 7 dias de teste começam na sua primeira entrada na Valen AI.</li><li>Depois dos 7 dias, sem assinatura, o site <b>pausa</b>. O projeto fica salvo por 90 dias e volta quando você assinar.</li><li>Assinatura: <b>R$ 49,90/mês</b>. Você só assina se quiser.</li></ul></div>'],
  ['Seu Vetorial ID',etapaConta],
 ['Escolha o modelo',()=>'<div class="modelos">'+Object.keys(M).map(k=>op('k',k,s.k===k,'<img src="'+M[k].capa+'" alt="">'+M[k].aba)).join('')+'</div><label class="campo">Nome da loja<input data-campo="nome" maxlength="32" autocomplete="off" placeholder="'+esc(M[s.k].loja)+'" value="'+esc(s.nome)+'"></label><label class="campo">WhatsApp da loja<input data-campo="zap" inputmode="tel" maxlength="20" autocomplete="off" placeholder="(00) 00000-0000" value="'+esc(s.zap)+'"></label>'+blocoIdent()],
  ['Frases e textos',etapaTextos],
@@ -88,17 +88,17 @@ const ETAPAS=[
  ['Deixe com a sua cara',etapaVisual],
   ['Publicar o site',etapaPublicar]];
 const FIM=ETAPAS.length-1;
-/* Vênus, com voz gravada */
+/* Valen AI, com voz gravada */
 let anim=0,timers=[],vez=0;const som=new Audio();
-const FALAS=['Olá! Seja bem-vindo. Eu sou a Vênus, sua assistente com inteligência artificial.','Vi o seu projeto, e a loja NOME está com um visual lindo!','Comigo, você cuida do catálogo e cria materiais para divulgar.','Vamos publicar o seu site e experimentar juntos?'];
+const FALAS=['Olá! Seja bem-vindo. Eu sou a Valen AI, sua assistente com inteligência artificial.','Vi o seu projeto, e a loja NOME está com um visual lindo!','Comigo, você cuida do catálogo e cria materiais para divulgar.','Vamos publicar o seu site e experimentar juntos?'];
 const legenda=i=>{const el=$('#fala');if(el)el.textContent=FALAS[i].replace('NOME',()=>nomeLoja());};
 function botaoFinal(){const a=$('#cena-acoes');if(!a)return;const V=window.VENUS,pc=/Windows/.test(navigator.userAgent),ios=/iPhone|iPad/.test(navigator.userAgent);
- const baixar=ios?'':'<a class="bt forte" href="'+esc(pc?V.baixarWindows:V.baixarAndroid)+'">Baixar a Vênus'+(pc?' para Windows':'')+'</a>';
- a.innerHTML=baixar+'<a class="bt'+(ios?' forte':'')+'" href="'+esc(V.web)+'" target="_blank" rel="noopener">Usar pela web</a><button class="bt" data-jaentrei>Já entrei na Vênus</button><button class="bt" data-som>Ouvir a Vênus de novo</button><button class="bt" data-fecharcena>Voltar ao projeto</button>';}
+ const baixar=ios?'':'<a class="bt forte" href="'+esc(pc?V.baixarWindows:V.baixarAndroid)+'">Baixar a Valen AI'+(pc?' para Windows':'')+'</a>';
+ a.innerHTML=baixar+'<a class="bt'+(ios?' forte':'')+'" href="'+esc(V.web)+'" target="_blank" rel="noopener">Usar pela web</a><button class="bt" data-jaentrei>Já entrei na Valen AI</button><button class="bt" data-som>Ouvir a Valen AI de novo</button><button class="bt" data-fecharcena>Voltar ao projeto</button>';}
 function tocar(i,v){if(v!==vez)return;legenda(i);let foi=false;const prox=()=>{if(v!==vez||foi)return;foi=true;if(i<3)timers.push(setTimeout(()=>tocar(i+1,v),350));else botaoFinal();};
- const semSom=()=>{if(v!==vez)return;const a=$('#aviso-som');if(a)a.textContent='O som não tocou. Toque em "Ouvir a Vênus".';timers.push(setTimeout(prox,3600));};
+ const semSom=()=>{if(v!==vez)return;const a=$('#aviso-som');if(a)a.textContent='O som não tocou. Toque em "Ouvir a Valen AI".';timers.push(setTimeout(prox,3600));};
  som.onended=prox;som.onerror=semSom;som.src='voz'+(i+1)+'.mp3';som.play().catch(semSom);}
-function apresentar(){pararVoz();const v=vez,c=$('#cena');$('#app').inert=true;c.classList.add('aberta');c.innerHTML='<canvas id="orbe" aria-hidden="true"></canvas><p id="fala" aria-live="polite"></p><p id="aviso-som" style="font-size:13px;color:#bdb8d8"></p><div class="acoes" id="cena-acoes"><button class="bt" data-som>Ouvir a Vênus</button><button class="bt" data-pularcena>Pular apresentação</button></div>';orbe();tocar(0,v);c.querySelector('button').focus();}
+function apresentar(){pararVoz();const v=vez,c=$('#cena');$('#app').inert=true;c.classList.add('aberta');c.innerHTML='<canvas id="orbe" aria-hidden="true"></canvas><p id="fala" aria-live="polite"></p><p id="aviso-som" style="font-size:13px;color:#bdb8d8"></p><div class="acoes" id="cena-acoes"><button class="bt" data-som>Ouvir a Valen AI</button><button class="bt" data-pularcena>Pular apresentação</button></div>';orbe();tocar(0,v);c.querySelector('button').focus();}
 const redesenhar=()=>{previa();const g=$('#grande');if(g)g.innerHTML=meuLogo(paleta());};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.k){const k=d.k,v=d.v;
@@ -182,7 +182,7 @@ function entrar(){recado='';
  window.addEventListener('message',ouvir);}
 function sair(){token='';estado=null;ultimoSalvo='';guardar(CHAVE,'');location.reload();}
 async function iniciar(){
- /* o token que a Vênus (ou o login) manda fica depois do # e sai do endereço na hora */
+ /* o token que a Valen AI (ou o login) manda fica depois do # e sai do endereço na hora */
  const h=new URLSearchParams(location.hash.slice(1)),doApp=h.get('t'),doLogin=h.get('vid');
  noApp=!!doApp;lojaDoApp=/^[a-f0-9]{6,32}$/.test(h.get('l')||'')?h.get('l'):'';if(location.hash)history.replaceState(null,'',location.pathname+location.search);
  token=doApp||doLogin||guardado(CHAVE)||(location.origin===new URL(API,location.href).origin?guardado('vid_token'):'');
@@ -191,7 +191,7 @@ async function iniciar(){
  try{if(await carregar())s.etapa=FIM;else if(noApp||doLogin)s.etapa=2;tudo();}catch(e){avisar(e.message);tudo();}}
 function etapaConta(){const r='<p id="recado" role="alert">'+esc(recado)+'</p>';
  if(estado)return '<p>Você entrou como <b>'+esc(estado.conta.email)+'</b>. O projeto é salvo nessa conta.</p>'+(noApp?'':'<button class="bt" data-sair>Entrar com outra conta</button>')+r;
- return '<p>Uma conta para guardar o projeto e abrir na Vênus. Se você já tem, é só entrar.</p><p>Criar o site pela página <b>não começa</b> os 7 dias de teste.</p>'+r;}
+ return '<p>Uma conta para guardar o projeto e abrir na Valen AI. Se você já tem, é só entrar.</p><p>Criar o site pela página <b>não começa</b> os 7 dias de teste.</p>'+r;}
 const data=t=>new Date(t).toLocaleDateString('pt-BR');
 const digitos=t=>String(t).replace(/\D/g,'').length;
 function faltas(){const f=[];if(!s.nome.trim())f.push('o nome da loja (etapa Escolha o modelo)');if(digitos(s.zap)<10)f.push('o WhatsApp com DDD (etapa Escolha o modelo)');
@@ -214,10 +214,10 @@ function etapaPublicar(){const st=estado?.situacao,f=faltas();
  if(f.length)h+='<div class="aviso"><b>Para publicar, falta:</b><ul>'+f.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
  if(podePublicar()){if(!estado.publicado||estado.mudancasPendentes)h+=alertas()+'<label class="confere"><input type="checkbox" data-conferi'+(conferi?' checked':'')+'><span>Conferi os preços, os itens e as fotos. Está tudo certo para os meus clientes.</span></label>';}
  else if(semAssinatura())h+='<p>Seu teste terminou. Com a assinatura (<b>R$ 49,90/mês</b>) o site volta ao ar. O projeto continua salvo.</p><a class="bt" href="../conta.html" target="_blank" rel="noopener">Ver a assinatura</a>';
- else h+='<p>Falta um passo: entrar na <b>Vênus</b> com esta mesma conta. Os 7 dias de teste começam nessa primeira entrada.</p>';
+ else h+='<p>Falta um passo: entrar na <b>Valen AI</b> com esta mesma conta. Os 7 dias de teste começam nessa primeira entrada.</p>';
  return h+'<p id="recado" role="alert">'+esc(recado)+'</p>';}
 function rotuloFinal(){if(!estado)return null;if(podePublicar())return estado.publicado?(estado.mudancasPendentes?['publicar','Publicar as mudanças']:null):['publicar','Publicar meu site'];
- return semAssinatura()?null:['conhecer','Conhecer a Vênus'];}
+ return semAssinatura()?null:['conhecer','Conhecer a Valen AI'];}
 async function publicar(bt){recado='';const f=faltas();
  if(f.length){recado='Ainda falta: '+f.join('; ')+'.';tudo(true);return;}
  if(!conferi){recado='Marque que você conferiu os preços, os itens e as fotos.';tudo(true);$('[data-conferi]')?.scrollIntoView({block:'center'});return;}
@@ -226,7 +226,7 @@ async function publicar(bt){recado='';const f=faltas();
  catch(e){recado=e.message;tudo(true);}}
 async function despublicar(){fechar();try{receber(await pedir('/criador/despublicar',{metodo:'POST',corpo:{}}));}catch(e){recado=e.message;}tudo(true);}
 async function jaEntrei(){fechar();recado='';await salvar();
- try{const r=await pedir('/criador/projeto');delete r.fotos;receber(r);if(!r.situacao.entrouNaVenus)recado='Ainda não vi a sua entrada na Vênus. Entre nela com este mesmo e-mail e toque de novo.';}catch(e){recado=e.message;}
+ try{const r=await pedir('/criador/projeto');delete r.fotos;receber(r);if(!r.situacao.entrouNaVenus)recado='Ainda não vi a sua entrada na Valen AI. Entre nela com este mesmo e-mail e toque de novo.';}catch(e){recado=e.message;}
  s.etapa=FIM;tudo();}
 async function copiar(bt){try{await navigator.clipboard.writeText(estado.link);bt.textContent='Link copiado';}catch(e){bt.textContent='Segure o link para copiar';}}
 async function seguir(bt){recado='';
@@ -253,7 +253,7 @@ document.addEventListener('change',e=>{const k=e.target.dataset.envio,f=e.target
   catch(err){erroEnvio(err.message);}};im.src=u;});
 /* ---------- telas do criador ---------- */
 function ferr(){$('#ferr').innerHTML='<b>Prévia ao vivo</b>'+op('ver','celular',s.ver==='celular','Celular')+op('ver','computador',s.ver==='computador','Computador')+'<button class="op" data-cheio aria-pressed="false">'+(document.body.classList.contains('cheio')?'Voltar':'Ampliar')+'</button>';}
-/* dentro da Vênus, quem tem site das versões anteriores continua chegando ao editor dele */
+/* dentro da Valen AI, quem tem site das versões anteriores continua chegando ao editor dele */
 function sitesAntigos(){const a=estado&&estado.antigos;if(!noApp||!a||!(a.meuSite||a.vitrine)||(s.etapa!==2&&s.etapa!==FIM))return '';
  return '<div class="aviso"><b>Você já tem um site da versão anterior.</b> Ele continua no ar, do jeito que está.<div class="acoes">'+(a.meuSite?'<button class="bt" data-antigo="meu">Editar o Meu site</button>':'')+(a.vitrine?'<button class="bt" data-antigo="vitrine">Editar o outro site</button>':'')+'</div></div>';}
 function abrirAntigo(qual){location.href=(qual==='meu'?'../site/editor':'../vitrine/')+'#t='+encodeURIComponent(token)+(lojaDoApp?'&l='+lojaDoApp:'')+(qual==='meu'?'':'&app=venus');}
@@ -265,11 +265,11 @@ function opcoes(manter){const o=$('#opcoes'),y=o.scrollTop;o.innerHTML='<h1>'+ET
 function tudo(manter){opcoes(manter);ferr();previa();}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#cena').classList.contains('aberta'))fechar();else if(document.body.classList.contains('cheio')){document.body.classList.remove('cheio');ferr();ajustar();}}});
 new ResizeObserver(ajustar).observe($('#area'));
-/* orbe da Vênus no topo: o mesmo desenho de constelação da apresentação, em tamanho pequeno */
+/* orbe da Valen AI no topo: o mesmo desenho de constelação da apresentação, em tamanho pequeno */
 (()=>{const cv=document.getElementById('orbe-topo'),x=cv.getContext('2d'),N=70,calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const pts=[...Array(N)].map((_,i)=>{const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*2.39996;return[Math.cos(a)*r,y,Math.sin(a)*r]});
-const quadro=t=>{const d=calmo?0:t/1000,ang=d*.45,R=56*(calmo?1:1+Math.sin(d*3)*.03);x.clearRect(0,0,132,132);const g=x.createRadialGradient(66,66,4,66,66,66);g.addColorStop(0,'rgba(210,95,200,.6)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,132,132);
+const quadro=t=>{const d=calmo?0:t/1000,ang=d*.45,R=56*(calmo?1:1+Math.sin(d*3)*.03);x.clearRect(0,0,132,132);const g=x.createRadialGradient(66,66,4,66,66,66);g.addColorStop(0,'rgba(109,63,209,.28)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,132,132);
 const q=pts.map(([a,b,c])=>[66+(a*Math.cos(ang)+c*Math.sin(ang))*R,66+b*R,c*Math.cos(ang)-a*Math.sin(ang)]);
-x.strokeStyle='rgba(244,166,224,.4)';x.lineWidth=1.2;for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const dx=q[i][0]-q[j][0],dy=q[i][1]-q[j][1];if(dx*dx+dy*dy<420&&Math.abs(q[i][2]-q[j][2])<.5){x.beginPath();x.moveTo(q[i][0],q[i][1]);x.lineTo(q[j][0],q[j][1]);x.stroke();}}
-for(const [X,Y,Z] of q){x.fillStyle='rgba(255,208,242,'+(.45+(Z+1)*.27)+')';x.beginPath();x.arc(X,Y,1.8+(Z+1)*1.5,0,7);x.fill();}if(!calmo)requestAnimationFrame(quadro);};requestAnimationFrame(quadro);})();
+x.strokeStyle='rgba(109,63,209,.32)';x.lineWidth=1.2;for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const dx=q[i][0]-q[j][0],dy=q[i][1]-q[j][1];if(dx*dx+dy*dy<420&&Math.abs(q[i][2]-q[j][2])<.5){x.beginPath();x.moveTo(q[i][0],q[i][1]);x.lineTo(q[j][0],q[j][1]);x.stroke();}}
+for(const [X,Y,Z] of q){x.fillStyle='rgba(109,63,209,'+(.45+(Z+1)*.27)+')';x.beginPath();x.arc(X,Y,1.8+(Z+1)*1.5,0,7);x.fill();}if(!calmo)requestAnimationFrame(quadro);};requestAnimationFrame(quadro);})();
 iniciar();

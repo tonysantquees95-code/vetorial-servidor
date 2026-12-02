@@ -23,7 +23,7 @@ test("cada venda paga entra uma única vez, mesmo reenviada", async () => {
   assert.deepEqual(l.itens[0], { seq: l.itens[0].seq, ref: "venus:1", tipo: "entrada", valorCentavos: 18990, cliente: "Maria Souza", pedido: "1", data: dataDeBrasilia(AGORA - 1000) });
 });
 
-test("o Vyntem busca só o que ainda não viu (cursor)", async () => {
+test("o Valtym busca só o que ainda não viu (cursor)", async () => {
   const env = ENV(); const u = await usuario(env);
   await receberEntradas(env, u.id, [venda(1), venda(2)], AGORA);
   const a = await listarEntradas(env, u.id, 0);

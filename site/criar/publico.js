@@ -1,4 +1,4 @@
-// Site publicado pelo criador da Vênus: categorias, rolagem, pedido e mensagem pronta para o WhatsApp.
+// Site publicado pelo criador da Valen AI: categorias, rolagem, pedido e mensagem pronta para o WhatsApp.
 // Nada é enviado a nenhum servidor: o pedido vai direto da pessoa para o WhatsApp da loja.
 (() => {
   const b = document.body, site = document.querySelector(".site");

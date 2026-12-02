@@ -1,6 +1,6 @@
-// Criador de sites da Vênus: salvar o projeto, publicar, pausar e guardar.
+// Criador de sites da Valen AI: salvar o projeto, publicar, pausar e guardar.
 //  - salvar pede o Vetorial ID (pode ser pela página do site, sem gastar o teste);
-//  - o site só vai ao ar depois que a conta entrou na Vênus e enquanto ela tem acesso à Vênus (teste ou plano);
+//  - o site só vai ao ar depois que a conta entrou na Valen AI e enquanto ela tem acesso à Valen AI (teste ou plano);
 //  - sem acesso, a página pública PAUSA sozinha (conferido a cada visita) e volta quando a pessoa assina;
 //  - o projeto fica salvo por 90 dias depois da pausa (a faxina diária apaga os vencidos).
 // "no_ar" é a cópia publicada: editar e salvar não muda o site no ar até a pessoa publicar de novo.
@@ -24,7 +24,7 @@ export const ehRotaDoCriador = (c) => PUBLICA.test(c) || c === "/criador" || c.s
 /** 24 letras e números sorteados. */
 const idNovo = () => aleatorio(12);
 
-/** A conta pode manter o site no ar agora? (teste correndo ou plano com a Vênus) */
+/** A conta pode manter o site no ar agora? (teste correndo ou plano com a Valen AI) */
 async function lojaDaConta(env, usuario) {
   if (!usuario?.loja) return null;
   return comPrivilegios(env, await env.DB.prepare("SELECT * FROM lojas WHERE id = ?").bind(usuario.loja).first());
@@ -149,8 +149,8 @@ export async function tratarCriador(req, env, url, caminho, agora = Date.now()) 
       const corpo = await lerCorpo(req, 2000);
       const l = await meu();
       if (!l) return json({ error: "Salve o projeto antes de publicar.", codigo: "sem_projeto" }, 409);
-      if (!usuario.entrou_venus) return json({ error: "Para publicar, entre na Vênus com esta mesma conta.", codigo: "entre_na_venus" }, 403);
-      if (!temVenus(await lojaDaConta(env, usuario), agora)) return json({ error: "Seu teste terminou. Assine a Vênus para publicar; o projeto continua salvo.", codigo: "assinatura" }, 403);
+      if (!usuario.entrou_venus) return json({ error: "Para publicar, entre na Valen AI com esta mesma conta.", codigo: "entre_na_venus" }, 403);
+      if (!temVenus(await lojaDaConta(env, usuario), agora)) return json({ error: "Seu teste terminou. Assine a Valen AI para publicar; o projeto continua salvo.", codigo: "assinatura" }, 403);
       if (corpo.conferi !== true) return json({ error: "Confirme que você conferiu os preços, os itens e as fotos.", codigo: "conferir" }, 400);
       // confere de novo o que está guardado
       const { erros, projeto } = normalizarProjeto(JSON.parse(l.dados));

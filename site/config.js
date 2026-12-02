@@ -1,4 +1,4 @@
-// Endereços usados pelo site. O servidor é o mesmo da Vênus.
+// Endereços usados pelo site. O servidor é o mesmo da Valen AI.
 window.VENUS = {
   api: "https://venus-servidor.tonysantquees95.workers.dev",
   precoMensal: "49,90",

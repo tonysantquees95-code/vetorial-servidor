@@ -8,7 +8,7 @@ const ROBO = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighth
 
 export const diaDeBrasilia = (agora = Date.now()) => new Date(agora + FUSO_BR).toISOString().slice(0, 10);
 
-/** Página aceita: só letras minúsculas, números, "-", "/" e "." (ex.: "vortex.html", "pdf/"). Qualquer outra coisa vira "". */
+/** Página aceita: só letras minúsculas, números, "-", "/" e "." (ex.: "hyperion.html", "pdf/"). Qualquer outra coisa vira "". */
 export const paginaLimpa = (p) => {
   const s = String(p || "").trim().toLowerCase().replace(/^\/+/, "").replace(/[?#].*$/, "");
   return /^[a-z0-9\-/.]{0,48}$/.test(s) ? (s || "inicio") : "";
@@ -57,7 +57,7 @@ export async function resumoDeVisitas(env, dias = 14, agora = Date.now()) {
   };
 }
 
-/** "vortex-android" → "Vortex (Android)". */
+/** "vortex-android" → "Hyperion Game Hub (Android)". */
 export function nomeDoDownload(app) {
   const [base, plat] = String(app).split("-");
   const nome = APPS[base] || base.charAt(0).toUpperCase() + base.slice(1);

@@ -12,7 +12,7 @@ function iconeApp(id, p) {
     venus: '<img src="/icone/venus.png" alt="" width="40" height="40">',
     vindex: '<span class="anim anim-vindex"><img src="anim-vindex.webp" alt="" width="40" height="40"></span>',
     vortex: '<span class="anim anim-vortex"><img src="anim-vortex.webp" alt="" width="40" height="40"></span>',
-    velox: '<span class="anim anim-velox" role="img" aria-label="Velox"></span>',
+    velox: '<span class="anim anim-velox" role="img" aria-label="Vexy Search"></span>',
     vyntem: '<img class="icone-img" src="icone-vyntem.webp" alt="" width="40" height="40">',
     voxix: '<span class="anim anim-voxix" role="img" aria-label="Voxix"></span>'
   };
@@ -20,14 +20,14 @@ function iconeApp(id, p) {
 }
 /* ===================== simulador ===================== */
 var APPS = {
-  venus: { nome: "Vênus", icone: "venus", titulo: "Uma vendedora que nunca dorme", texto: "Converse como se fosse o cliente: a Vênus responde com os dados da sua loja, gera o Pix e dá baixa no estoque.", pontos: ["Atende no WhatsApp 24 horas", "Gera Pix e QR Code na hora", "Atualiza o estoque a cada venda"], cta: ["Testar 7 dias grátis", "#preco"] },
-  vindex: { nome: "Vindex", icone: "vindex", titulo: "Seu aparelho leve e seguro", texto: "Escolha o que limpar e toque em um botão. O Vindex mostra quanto espaço voltou e como está a saúde do aparelho.", pontos: ["Limpeza com 1 clique", "Organizador de arquivos", "Cofre de senhas"], cta: ["Ver planos", "#preco"] },
-  vortex: { nome: "Vortex", icone: "vortex", titulo: "Seus jogos retrô, no lugar certo", texto: "Filtre por console, busque pelo nome e abra a ficha de cada jogo. Os saves ficam guardados na nuvem.", pontos: ["Ficha completa de cada jogo", "Emulação embutida", "Saves na nuvem"], cta: ["Ver planos", "#preco"] },
-  velox: { nome: "Velox", icone: "velox", titulo: "Navegador rápido, sem anúncios", texto: "Ligue e desligue o bloqueio de anúncios e veja a diferença nos resultados. Grátis para sempre.", pontos: ["Bloqueio de anúncios", "Cofre de senhas", "Favoritos sincronizados"], cta: ["Baixar grátis", "#baixar"] },
-  vyntem: { nome: "Vyntem", icone: "vyntem", titulo: "Anotar um gasto leva 5 segundos", texto: "Escreva do seu jeito, como “mercado 45,90 ontem”, e o Vyntem entende valor, categoria e data. Grátis.", pontos: ["Escreva ou fotografe a nota", "Contas e cartões", "Converse com a IA sobre o dinheiro"], cta: ["Baixar grátis", "#baixar"] },
+  venus: { nome: "Valen AI", icone: "venus", titulo: "Uma vendedora que nunca dorme", texto: "Converse como se fosse o cliente: a Valen AI responde com os dados da sua loja, gera o Pix e dá baixa no estoque.", pontos: ["Atende no WhatsApp 24 horas", "Gera Pix e QR Code na hora", "Atualiza o estoque a cada venda"], cta: ["Testar 7 dias grátis", "#preco"] },
+  vindex: { nome: "Veltrix", icone: "vindex", titulo: "Seu aparelho leve e seguro", texto: "Escolha o que limpar e toque em um botão. O Veltrix mostra quanto espaço voltou e como está a saúde do aparelho.", pontos: ["Limpeza com 1 clique", "Organizador de arquivos", "Cofre de senhas"], cta: ["Ver planos", "#preco"] },
+  vortex: { nome: "Hyperion Game Hub", icone: "vortex", titulo: "Seus jogos retrô, no lugar certo", texto: "Filtre por console, busque pelo nome e abra a ficha de cada jogo. Os saves ficam guardados na nuvem.", pontos: ["Ficha completa de cada jogo", "Emulação embutida", "Saves na nuvem"], cta: ["Ver planos", "#preco"] },
+  velox: { nome: "Vexy Search", icone: "velox", titulo: "Navegador rápido, sem anúncios", texto: "Ligue e desligue o bloqueio de anúncios e veja a diferença nos resultados. Grátis para sempre.", pontos: ["Bloqueio de anúncios", "Cofre de senhas", "Favoritos sincronizados"], cta: ["Baixar grátis", "#baixar"] },
+  vyntem: { nome: "Valtym", icone: "vyntem", titulo: "Anotar um gasto leva 5 segundos", texto: "Escreva do seu jeito, como “mercado 45,90 ontem”, e o Valtym entende valor, categoria e data. Grátis.", pontos: ["Escreva ou fotografe a nota", "Contas e cartões", "Converse com a IA sobre o dinheiro"], cta: ["Baixar grátis", "#baixar"] },
   voxix: { nome: "Voxix", icone: "voxix", titulo: "O chat de quem joga", texto: "Salas de texto, comunidades e amigos online. Esta é uma prévia: o download ainda não foi liberado.", pontos: ["Comunidades e salas", "Convide por link ou código", "Teclado próprio"], cta: ["Ver a suíte", "#suite"] }
 };
-/* a home mostra só os apps de negócio; Vortex, Voxix e Velox ficam na página da Vetorial Gaming */
+/* a home mostra só os apps de negócio; Hyperion Game Hub, Voxix e Vexy Search ficam na página da Vetorial Gaming */
 var ORDEM = ["venus", "vindex", "vyntem"], atual = null;
 
 function montarAbas() {
@@ -52,7 +52,7 @@ function abrirApp(id, foco) {
 
 /* ---- o app de verdade (modo demonstração, em /demo/<app>/) dentro do celular, na largura de um celular de verdade ---- */
 var REAIS = { venus: 1, vindex: 1, vortex: 1, vyntem: 1, voxix: 1, velox: 1 }, LARGURA_REAL = 390;
-/* o Vortex é um jogo na horizontal: celular deitado, bem grande, com o texto embaixo */
+/* o Hyperion Game Hub é um jogo na horizontal: celular deitado, bem grande, com o texto embaixo */
 var PAISAGEM = { vortex: [844, 390] };
 function telaReal(t, id) {
   // sem a demonstração publicada (passo de montagem falhou), segue a tela de exemplo de antes
@@ -75,9 +75,9 @@ function cab(id, extra) { return '<div class="flex items-center gap-2 px-4 pb-2"
 
 var TELAS = {};
 
-/* ---------- Vênus: chat de venda ---------- */
+/* ---------- Valen AI: chat de venda ---------- */
 TELAS.venus = function (t) {
-  t.innerHTML = '<div class="flex items-center gap-3 border-b border-white/10 px-4 pb-3"><span class="grid size-9 place-items-center rounded-full bg-gradient-to-br from-rosa to-azul text-sm font-black text-[#08080F]">V</span><div class="min-w-0"><div class="text-sm font-bold">Loja TecnoPonto <span class="rounded bg-white/10 px-1 text-[10px] font-normal text-suave">exemplo</span></div><div class="text-xs text-verde">Vênus respondendo</div></div></div>' +
+  t.innerHTML = '<div class="flex items-center gap-3 border-b border-white/10 px-4 pb-3"><span class="grid size-9 place-items-center rounded-full bg-gradient-to-br from-rosa to-azul text-sm font-black text-[#08080F]">V</span><div class="min-w-0"><div class="text-sm font-bold">Loja TecnoPonto <span class="rounded bg-white/10 px-1 text-[10px] font-normal text-suave">exemplo</span></div><div class="text-xs text-verde">Valen AI respondendo</div></div></div>' +
     '<div id="v-msgs" class="sim-rolagem flex-1 space-y-2 px-3 py-3"></div><div id="v-chips" class="flex flex-wrap gap-2 border-t border-white/10 px-3 py-3"></div>';
   var msgs = $("#v-msgs", t), chips = $("#v-chips", t), vivo = true, estoque = 12;
   function fim() { msgs.scrollTop = msgs.scrollHeight; }
@@ -110,7 +110,7 @@ TELAS.venus = function (t) {
   var obs = new MutationObserver(function () { if (!t.isConnected) { vivo = false; obs.disconnect(); } }); obs.observe(document.getElementById("tela"), { childList: true });
 };
 
-/* ---------- Vindex: limpeza ---------- */
+/* ---------- Veltrix: limpeza ---------- */
 TELAS.vindex = function (t) {
   var itens = [["Cache de apps", 1200], ["Arquivos duplicados", 640], ["Instaladores antigos", 420], ["Miniaturas e restos", 180]], livre = 0, nota = 62, rodando = false;
   function desenha() {
@@ -131,7 +131,7 @@ TELAS.vindex = function (t) {
   desenha();
 };
 
-/* ---------- Vortex: jogos retrô ---------- */
+/* ---------- Hyperion Game Hub: jogos retrô ---------- */
 TELAS.vortex = function (t) {
   var JOGOS = [
     ["Pixel Quest", "SNES", 1994, "Aventura", "from-rosa to-azul", "12 h"], ["Turbo Kart Ring", "Mega Drive", 1993, "Corrida", "from-azul to-verde", "4 h"],
@@ -161,7 +161,7 @@ TELAS.vortex = function (t) {
   desenha();
 };
 
-/* ---------- Velox: navegador ---------- */
+/* ---------- Vexy Search: navegador ---------- */
 TELAS.velox = function (t) {
   var bloqueio = true, bloqueados = 0, q = "", buscou = false;
   var RES = [["Melhores jogos retrô para jogar hoje", "retrogames.exemplo", "Uma lista com os clássicos que continuam divertidos."], ["Como organizar sua coleção de ROMs", "guia.exemplo", "Dicas simples para manter tudo no lugar."], ["Emuladores: o que você precisa saber", "emulacao.exemplo", "Entenda como funcionam e como escolher."]];
@@ -182,7 +182,7 @@ TELAS.velox = function (t) {
   desenha();
 };
 
-/* ---------- Vyntem: lançar gasto ---------- */
+/* ---------- Valtym: lançar gasto ---------- */
 TELAS.vyntem = function (t) {
   var saldo = 284050, lista = [{ t: "Salário", c: 320000, cat: "Receita", d: "05/11" }, { t: "Conta de luz", c: -11500, cat: "Contas", d: "10/11" }], previa = null;
   var CATS = [["Mercado", /mercado|super|padaria|feira/], ["Transporte", /uber|ônibus|onibus|gasolina|táxi|taxi|metrô|metro/], ["Restaurante", /pizza|lanche|restaurante|ifood|almoço|almoco|jantar|café|cafe/], ["Contas", /luz|água|agua|internet|aluguel|celular/], ["Saúde", /farmácia|farmacia|remédio|remedio|médico|medico/]];
@@ -211,7 +211,7 @@ TELAS.vyntem = function (t) {
 TELAS.voxix = function (t) {
   var salas = { geral: [["Duda", "Alguém joga hoje à noite?"], ["Rafa", "Eu entro às 21h 🎮"]], retro: [["Lia", "Terminei Cave Runner ontem!"]], dicas: [["Theo", "Dica: salve antes do chefe final."]] }, sala = "geral", amigos = ["Duda", "Rafa", "Lia", "Theo"], respostas = ["Boa! 🔥", "Bora!", "Também acho 😄", "Chama a galera!"];
   function desenha() {
-    t.innerHTML = '<div class="flex items-center gap-2 px-4 pb-2">' + iconeApp("voxix") + '<b class="text-base">Voxix</b><span class="ml-auto rounded-full bg-azul/20 px-2 py-0.5 text-[11px] text-azul">Dentro do Vortex</span></div>' +
+    t.innerHTML = '<div class="flex items-center gap-2 px-4 pb-2">' + iconeApp("voxix") + '<b class="text-base">Voxix</b><span class="ml-auto rounded-full bg-azul/20 px-2 py-0.5 text-[11px] text-azul">Dentro do Hyperion Game Hub</span></div>' +
       '<div class="sim-abas-apps flex gap-2 overflow-x-auto px-4 pb-2" role="group" aria-label="Salas">' + Object.keys(salas).map(function (s) { return '<button type="button" class="sim-chip" data-s="' + s + '" aria-pressed="' + (s === sala) + '"># ' + s + '</button>'; }).join("") + '</div>' +
       '<div class="px-4 pb-2 text-xs text-suave"><span class="text-verde">●</span> 4 online agora</div>' +
       '<div id="vx-m" class="sim-rolagem flex-1 space-y-2 px-3 pb-2">' + salas[sala].map(msg).join("") + '</div>' +
@@ -231,7 +231,7 @@ TELAS.voxix = function (t) {
 
 montarAbas();
 abrirApp("venus");
-// os logos animados (Velox e Voxix) são desenhados por logos-animados.js; pedimos de novo sempre que o aparelho muda de tela
+// os logos animados (Vexy Search e Voxix) são desenhados por logos-animados.js; pedimos de novo sempre que o aparelho muda de tela
 (function () {
   var agenda = false, raiz = document.getElementById("simulador");
   function pinta() { agenda = false; if (window.pintarLogos) window.pintarLogos(raiz); }

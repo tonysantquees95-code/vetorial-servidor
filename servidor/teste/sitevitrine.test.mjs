@@ -34,7 +34,7 @@ test("público: opções e prévia (com HTML escapado)", async () => {
   const m = await (await chamar(env, "GET", "/sitev/modelos")).json();
   assert.equal(m.temas.filter((t) => t.gratis).length, 2); assert.equal(m.logos.length, 48); assert.ok(m.logos.some((l) => l.gratis) && m.logos.some((l) => !l.gratis));
   const p = await (await chamar(env, "POST", "/sitev/previa", { corpo: base({ nome: "<script>alert(1)</script>", servicos: [{ nome: "<b>x</b>" }], fotos: [{ fotoNova: JPEG }] }) })).json();
-  assert.ok(!/<script>alert|<b>x<\/b>/.test(p.html)); assert.ok(p.html.includes("data:image/jpeg;base64,")); assert.ok(p.html.includes("Vênus Vitrine"));
+  assert.ok(!/<script>alert|<b>x<\/b>/.test(p.html)); assert.ok(p.html.includes("data:image/jpeg;base64,")); assert.ok(p.html.includes("Valen AI Vitrine"));
   assert.equal((await (await chamar(env, "POST", "/sitev/previa", { corpo: {} })).json()).html, "");
 });
 
@@ -53,7 +53,7 @@ test("publicar, ver a página, foto, logo, visita, atualizar mantendo o endereç
   const pag = await chamar(env, "GET", "/w/studio-da-ana");
   assert.equal(pag.status, 200); assert.match(pag.headers.get("content-security-policy"), /default-src 'none'/);
   const html = await pag.text();
-  assert.ok(html.includes("Corte") && html.includes("R$") && html.includes("Vênus Vitrine</a>") && html.includes(`/w/studio-da-ana/foto/${s.fotos[0]}`) && html.includes("wa.me/5551999998888") && html.includes("/w/studio-da-ana/logo.svg"));
+  assert.ok(html.includes("Corte") && html.includes("R$") && html.includes("Valen AI Vitrine</a>") && html.includes(`/w/studio-da-ana/foto/${s.fotos[0]}`) && html.includes("wa.me/5551999998888") && html.includes("/w/studio-da-ana/logo.svg"));
   assert.ok(!/<script(?! type="application\/ld\+json")/.test(html));
   assert.equal((await chamar(env, "GET", `/w/studio-da-ana/foto/${s.fotos[0]}`)).headers.get("content-type"), "image/jpeg");
   const logo = await chamar(env, "GET", "/w/studio-da-ana/logo.svg"); assert.equal(logo.status, 200); assert.match(await logo.text(), /<svg/);
@@ -90,7 +90,7 @@ test("plano pago: tema bloqueado, mais fotos e sem a marca", async () => {
   const r = await chamar(env, "POST", "/sitev", { token: u.token, corpo: base({ tema: "noite", fotos: Array.from({ length: 8 }, () => ({ fotoNova: JPEG })) }) });
   assert.equal(r.status, 200);
   const j = await r.json(); assert.equal(j.assinante, true); assert.equal(j.site.fotos.length, 8);
-  assert.ok(!(await (await chamar(env, "GET", `/w/${j.site.slug}`)).text()).includes("Vênus Vitrine</a>"));
+  assert.ok(!(await (await chamar(env, "GET", `/w/${j.site.slug}`)).text()).includes("Valen AI Vitrine</a>"));
 });
 
 test("formatos de página: cada um muda a estrutura; os de assinatura ficam bloqueados no grátis", async () => {
@@ -144,7 +144,7 @@ test("cartão de visita online e contato .vcf saem dos dados do site, escapados 
   const res = await chamar(env, "GET", `/w/${s.slug}/cartao`);
   assert.equal(res.status, 200); assert.match(res.headers.get("content-security-policy"), /default-src 'none'/);
   const html = await res.text();
-  assert.ok(html.includes("wa.me/5551999998888") && html.includes("instagram.com/studio.ana") && html.includes("contato.vcf") && html.includes("Vênus Vitrine"));
+  assert.ok(html.includes("wa.me/5551999998888") && html.includes("instagram.com/studio.ana") && html.includes("contato.vcf") && html.includes("Valen AI Vitrine"));
   assert.ok(!html.includes("<b>Ana") && !/<script/i.test(html));
   const v = await chamar(env, "GET", `/w/${s.slug}/contato.vcf`);
   assert.match(v.headers.get("content-type"), /text\/vcard/);

@@ -14,7 +14,7 @@ async function usuario(env, email = "toni@exemplo.com") {
 }
 const chamar = (env, token, metodo, caminho, corpo) => tratarVindex(new Request(`https://v.test${caminho}`, { method: metodo, headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: corpo ? JSON.stringify(corpo) : undefined }), env, new URL(`https://v.test${caminho}`), caminho.split("?")[0]);
 
-test("a Vênus só pede ao Vindex quando ele está aberto e só ações da lista", async () => {
+test("a Valen AI só pede ao Veltrix quando ele está aberto e só ações da lista", async () => {
   const env = ENV();
   const u = await usuario(env);
   assert.equal((await erro(pedir(env, u.id, "otimizar", T0))).codigo, "vindex_fechado");
@@ -22,11 +22,11 @@ test("a Vênus só pede ao Vindex quando ele está aberto e só ações da lista
   assert.equal((await erro(pedir(env, u.id, "apagar_tudo", T0))).codigo, "acao_invalida");
   const p = await pedir(env, u.id, "otimizar", T0 + 1000);
   assert.equal(p.plataforma, "windows");
-  // passa de 20s sem o Vindex perguntar: considerado fechado
+  // passa de 20s sem o Veltrix perguntar: considerado fechado
   assert.equal((await erro(pedir(env, u.id, "otimizar", T0 + 60_000))).codigo, "vindex_fechado");
 });
 
-test("ciclo completo: pede, o Vindex busca, responde e a Vênus lê o resultado", async () => {
+test("ciclo completo: pede, o Veltrix busca, responde e a Valen AI lê o resultado", async () => {
   const env = ENV();
   const u = await usuario(env);
   await buscar(env, u.id, "android", T0);

@@ -16,15 +16,15 @@ export const REPO_DEV_CENTER = "tonysantquees95-code/vetorial-dev-center";
 export const REPO_SERVIDOR = "tonysantquees95-code/vetorial-servidor";
 export const REPO_DESEJO = "tonysantquees95-code/desejo-de-intimidade";
 
-/** Projetos do ecossistema. Vindex e Vortex ganham repositório pelo painel (dev_config "repo:<id>") ou pela variável do Worker. */
+/** Projetos do ecossistema. Veltrix e Hyperion Game Hub ganham repositório pelo painel (dev_config "repo:<id>") ou pela variável do Worker. */
 export const PROJETOS = [
   {
-    id: "venus", nome: "Vênus", repo: REPO_VENUS,
+    id: "venus", nome: "Valen AI", repo: REPO_VENUS,
     descricao: "Assistente e plataforma do lojista: app Android, web/PWA, Windows, iOS e servidor.",
     apks: [
-      { app: "venus", rotulo: "Vênus (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /\.apk$/i.test(n) && !/robo|dev/i.test(n) },
-      { app: "windows", rotulo: "Vênus (Windows)", tag: /^win-1\.(\d+)$/, arquivo: (n) => /\.exe$/i.test(n) },
-      { app: "mac", rotulo: "Vênus (Mac)", tag: /^mac-1\.(\d+)$/, arquivo: (n) => /\.dmg$/i.test(n) },
+      { app: "venus", rotulo: "Valen AI (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /\.apk$/i.test(n) && !/robo|dev/i.test(n) },
+      { app: "windows", rotulo: "Valen AI (Windows)", tag: /^win-1\.(\d+)$/, arquivo: (n) => /\.exe$/i.test(n) },
+      { app: "mac", rotulo: "Valen AI (Mac)", tag: /^mac-1\.(\d+)$/, arquivo: (n) => /\.dmg$/i.test(n) },
     ],
   },
   {
@@ -33,24 +33,24 @@ export const PROJETOS = [
     apks: [{ app: "dev", rotulo: "Vetorial Dev (este painel)", tag: /^dev-1\.(\d+)$/, arquivo: (n) => /\.apk$/i.test(n) }],
   },
   {
-    id: "vindex", nome: "Vindex Universal Tools", repo: REPO_VINDEX,
+    id: "vindex", nome: "Veltrix Universal Tools", repo: REPO_VINDEX,
     descricao: "Arquivos, documentos, ferramentas de PDF, cofre e desempenho (Windows e Android).",
     apks: [
-      { app: "vindex-android", rotulo: "Vindex (Android)", tag: /^1\.(\d+)$/, arquivo: (n) => /^Vindex\.apk$/i.test(n) },
-      { app: "vindex-windows", rotulo: "Vindex (Windows)", tag: /^1\.(\d+)$/, arquivo: (n) => /^VindexSetup\.exe$/i.test(n) },
+      { app: "vindex-android", rotulo: "Veltrix (Android)", tag: /^1\.(\d+)$/, arquivo: (n) => /^Vindex\.apk$/i.test(n) },
+      { app: "vindex-windows", rotulo: "Veltrix (Windows)", tag: /^1\.(\d+)$/, arquivo: (n) => /^VindexSetup\.exe$/i.test(n) },
     ],
   },
-  { id: "vortex", nome: "Vortex · Jogos e Voxix", repo: REPO_VORTEX, descricao: "Jogos retrô com Modo Jogo, saves na nuvem e voz da Vênus; o Voxix é o chat dentro dele (Windows e Android).", apks: [
-      { app: "vortex-android", rotulo: "Vortex (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Vortex\.apk$/i.test(n) },
-      { app: "vortex-windows", rotulo: "Vortex (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VortexSetup\.exe$/i.test(n) },
-    ] },  { id: "velox", nome: "Velox", repo: REPO_VELOX, descricao: "Navegador da Vetorial Tech nas edições Gaming e Pro (Android e Windows).", apks: [
-      { app: "velox-android", rotulo: "Velox (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Velox\.apk$/i.test(n) },
-      { app: "velox-windows", rotulo: "Velox (Windows)", tag: /^windows-1\.(\d+)$/, arquivo: (n) => /^Velox-Instalador-.*\.exe$/i.test(n) },
+  { id: "vortex", nome: "Hyperion Game Hub · Jogos e Voxix", repo: REPO_VORTEX, descricao: "Jogos retrô com Modo Jogo, saves na nuvem e voz da Valen AI; o Voxix é o chat dentro dele (Windows e Android).", apks: [
+      { app: "vortex-android", rotulo: "Hyperion Game Hub (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Vortex\.apk$/i.test(n) },
+      { app: "vortex-windows", rotulo: "Hyperion Game Hub (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VortexSetup\.exe$/i.test(n) },
+    ] },  { id: "velox", nome: "Vexy Search", repo: REPO_VELOX, descricao: "Navegador da Vetorial Tech nas edições Gaming e Pro (Android e Windows).", apks: [
+      { app: "velox-android", rotulo: "Vexy Search (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Velox\.apk$/i.test(n) },
+      { app: "velox-windows", rotulo: "Vexy Search (Windows)", tag: /^windows-1\.(\d+)$/, arquivo: (n) => /^Velox-Instalador-.*\.exe$/i.test(n) },
     ] },
-  { id: "drive", nome: "Vetorial Drive", repo: REPO_DRIVE, descricao: "Nuvem da conta Vetorial ID para documentos e ROMs (2 GB por arquivo): app Android; o Vortex usa o mesmo espaço.", apks: [
+  { id: "drive", nome: "Vetorial Drive", repo: REPO_DRIVE, descricao: "Nuvem da conta Vetorial ID para documentos e ROMs (2 GB por arquivo): app Android; o Hyperion Game Hub usa o mesmo espaço.", apks: [
       { app: "drive-android", rotulo: "Vetorial Drive (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VetorialDrive\.apk$/i.test(n) },
     ] },
-  { id: "voxix", nome: "Voxix · agora dentro do Vortex", repo: REPO_VOXIX, descricao: "Não é mais um app separado. Fica listado só como histórico: não conta nos builds nem gera aviso.", arquivado: true, apks: [
+  { id: "voxix", nome: "Voxix · agora dentro do Hyperion Game Hub", repo: REPO_VOXIX, descricao: "Não é mais um app separado. Fica listado só como histórico: não conta nos builds nem gera aviso.", arquivado: true, apks: [
       { app: "voxix-android", rotulo: "Voxix (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Voxix\.apk$/i.test(n) },
       { app: "voxix-windows", rotulo: "Voxix (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VoxixSetup\.exe$/i.test(n) },
     ] },
@@ -60,16 +60,16 @@ export const PROJETOS = [
   { id: "vetogoshi", nome: "Vetogoshi · Bichinho virtual", repo: REPO_VETOGOSHI, descricao: "Jogo de bichinho virtual com minijogos, casa para decorar e avisos de cuidados (Android).", apks: [
       { app: "vetogoshi-android", rotulo: "Vetogoshi (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Vetogoshi\.apk$/i.test(n) },
     ] },
-  { id: "vyntem", nome: "Vyntem · Finanças com IA", repo: REPO_VYNTEM, descricao: "Controle de gastos com inteligência artificial: lança por frase ou foto da nota, contas, cartões, calendário e gráficos (Android e Windows).", apks: [
-      { app: "vyntem-android", rotulo: "Vyntem (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Vyntem\.apk$/i.test(n) },
-      { app: "vyntem-windows", rotulo: "Vyntem (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VyntemSetup\.exe$/i.test(n) },
+  { id: "vyntem", nome: "Valtym · Finanças com IA", repo: REPO_VYNTEM, descricao: "Controle de gastos com inteligência artificial: lança por frase ou foto da nota, contas, cartões, calendário e gráficos (Android e Windows).", apks: [
+      { app: "vyntem-android", rotulo: "Valtym (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Vyntem\.apk$/i.test(n) },
+      { app: "vyntem-windows", rotulo: "Valtym (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VyntemSetup\.exe$/i.test(n) },
     ] },
   { id: "vexperyon", nome: "Vexperyon · Testes do Painel Dev", repo: REPO_VEXPERYON, descricao: "Testa os apps da suíte num Android virtual e mostra capturas e relatório (Android, Windows e web).", foraDoStatus: ["Laboratório de testes"], apks: [
       { app: "vexperyon-android", rotulo: "Vexperyon (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Vexperyon\.apk$/i.test(n) },
       { app: "vexperyon-windows", rotulo: "Vexperyon (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VexperyonSetup\.exe$/i.test(n) },
     ] },
-  { id: "vynx", nome: "V-Space OS", repo: REPO_VYNX, descricao: "Antigo Vynx: espaço para desenvolver e testar no computador (Windows).", apks: [
-      { app: "vynx-windows", rotulo: "V-Space OS (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VynxSetup\.exe$/i.test(n) },
+  { id: "vynx", nome: "Vulpyx OS", repo: REPO_VYNX, descricao: "Antigo Vulpyx OS: espaço para desenvolver e testar no computador (Windows).", apks: [
+      { app: "vynx-windows", rotulo: "Vulpyx OS (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VynxSetup\.exe$/i.test(n) },
     ] },
   { id: "servidor", nome: "Servidor · Vetorial Tech", repo: REPO_SERVIDOR, descricao: "O servidor único (login, assinaturas, IA, atualização dos apps, Painel Dev) e o site vetorial.tech. Se ele cair, tudo para: fique de olho no build.", apks: [] },
   { id: "desejo", nome: "Desejo de Intimidade", repo: REPO_DESEJO, descricao: "Loja online (site, banco e cobrança) e app de celular da loja. O app baixa pelo próprio site da loja.", apks: [] },

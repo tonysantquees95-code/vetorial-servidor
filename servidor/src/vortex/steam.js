@@ -1,4 +1,4 @@
-// Steam no Vortex. Login pelo OpenID da própria Steam (a senha nunca passa por aqui) e lista dos jogos da conta.
+// Steam no Hyperion Game Hub. Login pelo OpenID da própria Steam (a senha nunca passa por aqui) e lista dos jogos da conta.
 //   POST   /vortex/steam/iniciar  → { url } para abrir no navegador e entrar na Steam
 //   GET    /vortex/steam/retorno  → a Steam volta aqui (sem sessão: vale pelo "n" gerado no iniciar)
 //   GET    /vortex/steam          → { ligado, steamid }
@@ -24,17 +24,17 @@ export async function iniciar(env, usuario, origem, agora = Date.now()) {
   return { url: `${OPENID}?${p}` };
 }
 
-const pagina = (titulo, texto) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vortex · Steam</title><body style="margin:0;background:#05060d;color:#e6f6ff;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center;padding:1.5rem"><div><h1 style="color:#19e3ff">${titulo}</h1><p>${texto}</p></div></body>`, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+const pagina = (titulo, texto) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hyperion Game Hub · Steam</title><body style="margin:0;background:#05060d;color:#e6f6ff;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center;padding:1.5rem"><div><h1 style="color:#19e3ff">${titulo}</h1><p>${texto}</p></div></body>`, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 
 /** A Steam voltou com o login: confere com a própria Steam que a resposta é verdadeira e guarda o número da conta. */
 export async function retorno(env, url, origem, buscar = fetch, agora = Date.now()) {
   const n = url.searchParams.get("n") || "";
   const reg = /^[a-f0-9]{24}$/.test(n) ? await env.DB.prepare("SELECT * FROM vortex_steam_login WHERE nonce = ?").bind(n).first() : null;
-  if (!reg || reg.expira < agora) return pagina("Link vencido", "Volte ao Vortex e toque em “Entrar com a Steam” de novo.");
+  if (!reg || reg.expira < agora) return pagina("Link vencido", "Volte ao Hyperion Game Hub e toque em “Entrar com a Steam” de novo.");
   await env.DB.prepare("DELETE FROM vortex_steam_login WHERE nonce = ?").bind(n).run();
   const dados = new URLSearchParams();
   for (const [k, v] of url.searchParams) if (k.startsWith("openid.")) dados.set(k, v);
-  if (dados.get("openid.mode") !== "id_res" || dados.get("openid.return_to") !== `${origem}/vortex/steam/retorno?n=${n}`) return pagina("Não deu certo", "A Steam não confirmou o login. Tente de novo pelo Vortex.");
+  if (dados.get("openid.mode") !== "id_res" || dados.get("openid.return_to") !== `${origem}/vortex/steam/retorno?n=${n}`) return pagina("Não deu certo", "A Steam não confirmou o login. Tente de novo pelo Hyperion Game Hub.");
   const m = ID_STEAM.exec(dados.get("openid.claimed_id") || "");
   if (!m) return pagina("Não deu certo", "Não reconheci a conta Steam.");
   dados.set("openid.mode", "check_authentication");
@@ -43,9 +43,9 @@ export async function retorno(env, url, origem, buscar = fetch, agora = Date.now
     const r = await buscar(OPENID, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: dados });
     ok = /is_valid\s*:\s*true/.test(await r.text());
   } catch { /* cai no aviso abaixo */ }
-  if (!ok) return pagina("Não deu certo", "A Steam não confirmou o login. Tente de novo pelo Vortex.");
+  if (!ok) return pagina("Não deu certo", "A Steam não confirmou o login. Tente de novo pelo Hyperion Game Hub.");
   await env.DB.prepare("INSERT INTO vortex_steam (usuario, steamid, atualizado) VALUES (?, ?, ?) ON CONFLICT(usuario) DO UPDATE SET steamid = excluded.steamid, atualizado = excluded.atualizado").bind(reg.usuario, m[1], agora).run();
-  return pagina("Steam ligada ✓", "Pode fechar esta página e voltar ao Vortex.");
+  return pagina("Steam ligada ✓", "Pode fechar esta página e voltar ao Hyperion Game Hub.");
 }
 
 export async function estado(env, usuario) {

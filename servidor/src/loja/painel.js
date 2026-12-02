@@ -1,7 +1,7 @@
 // Painel de BI em tempo real (uma página só). O token da loja vem no #fragmento do endereço (nunca vai para o servidor
 // nem para registros) e fica no navegador; os números são atualizados a cada 10 segundos.
 export const PAINEL = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Painel · Vênus</title><meta name="robots" content="noindex"><style>
+<title>Painel · Valen AI</title><meta name="robots" content="noindex"><style>
 :root{--fundo:#070a1c;--painel:#0e1330;--texto:#f3f4ff;--suave:#8b95c0;--cor:#E36BD0;--taxa:#F5B93A;--ok:#2ECC8F;--ruim:#E5384F}
 *{box-sizing:border-box}body{margin:0;background:var(--fundo);color:var(--texto);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px 16px 96px;max-width:980px;margin:auto}
 h1{font-size:18px;letter-spacing:.2em;margin:6px 0 14px}h2{font-size:13px;color:var(--suave);letter-spacing:.15em;margin:22px 0 8px}
@@ -11,7 +11,7 @@ svg{width:100%;height:auto;background:var(--painel);border-radius:16px;border:1p
 .leg span{margin-right:14px;font-size:12px;color:var(--suave)}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
 #estado{color:var(--suave);font-size:12px}#entrar{display:none}input,button{font:inherit;padding:12px;border-radius:12px;border:1px solid #ffffff30;background:var(--painel);color:var(--texto);width:100%;margin:6px 0}button{background:var(--cor);color:#06081a;font-weight:700;border:0}
 </style></head><body><h1>VÊNUS · PAINEL</h1><div id="estado">carregando…</div>
-<div id="entrar"><p>Cole o token da sua loja (Vênus → Aparência → Painel mostra o botão que já abre aqui).</p><input id="tk" placeholder="vl_…"><button id="ok">Entrar</button></div>
+<div id="entrar"><p>Cole o token da sua loja (Valen AI → Aparência → Painel mostra o botão que já abre aqui).</p><input id="tk" placeholder="vl_…"><button id="ok">Entrar</button></div>
 <div id="app" style="display:none">
 <h2>FATURAMENTO · ÚLTIMOS <span id="dias">30</span> DIAS</h2><div class="cards" id="totais"></div>
 <h2>BRUTO × TAXAS DAS PLATAFORMAS</h2><svg id="grafico" viewBox="0 0 600 220" role="img" aria-label="Faturamento bruto e taxas por dia"></svg>

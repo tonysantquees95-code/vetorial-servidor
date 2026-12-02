@@ -1,4 +1,4 @@
-// Vênus Vitrine (ferramentas grátis): link curto (pede o Vetorial ID só na hora de criar) e QR code (livre, sem conta).
+// Valen AI Vitrine (ferramentas grátis): link curto (pede o Vetorial ID só na hora de criar) e QR code (livre, sem conta).
 // Páginas montadas só com texto (textContent), nunca innerHTML.
 (() => {
   const API = (window.VENUS && window.VENUS.api) || "";
@@ -18,7 +18,7 @@
   function entrarComVetorialId() {
     return new Promise((resolve) => {
       const origem = new URL(API).origin;
-      const j = window.open(`${API}/id?plataforma=web&nome=${encodeURIComponent("Vênus Vitrine")}`, "vetorial-id", "width=460,height=720");
+      const j = window.open(`${API}/id?plataforma=web&nome=${encodeURIComponent("Valen AI Vitrine")}`, "vetorial-id", "width=460,height=720");
       if (!j) return resolve(false);
       let feito = false;
       const fim = (ok) => { if (feito) return; feito = true; window.removeEventListener("message", ouvir); clearInterval(t); resolve(ok); };
@@ -231,7 +231,7 @@
   };
   $("modo-criar").addEventListener("click", () => window.FR.modo(false));
   $("modo-soltas").addEventListener("click", () => window.FR.modo(true));
-  // Dentro da Vênus: #t=<token do Vetorial ID>&app=venus&ir=ferramentas&aba=qr (o token fica só no aparelho)
+  // Dentro da Valen AI: #t=<token do Vetorial ID>&app=venus&ir=ferramentas&aba=qr (o token fica só no aparelho)
   const dica = new URLSearchParams(location.hash.replace(/^#/, ""));
   if (dica.get("t")) guardarToken(dica.get("t"));
   if (dica.get("app") === "venus") document.documentElement.classList.add("na-venus");

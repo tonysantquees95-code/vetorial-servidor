@@ -259,7 +259,7 @@ test("depois dos 7 dias o selo vem com acesso falso", async () => {
   const env = mundo2();
   const T = Date.now();
   await cadastrarConta(env, { email: "t@b.com", senha: "senha-forte-1", telefone: "51988887777", dispositivo: D(2) }, T - 8 * 86_400_000);
-  const e = await entrarConta(env, { email: "t@b.com", senha: "senha-forte-1", dispositivo: D(2) }, T);
+  const e = await entrarConta(env, { email: "t@b.com", senha: "senha-forte-1", dispositivo: D(2), origem: "site" }, T);
   const l = await chamarId(env, "GET", "/id/licenca", null, e.token);
   assert.equal(l.acesso, false);
   assert.equal((await conferirSelo(env, l.selo)).ac, false);
@@ -268,7 +268,7 @@ test("depois dos 7 dias o selo vem com acesso falso", async () => {
 test("o mesmo celular em outra conta não ganha outro teste grátis", async () => {
   const env = mundo2();
   await chamarId(env, "POST", "/id/cadastrar", { email: "um@b.com", senha: "senha-forte-1", telefone: "51977776666", dispositivo: D(3) });
-  const r = await chamarId(env, "POST", "/id/cadastrar", { email: "dois@b.com", senha: "senha-forte-1", telefone: "(51) 97777-6666", dispositivo: D(4) });
+  const r = await chamarId(env, "POST", "/id/cadastrar", { email: "dois@b.com", senha: "senha-forte-1", telefone: "(51) 97777-6666", dispositivo: D(4), origem: "site" });
   assert.equal(r.licenca.acesso, false);
 });
 
@@ -311,9 +311,9 @@ test("trava no servidor: com o teste vencido, sincronização e IA respondem 402
   const env = mundo2();
   const T = Date.now();
   await cadastrarConta(env, { email: "v@b.com", senha: "senha-forte-1", telefone: "51944443333", dispositivo: D(9) }, T - 9 * 86_400_000);
-  const e = await entrarConta(env, { email: "v@b.com", senha: "senha-forte-1", dispositivo: D(9) }, T);
+  const e = await entrarConta(env, { email: "v@b.com", senha: "senha-forte-1", dispositivo: D(9), origem: "site" }, T);
   assert.deepEqual((await chamarId(env, "GET", "/id/sync", null, e.token)).docs ?? [], []); // sem plano: só os dados dos apps grátis
-  assert.equal((await chamarId(env, "PUT", "/id/sync/velox", { valor: { favoritos: [] }, versao: 0 }, e.token)).status, 200); // Velox é grátis
+  assert.equal((await chamarId(env, "PUT", "/id/sync/velox", { valor: { favoritos: [] }, versao: 0 }, e.token)).status, 200); // Vexy Search é grátis
   assert.equal((await chamarId(env, "PUT", "/id/sync/tema", { valor: {}, versao: 0 }, e.token)).codigo, "teste_acabou");
   assert.equal((await chamarId(env, "GET", "/id/licenca", null, e.token)).acesso, false);
   const { tratarProxyIA } = await import("../src/ia/proxy.js");
@@ -324,8 +324,13 @@ test("trava no servidor: com o teste vencido, sincronização e IA respondem 402
 test("teste grátis: fora da janela promocional, ou a conta acima do limite anti-robô da mesma rede, ou o mesmo aparelho já nascem pedindo pagamento", async () => {
   const env = mundo2();
   const T = Date.now();
-  const cad = (n, extra = {}, ip = "200.1.1.1") => cadastrar(env, { email: `c${n}@b.com`, senha: "senha-forte-1", telefone: `5198000${String(n).padStart(4, "0")}`, dispositivo: D(100 + n), ip, ...extra }, T);
-  const acesso = async (n) => (await chamarId(env, "GET", "/id/licenca", null, (await entrarConta(env, { email: `c${n}@b.com`, senha: "senha-forte-1", dispositivo: D(100 + n) }, T)).token)).acesso;
+  // quem já nasce sem teste recebe o bloqueio (402) no próprio cadastro: a conta existe, só não abre o app
+  const cad = (n, extra = {}, ip = "200.1.1.1") => cadastrar(env, { email: `c${n}@b.com`, senha: "senha-forte-1", telefone: `5198000${String(n).padStart(4, "0")}`, dispositivo: D(100 + n), ip, ...extra }, T).catch((e) => { if (e.status !== 402) throw e; });
+  const acesso = async (n) => {
+    const dados = { email: `c${n}@b.com`, senha: "senha-forte-1", dispositivo: D(100 + n) };
+    const e = await entrarConta(env, dados, T).catch((x) => { if (x.status !== 402) throw x; return entrarConta(env, { ...dados, origem: "site" }, T); }); // bloqueado no app: entra pela página do site para assinar
+    return (await chamarId(env, "GET", "/id/licenca", null, e.token)).acesso;
+  };
   await cad(1); await cad(2); await cad(3); // casa, hotel ou 4G: várias pessoas na mesma rede têm teste
   assert.equal(await acesso(1), true);
   assert.equal(await acesso(2), true);
@@ -345,18 +350,18 @@ test("teste grátis: fora da janela promocional, ou a conta acima do limite anti
   assert.equal(await acesso(6), true);
 });
 
-test("limites por aplicativo: Vênus, Vindex e Vortex contam separados; o Velox não tem limite", async () => {
+test("limites por aplicativo: Valen AI, Veltrix e Hyperion Game Hub contam separados; o Vexy Search não tem limite", async () => {
   const env = ENV();
   await conta(env);
   // cada login acontece 10 minutos depois do anterior, para não bater no limite de uso simultâneo
   const logar = (n, app) => entrar(env, { email: "toni@exemplo.com", senha: "senha-forte-1", dispositivo: disp(n), app }, T0 + n * 600_000);
-  for (const n of [11, 12, 13]) await logar(n, "vindex"); // 3 aparelhos no Vindex não ocupam vaga da Vênus (que já tem o aparelho 1)
+  for (const n of [11, 12, 13]) await logar(n, "vindex"); // 3 aparelhos no Veltrix não ocupam vaga da Valen AI (que já tem o aparelho 1)
   assert.equal((await erro(logar(14, "vindex"))).codigo, "limite_dispositivos");
   await logar(2, "venus");
   await logar(3, "venus");
   assert.equal((await erro(logar(4, "venus"))).codigo, "limite_dispositivos");
-  await logar(21, "vortex"); // o Vortex tem a sua própria lista
-  for (const n of [31, 32, 33, 34, 35]) await logar(n, "velox"); // Velox: sem limite nenhum
+  await logar(21, "vortex"); // o Hyperion Game Hub tem a sua própria lista
+  for (const n of [31, 32, 33, 34, 35]) await logar(n, "velox"); // Vexy Search: sem limite nenhum
   assert.equal((await erro(logar(1, "windows-xyz"))).codigo, "app_invalido");
 });
 
@@ -367,13 +372,13 @@ test("limite de uso simultâneo vale por aplicativo", async () => {
   await logar(1, "venus"); // já existia (cadastro) — reentra no mesmo aparelho
   await logar(2, "venus");
   assert.equal((await erro(logar(3, "venus"))).codigo, "limite_simultaneo");
-  // Vindex tem as suas 2 vagas livres, apesar de a Vênus estar cheia
+  // Veltrix tem as suas 2 vagas livres, apesar de a Valen AI estar cheia
   await logar(3, "vindex");
   await logar(4, "vindex");
   assert.equal((await erro(logar(5, "vindex"))).codigo, "limite_simultaneo");
 });
 
-test("sync aceita as chaves do Velox com hífen (tema e senhas)", async () => {
+test("sync aceita as chaves do Vexy Search com hífen (tema e senhas)", async () => {
   const { CHAVES_SYNC } = await import("../src/id/conta.js");
   assert.ok(CHAVES_SYNC.has("velox-tema") && CHAVES_SYNC.has("velox-senhas") && CHAVES_SYNC.has("velox-abas"));
   assert.match("/id/sync/velox-senhas", /^\/id\/sync\/([a-z-]{3,20})$/);
@@ -438,9 +443,9 @@ test("conta antiga define a recuperação logada (pede a senha atual)", async ()
   assert.equal((await q(null, "GET")).configurada, true);
 });
 
-test("Vindex antigo (sem app) cai em vindex pelo identificador; reinstalação do mesmo celular não vira aparelho a mais", async () => {
+test("Veltrix antigo (sem app) cai em vindex pelo identificador; reinstalação do mesmo celular não vira aparelho a mais", async () => {
   const env = ENV();
-  await cadastrar(env, { email: "a@exemplo.com", senha: "senha-forte-1", nome: "A", dispositivo: { id: "vindex-android-abc12345", nome: "Celular (Vindex)", plataforma: "android" } , recuperacao: REC });
+  await cadastrar(env, { email: "a@exemplo.com", senha: "senha-forte-1", nome: "A", dispositivo: { id: "vindex-android-abc12345", nome: "Celular (Veltrix)", plataforma: "android" } , recuperacao: REC });
   assert.equal((await env.DB.prepare("SELECT app FROM dispositivos").first()).app, "vindex");
   const cel = (id) => ({ id, nome: "moto g75 5G", plataforma: "android" });
   await entrar(env, { email: "a@exemplo.com", senha: "senha-forte-1", dispositivo: cel("aaaaaaaa1"), app: "venus" });
@@ -460,7 +465,7 @@ test("Vetorial ID: o V-Space (vspace) cria conta e entra, sem limite de aparelho
   assert.equal((await post(env, "/id/entrar", { email: base.email, senha: base.senha, dispositivo: disp(5), app: "vspace" })).status, 200);
 });
 
-test("/id/github: só o administrador recebe o token de leitura do GitHub (Vynx OS)", async () => {
+test("/id/github: só o administrador recebe o token de leitura do GitHub (Vulpyx OS OS)", async () => {
   const env = { ...ENV(), GITHUB_TOKEN: "github_pat_de_teste_0123456789", ADMIN_EMAIL: "dono@vetorial.test" };
   const get = (t) => tratarId(req(t, "https://v.test/id/github", { method: "GET" }), env, new URL("https://v.test/id/github"), "/id/github");
   const comum = await cadastrar(env, { email: "gente@exemplo.com", senha: "senha-forte-1", nome: "Gente", dispositivo: disp(1, "windows"), app: "vynx" });

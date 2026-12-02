@@ -12,7 +12,7 @@ const disp = (n) => ({ id: `aparelho-${n}-xxxxxxxx`, nome: `Aparelho ${n}`, plat
 const dados = { email: "a@b.com", senha: "senha-forte-1", nome: "A", dispositivo: disp(1) };
 const lojaDe = (env) => env.DB.prepare("SELECT l.* FROM lojas l JOIN usuarios u ON u.loja = l.id").first();
 
-test("conta criada fora da Vênus guarda o teste; os 7 dias começam na primeira entrada e não reiniciam", async () => {
+test("conta criada fora da Valen AI guarda o teste; os 7 dias começam na primeira entrada e não reiniciam", async () => {
   const env = ENV();
   await cadastrar(env, { ...dados, app: "vyntem" }, T);
   let l = await lojaDe(env);
@@ -30,7 +30,7 @@ test("conta criada fora da Vênus guarda o teste; os 7 dias começam na primeira
   assert.equal((await lojaDe(env)).trial_fim, primeira + 7 * DIA);
 });
 
-test("cadastro direto na Vênus começa na hora; senha errada não gasta o teste", async () => {
+test("cadastro direto na Valen AI começa na hora; senha errada não gasta o teste", async () => {
   const env = ENV();
   await cadastrar(env, { ...dados, app: "venus" }, T);
   assert.equal((await lojaDe(env)).trial_fim, T + 7 * DIA);
@@ -43,7 +43,8 @@ test("cadastro direto na Vênus começa na hora; senha errada não gasta o teste
 test("quem não tem direito (prazo encerrado ou aparelho repetido) não ganha teste na primeira entrada", async () => {
   const env = { ...ENV(), TESTE_GRATIS_ATE: String(T - 1) };
   await cadastrar(env, { ...dados, app: "vyntem" }, T);
-  await entrar(env, { ...dados, app: "venus" }, T + DIA);
+  // bloqueio total: sem direito ao teste, o app pago nem abre (a mensagem diz o motivo e leva a assinar)
+  await assert.rejects(entrar(env, { ...dados, app: "venus" }, T + DIA), (e) => e.status === 402 && e.codigo === "sem_plano" && /assinar\.html/.test(e.dados.assinar));
   const l = await lojaDe(env);
   assert.equal(l.plano, "sem_teste");
   assert.equal(l.trial_fim, T);
@@ -60,7 +61,7 @@ test("assinar antes da primeira entrada começa o teste e a 1ª cobrança fica p
   assert.equal((await lojaDe(env)).trial_fim, T + 7 * DIA);
 });
 
-test("entrar pela página do site não gasta o teste; abrir a Vênus depois começa os 7 dias", async () => {
+test("entrar pela página do site não gasta o teste; abrir a Valen AI depois começa os 7 dias", async () => {
   const env = ENV();
   await cadastrar(env, { ...dados, origem: "site" }, T);
   await entrar(env, { ...dados, origem: "site" }, T + DIA);

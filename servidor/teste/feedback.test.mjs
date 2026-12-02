@@ -62,10 +62,10 @@ test("feedback: página escapa os parâmetros e usa a cor do app", async () => {
   const q = new Request('https://v.test/feedback?app=vortex&v=1.2"</script>&p=android');
   const r = await tratarFeedback(q, env0(), {}, new URL(q.url));
   const h = await r.text();
-  assert.ok(h.includes("Vortex") && h.includes("#8E6CEF"));
+  assert.ok(h.includes("Hyperion Game Hub") && h.includes("#8E6CEF"));
   assert.ok(!h.includes('1.2"</script>'));
   assert.ok(r.headers.get("content-security-policy").includes("default-src 'none'"));
-  assert.ok(paginaDeFeedback({ app: "nada", cor: "ZZZZZZ" }).includes("Vênus"));
+  assert.ok(paginaDeFeedback({ app: "nada", cor: "ZZZZZZ" }).includes("Valen AI"));
 });
 const env0 = () => mk();
 

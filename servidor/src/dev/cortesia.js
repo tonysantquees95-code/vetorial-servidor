@@ -1,4 +1,4 @@
-// Cortesia de prazo certo: a conta usa o plano Vênus por 60 dias, sem cobrança, e volta sozinha ao grátis quando vence.
+// Cortesia de prazo certo: a conta usa o plano Valen AI por 60 dias, sem cobrança, e volta sozinha ao grátis quando vence.
 // Não é pagamento: não entra em assinantes nem em receita, e não impede a pessoa de apagar a conta.
 import { aleatorio } from "../loja/cripto.js";
 import { ErroLoja } from "../loja/lojas.js";

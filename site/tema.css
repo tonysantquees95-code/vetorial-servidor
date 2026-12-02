@@ -1,0 +1,23 @@
+/* Botão do modo claro/escuro e a paleta escura (as claras ficam no CSS de cada página) */
+.tema-bt{width:44px;height:44px;min-width:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--linha,#1c13301f);background:var(--vidro,#ffffffd9);color:var(--tx,#1c1330);flex:none;margin-left:8px}
+.tema-bt:hover{border-color:var(--marca,#6d3fd1)}
+.tema-bt.solto{position:fixed;z-index:60;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));margin:0}
+html[data-tema=escuro]{--bg:#0f0a1c;--tx:#f2ecfb;--suave:#b9acd6;--marca:#a98bff;--vidro:#1a1230e6;--linha:#ffffff26;--grad:linear-gradient(100deg,#a98bff,#c4a8ff);--ac:#a98bff;--barra:#150e26f2;--janela:#1a1230;--selo-tx:#dccfff;--brilho1:#a98bff26;--brilho2:#f5a52414;--rosa:#a98bff;--azul:#a98bff;--ciano:#a98bff;background:#0f0a1c}
+html[data-tema=escuro] .suite .app .tag,html[data-tema=escuro] .suite .app .mais{color:color-mix(in srgb,var(--ac) 70%,#fff)}
+html[data-tema=escuro] .chips button,html[data-tema=escuro] .demo-zerar{color:var(--tx)}
+html[data-tema=escuro] .chips button:not([aria-pressed=true]){background:var(--vidro);border-color:var(--linha)}
+/* criador de sites no escuro: o botão segue o tema */
+html[data-tema=escuro] .tema-bt.solto{background:#1a1230e6}
+.tema-bt span{font-size:22px;line-height:1}
+/* páginas antigas (estilo.css): paleta clara quando a pessoa escolhe claro ou o aparelho está no claro */
+html[data-tema=claro]{--fundo:#fbf9fe;--painel:#ffffffd9;--borda:#1c13301f;--texto:#1c1330;--suave:#564b70;--rosa:#6d3fd1;--azul:#6d3fd1;--verde:#0f7a55;--grad:linear-gradient(90deg,#6d3fd1,#8a4fe0)}
+html[data-tema=claro] body{background:#fbf9fe;color:#1c1330}
+html[data-tema=claro] .topo{background:#fbf9fef2}
+html[data-tema=claro] .topo nav a:hover{color:#6d3fd1}
+html[data-tema=claro] .topo .marca img{background:#1c1330;border-radius:12px;padding:4px 10px}
+.topo .wrap nav .tema-bt{margin-left:4px}
+html[data-tema=claro] .faixa-ig,html[data-tema=claro] .faixa-ig b{color:#1c1330}
+html[data-tema=claro] .abas-m a{color:#1c1330;background:#fff}
+html[data-tema=claro] .pg-gaming .etiqueta,html[data-tema=claro] .pg-gaming .cartao a.mais{color:#0e6f84}
+html[data-tema=claro] .pg-gaming .etiqueta{background:#22d3ee22;border-color:#0e6f8466}
+@media(max-width:380px){.topo .wrap nav .tema-bt{width:40px;min-width:40px;height:40px;margin-left:0;font-size:0}.topo .wrap{gap:6px}.topo .wrap nav{gap:6px}.topo .wrap .marca img{max-width:34vw;height:auto}}

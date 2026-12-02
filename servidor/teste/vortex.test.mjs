@@ -28,7 +28,7 @@ const chamar = (env, token, metodo, caminho, corpo, cab = {}) => {
   return tratarVortex(q, env, new URL(q.url), new URL(q.url).pathname, T0 + 1000);
 };
 
-test("conta em teste grátis tem o Vortex liberado; envia, lista e baixa um save", async () => {
+test("conta em teste grátis tem o Hyperion Game Hub liberado; envia, lista e baixa um save", async () => {
   const { env, token } = await mundo();
   assert.equal((await (await chamar(env, token, "GET", "/vortex/licenca")).json()).vortex, true);
   const p = await chamar(env, token, "PUT", "/vortex/saves/zelda/jogo.srm", new Uint8Array([1, 2, 3]), { "x-base": "0" });
@@ -56,7 +56,7 @@ test("nomes perigosos, tamanho e sem sessão são recusados", async () => {
   assert.notEqual((await chamar(env, "token-falso", "GET", "/vortex/saves")).status, 200);
 });
 
-test("o Vortex é grátis: com o teste vencido e sem plano a conta continua liberada", async () => {
+test("o Hyperion Game Hub é grátis: com o teste vencido e sem plano a conta continua liberada", async () => {
   const { env, token } = await mundo();
   await env.DB.prepare("UPDATE lojas SET trial_fim = 1, ativo_ate = 0, plano = 'fundadores'").run();
   assert.equal((await chamar(env, token, "GET", "/vortex/saves")).status, 200);
@@ -70,13 +70,13 @@ test("saves de uma conta não aparecem para outra", async () => {
   assert.equal((await (await chamar(env, outra.token, "GET", "/vortex/saves")).json()).saves.length, 0);
 });
 
-test("ponte de voz: Vênus pede, Vortex busca e responde; Vortex fechado avisa", async () => {
+test("ponte de voz: Valen AI pede, Hyperion Game Hub busca e responde; Hyperion Game Hub fechado avisa", async () => {
   const { env, token } = await mundo();
   const j = async (r) => ({ status: r.status, ...(await r.json()) });
   const fechado = await j(await chamar(env, token, "POST", "/vortex/pedidos", JSON.stringify({ comando: "abrir_jogo", argumento: "Zelda" })));
   assert.equal(fechado.status, 409);
   assert.equal(fechado.codigo, "vortex_fechado");
-  await chamar(env, token, "GET", "/vortex/fila?plataforma=windows"); // o Vortex aparece
+  await chamar(env, token, "GET", "/vortex/fila?plataforma=windows"); // o Hyperion Game Hub aparece
   assert.equal((await j(await chamar(env, token, "POST", "/vortex/pedidos", JSON.stringify({ comando: "apagar_tudo" })))).status, 400);
   assert.equal((await j(await chamar(env, token, "POST", "/vortex/pedidos", JSON.stringify({ comando: "abrir_jogo", argumento: " " })))).status, 400);
   const p = await j(await chamar(env, token, "POST", "/vortex/pedidos", JSON.stringify({ comando: "abrir_jogo", argumento: "Zelda" })));

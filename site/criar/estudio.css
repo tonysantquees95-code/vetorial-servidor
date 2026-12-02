@@ -38,7 +38,7 @@ body.cheio #palco{position:fixed;inset:0;z-index:5;background:#05050bf7;border-r
 @media(max-width:699px),(max-width:899px) and (orientation:portrait){#corpo{grid-template-columns:1fr;grid-template-rows:minmax(0,43fr) minmax(0,57fr)}#palco{order:-1}#opcoes h1{font-size:18px}}
 @media(min-width:700px) and (max-width:899px) and (orientation:landscape),(min-width:700px) and (max-height:500px){#app{gap:6px;padding:6px}#topo{padding:4px 10px}#orbe-topo{width:30px;height:30px}#topo small{display:none}#corpo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}#opcoes{padding:9px;gap:8px}#opcoes h1{font-size:16px}#rodape{padding:6px}.bt{min-height:36px}}
 
-/* apresentação da Vênus e simulação final */
+/* apresentação da Valen AI e simulação final */
 #cena{position:fixed;inset:0;z-index:10;background:radial-gradient(circle at 50% 38%,#2a1034,#04040a 68%);display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:18px;text-align:center;overflow:auto}
 #cena.aberta{display:flex}#orbe{width:min(300px,70vw,42vh);height:min(300px,70vw,42vh);flex:none}
 #fala{font-size:clamp(18px,4.6vw,26px);font-weight:700;max-width:640px;min-height:3.2em}
@@ -69,3 +69,21 @@ a.bt{display:inline-flex;align-items:center;justify-content:center;text-decorati
 #app{grid-template-columns:minmax(0,1fr)}#estado{overflow-wrap:anywhere}
 @media(max-width:420px),(max-height:640px){#cena .acoes{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:420px;gap:8px}#cena .acoes .bt{padding:0 10px;min-height:42px}#cena .acoes .bt.forte:first-child{grid-column:1/-1}}
 @media(max-height:640px){#orbe{width:26vh;height:26vh}#cena{gap:8px}#fala{font-size:17px}}
+
+/* visual claro da Valen AI (o mesmo da página inicial): ametista na marca, âmbar na ação. A prévia do site criado mantém as cores do modelo. */
+html:not([data-tema=escuro]) :focus-visible{outline-color:#6d3fd1}
+html:not([data-tema=escuro]) body{background:#fbf9fe;color:#1c1330}html:not([data-tema=escuro]) .fundo{background:radial-gradient(circle at 85% 6%,#6d3fd122,transparent 42%),radial-gradient(circle at 4% 80%,#f5a52418,transparent 40%)}
+html:not([data-tema=escuro]) .vidro{background:#ffffffd9;border-color:#1c13301f}
+html:not([data-tema=escuro]) #topo small,html:not([data-tema=escuro]) #opcoes p,html:not([data-tema=escuro]) label.campo{color:#564b70}html:not([data-tema=escuro]) #barra,html:not([data-tema=escuro]) .dias i{background:#1c13301a}html:not([data-tema=escuro]) #barra i{background:linear-gradient(90deg,#6d3fd1,#8a4fe0)}
+html:not([data-tema=escuro]) #rodape,html:not([data-tema=escuro]) .bloco[open] summary{border-color:#1c13301a}
+html:not([data-tema=escuro]) .bt{border:1.5px solid #6d3fd1;background:#fff}html:not([data-tema=escuro]) .bt.forte,html:not([data-tema=escuro]) a.bt.forte{border:0;background:#f5a524;color:#1c1330}
+html:not([data-tema=escuro]) .op{border-color:#1c133026;background:#fff}html:not([data-tema=escuro]) .op[aria-pressed="true"]{border:2px solid #6d3fd1;background:#6d3fd114}html:not([data-tema=escuro]) .op[aria-pressed="true"]::after{background:#6d3fd1;color:#fff}
+html:not([data-tema=escuro]) .campo input,html:not([data-tema=escuro]) .par input,html:not([data-tema=escuro]) .campo textarea{background:#fff;color:#1c1330;border-color:#1c133033}
+html:not([data-tema=escuro]) .bloco,html:not([data-tema=escuro]) .ed{background:#fff;border-color:#1c13301f}html:not([data-tema=escuro]) .grande{border-color:#1c133026;background:#fff}
+html:not([data-tema=escuro]) .aviso{border-color:#d98a0a88;background:#f5a5241a}
+html:not([data-tema=escuro]) .tintas .op{border-color:#1c133055}html:not([data-tema=escuro]) .tintas .op[aria-pressed="true"]{border-color:#6d3fd1;box-shadow:0 0 0 2px #fff inset}
+html:not([data-tema=escuro]) .confere{border-color:#6d3fd155;background:#6d3fd10f}html:not([data-tema=escuro]) .confere input{accent-color:#6d3fd1}
+html:not([data-tema=escuro]) pre,html:not([data-tema=escuro]) .link{background:#1c13300d}html:not([data-tema=escuro]) #recado{color:#8a4b00}
+html:not([data-tema=escuro]) #moldura{box-shadow:0 18px 50px #1c133033}
+html:not([data-tema=escuro]) body.cheio #palco{background:#fbf9fef7}
+html:not([data-tema=escuro]) #cena{background:radial-gradient(circle at 50% 38%,#e9defb,#fbf9fe 70%)}html:not([data-tema=escuro]) .dias i:first-child{background:#6d3fd1;color:#fff}

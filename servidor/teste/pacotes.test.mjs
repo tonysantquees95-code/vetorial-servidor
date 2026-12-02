@@ -8,16 +8,16 @@ process.removeAllListeners("warning");
 const DIA = 86_400_000;
 const mk = () => ({ DB: bancoDeTeste(), CHAVE_COFRE: "chave-de-teste-bem-longa-123", MERCADOPAGO_ACCESS_TOKEN: "TEST-x" });
 
-test("preços dos pacotes e pacote desconhecido vira Vênus", () => {
+test("preços dos pacotes e pacote desconhecido vira Valen AI", () => {
   assert.equal(PACOTES.venus.centavos, 4990);
-  assert.equal(PACOTES.venus_vindex.centavos, 7000);
+  assert.equal(PACOTES.venus_vindex.centavos, 6990);
   assert.equal(PACOTES.venus_vortex.centavos, 7000);
   assert.equal(PACOTES.completo.centavos, 10000);
   assert.equal(pacoteDe("inventado"), "venus");
   assert.equal(pacoteDe("__proto__"), "venus");
 });
 
-test("o Vortex é grátis sempre; o Vindex só no teste ou no pacote pago", () => {
+test("o Hyperion Game Hub é grátis sempre; o Veltrix só no teste ou no pacote pago", () => {
   const agora = 1_800_000_000_000;
   assert.deepEqual(appsLiberados({ trial_fim: agora + DIA, ativo_ate: 0 }, agora), { vindex: true, vortex: true, vyntem: true });
   assert.deepEqual(appsLiberados({ trial_fim: agora - DIA, ativo_ate: 0 }, agora), { vindex: false, vortex: true, vyntem: true });
@@ -37,8 +37,8 @@ test("cobrança recorrente usa o valor do pacote e guarda o pacote no pagamento"
   try {
     const loja = await env.DB.prepare("SELECT * FROM lojas WHERE id = ?").bind(l.id).first();
     const c = await iniciarCobranca(env, loja, "mercadopago", "https://v.test", Date.now(), "venus_vindex");
-    assert.equal(corpos[0].auto_recurring.transaction_amount, 70);
-    assert.equal(c.valorCentavos, 7000);
+    assert.equal(corpos[0].auto_recurring.transaction_amount, 69.9);
+    assert.equal(c.valorCentavos, 6990);
     assert.equal(c.pacote, "venus_vindex");
     const p = await env.DB.prepare("SELECT pacote, valor_centavos FROM pagamentos WHERE id = ?").bind(c.id).first();
     assert.equal(p.pacote, "venus_vindex");
@@ -49,11 +49,11 @@ test("cobrança recorrente usa o valor do pacote e guarda o pacote no pagamento"
     assert.equal(corpos[1].auto_recurring.transaction_amount, 49.9);
   } finally { globalThis.fetch = antes; }
   const e = await estadoDaAssinatura(env, await env.DB.prepare("SELECT * FROM lojas WHERE id = ?").bind(l.id).first());
-  assert.deepEqual(e.pacotes.map((p) => p.chave), ["venus", "venus_vindex", "vindex"]); // o Vortex saiu das vendas
+  assert.deepEqual(e.pacotes.map((p) => p.chave), ["venus", "venus_vindex", "vindex"]); // o Hyperion Game Hub saiu das vendas
   assert.deepEqual(e.apps, { vindex: true, vortex: true, vyntem: true });
 });
 
-test("plano anual: R$ 499 por 365 dias, só para a Vênus, sem renovar sozinho", async () => {
+test("plano anual: R$ 499 por 365 dias, só para a Valen AI, sem renovar sozinho", async () => {
   const env = mk();
   const l = await registrarLoja(env, { nome: "Loja anual" });
   const loja = await env.DB.prepare("SELECT * FROM lojas WHERE id = ?").bind(l.id).first();
@@ -62,7 +62,7 @@ test("plano anual: R$ 499 por 365 dias, só para a Vênus, sem renovar sozinho",
   globalThis.fetch = async (url, op) => { corpos.push({ url, corpo: JSON.parse(op.body) }); return new Response(JSON.stringify({ init_point: "https://mp.exemplo/pagar" }), { status: 201 }); };
   try {
     assert.equal(ANUAL.centavos, 49900);
-    await assert.rejects(() => iniciarCobranca(env, loja, "mercadopago", "https://v.test", Date.now(), "completo", "", "anual"), /só para a Vênus/);
+    await assert.rejects(() => iniciarCobranca(env, loja, "mercadopago", "https://v.test", Date.now(), "completo", "", "anual"), /só para a Valen AI/);
     const c = await iniciarCobranca(env, loja, "mercadopago", "https://v.test", Date.now(), "venus", "", "anual");
     assert.ok(c.id.startsWith("anu_"));
     assert.equal(c.valorCentavos, 49900);
@@ -105,7 +105,7 @@ test("atualização: escolhe a maior versão certa de cada app", () => {
 });
 
 import { acessoLiberado } from "../src/loja/lojas.js";
-test("Vortex e Vindex vendidos sozinhos: liberam só o app, não a Vênus", () => {
+test("Hyperion Game Hub e Veltrix vendidos sozinhos: liberam só o app, não a Valen AI", () => {
   const agora = 1_800_000_000_000;
   assert.equal(PACOTES.vortex.centavos, 2490);
   assert.equal(PACOTES.vindex_vortex.centavos, 5000);
@@ -127,7 +127,7 @@ test("Mercado Pago: erro de conta de teste misturada com real vira explicação 
   } finally { globalThis.fetch = antes; }
 });
 
-test("Pix/débito avulso: cria preferência só com Pix e débito; a 1ª vez espera o 2FA e as seguintes somam 30 dias sozinhas", async () => {
+test("Pix/débito avulso: cria preferência só com Pix e débito; a 1ª vez já libera 30 dias e as seguintes somam mais 30 dias", async () => {
   const env = mk();
   env.PROMO_FIM = "2020-01-01T00:00:00Z";
   const l = await registrarLoja(env, { nome: "Loja" });
@@ -140,12 +140,13 @@ test("Pix/débito avulso: cria preferência só com Pix e débito; a 1ª vez esp
     assert.match(c.id, /^avu_/);
     assert.equal(c.forma, "avulso");
     assert.match(pedidos[0].url, /checkout\/preferences$/);
-    assert.equal(pedidos[0].corpo.items[0].unit_price, 70);
+    assert.equal(pedidos[0].corpo.items[0].unit_price, 69.9);
     const excluidos = pedidos[0].corpo.payment_methods.excluded_payment_types.map((x) => x.id);
     assert.ok(excluidos.includes("credit_card") && !excluidos.includes("pix"));
-    // primeira vez: fica "pago" esperando a liberação com o 2FA
-    assert.equal(await confirmarPagamento(env, c.id, 7000, "p1"), true);
-    assert.equal((await env.DB.prepare("SELECT status FROM pagamentos WHERE id = ?").bind(c.id).first()).status, "pago");
+    // primeira vez: o pagamento conferido na API já libera os 30 dias, sem código
+    assert.equal(await confirmarPagamento(env, c.id, 6990, "p1"), true);
+    assert.equal((await env.DB.prepare("SELECT status FROM pagamentos WHERE id = ?").bind(c.id).first()).status, "liberado");
+    assert.ok((await env.DB.prepare("SELECT ativo_ate FROM lojas WHERE id = ?").bind(l.id).first()).ativo_ate > Date.now() + 29 * 86_400_000);
     // já liberada antes (ativo_ate): o próximo avulso soma 30 dias sozinho
     const agora = Date.now();
     await env.DB.prepare("UPDATE lojas SET ativo_ate = ? WHERE id = ?").bind(agora + 86_400_000, l.id).run();
@@ -182,22 +183,22 @@ test("promoção de lançamento: suíte a R$ 49,90 com 6 cobranças, preço trav
     // o estado mostra o preço de promoção e o preço cheio
     const e = await estadoDaAssinatura(env, loja, dentro);
     assert.equal(e.promocao.meses, 6);
-    assert.deepEqual(e.pacotes.find((p) => p.chave === "venus_vindex"), { chave: "venus_vindex", nome: "Vênus + Vindex", precoCentavos: 4990, precoCheioCentavos: 7000, promocao: true });
+    assert.deepEqual(e.pacotes.find((p) => p.chave === "venus_vindex"), { chave: "venus_vindex", nome: "Valen AI + Veltrix", precoCentavos: 4990, precoCheioCentavos: 6990, promocao: true });
     // pagou durante a promoção: depois do fim, o preço continua 49,90 por 6 meses
     await confirmarPagamento(env, c.id, 4990, "m1", dentro);
     const depois = fim + 20 * DIA;
     assert.equal((await precoDoPacote(env, loja, "venus_vindex", depois)).centavos, 4990);
     assert.equal((await precoDoPacote(env, loja, "venus_vindex", depois)).promo, true);
     // passados os 6 meses do primeiro pagamento: preço normal
-    assert.equal((await precoDoPacote(env, loja, "venus_vindex", dentro + 200 * DIA)).centavos, 7000);
+    assert.equal((await precoDoPacote(env, loja, "venus_vindex", dentro + 200 * DIA)).centavos, 6990);
     // quem nunca assinou na promoção paga o preço normal depois do fim
     const lojaOutra = await env.DB.prepare("SELECT * FROM lojas WHERE id = ?").bind(outra.id).first();
-    assert.equal((await precoDoPacote(env, lojaOutra, "venus_vindex", depois)).centavos, 7000);
+    assert.equal((await precoDoPacote(env, lojaOutra, "venus_vindex", depois)).centavos, 6990);
     assert.equal((await estadoDaAssinatura(env, lojaOutra, depois)).promocao, null);
   } finally { globalThis.fetch = antes; }
 });
 
-test("Vortex fora das vendas: pedido antigo vira o equivalente e quem travou o preço na suíte antiga não perde", async () => {
+test("Hyperion Game Hub fora das vendas: pedido antigo vira o equivalente e quem travou o preço na suíte antiga não perde", async () => {
   const env = mk();
   const fim = Date.parse("2026-12-16T23:59:59-03:00");
   const l = await registrarLoja(env, { nome: "Antiga" });

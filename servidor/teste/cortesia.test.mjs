@@ -106,12 +106,13 @@ test("cortesia dada por engano pode ser retirada e dada de novo", async () => {
   assert.equal((await chamar(env, "POST", url, { t: adm })).s, 200);
 });
 
-test("o primeiro pagamento depois da cortesia não pula a verificação em duas etapas", async () => {
+test("o primeiro pagamento depois da cortesia libera o acesso na hora, sem código", async () => {
   const { env, adm, lojista } = await preparo();
   await chamar(env, "POST", `/dev/usuarios/${lojista.id}/cortesia`, { t: adm });
   env.DB._db.prepare("INSERT INTO pagamentos (id, loja, gateway, valor_centavos, status, criado, atualizado, pacote) VALUES ('avu_1', ?, 'mercadopago', 4990, 'aguardando', 1, 1, 'venus')").run(lojista.loja);
   assert.equal(await confirmarPagamento(env, "avu_1", 4990, "ref-1"), true);
-  assert.equal(env.DB._db.prepare("SELECT status FROM pagamentos WHERE id = 'avu_1'").get().status, "pago");
+  assert.equal(env.DB._db.prepare("SELECT status FROM pagamentos WHERE id = 'avu_1'").get().status, "liberado");
+  assert.ok(env.DB._db.prepare("SELECT ativo_ate FROM lojas WHERE id = ?").get(lojista.loja).ativo_ate > Date.now() + 29 * 86_400_000);
 });
 
 test("quem está em cortesia pode apagar a própria conta, e o registro some junto", async () => {

@@ -1,4 +1,4 @@
-// Voxix dentro do Vortex: troca de @, "jogando agora", jogos mais jogados, conquistas e privacidade da presença.
+// Voxix dentro do Hyperion Game Hub: troca de @, "jogando agora", jogos mais jogados, conquistas e privacidade da presença.
 //   PUT  /voxix/perfil/apelido {apelido}     → troca o @ (1 vez a cada 30 dias; o antigo fica reservado 60 dias só para a pessoa)
 //   PUT  /voxix/privacidade {presenca}       → 'amigos' (padrão) | 'todos' | 'invisivel'
 //   PUT  /voxix/jogando {jogo, plataforma}   → batimento do app a cada ~60 s; jogo vazio = parou de jogar

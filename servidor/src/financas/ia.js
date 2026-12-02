@@ -1,7 +1,7 @@
-// IA do Vyntem (controle de gastos): DeepSeek entende texto e responde perguntas; a Groq (modelo com visão, plano gratuito) lê a foto de uma nota.
-//   POST /financas/ia  { tarefa: "texto" | "foto" | "pergunta", ... }  → JSON (contrato completo no repositório do Vyntem, docs/IA.md)
+// IA do Valtym (controle de gastos): DeepSeek entende texto e responde perguntas; a Groq (modelo com visão, plano gratuito) lê a foto de uma nota.
+//   POST /financas/ia  { tarefa: "texto" | "foto" | "pergunta", ... }  → JSON (contrato completo no repositório do Valtym, docs/IA.md)
 // As chaves (DEEPSEEK_API_KEY, GROQ_API_KEY) vêm do cofre/segredos e nunca saem daqui. Valores em CENTAVOS; datas AAAA-MM-DD.
-// Só responde para quem entrou com o Vetorial ID, com plano ativo que inclua o Vyntem; ainda assim é limitada por tamanho e por quantidade de pedidos por conta.
+// Só responde para quem entrou com o Vetorial ID, com plano ativo que inclua o Valtym; ainda assim é limitada por tamanho e por quantidade de pedidos por conta.
 import { deepseek } from "../ia/provedores.js";
 import { lerSegredo } from "../dev/cofre.js";
 import { validarSessao } from "../id/conta.js";
@@ -152,7 +152,7 @@ export async function tratarFinancas(req, env, ctx, opcoes = {}) {
     const resumo = JSON.stringify(p.resumo ?? {}).slice(0, 2500);
     const r = await deepseek(env, {
       tarefa: "pergunta",
-      sistema: "Você é o assistente financeiro do app Vyntem. Responda em português do Brasil, em até 4 frases, com base SOMENTE nos números do resumo (valores em centavos; mostre em reais). Se o resumo não bastar, diga o que falta. Não dê conselho de investimento nem prometa resultado.",
+      sistema: "Você é o assistente financeiro do app Valtym. Responda em português do Brasil, em até 4 frases, com base SOMENTE nos números do resumo (valores em centavos; mostre em reais). Se o resumo não bastar, diga o que falta. Não dê conselho de investimento nem prometa resultado.",
       mensagens: [{ papel: "user", texto: `Resumo (JSON): ${resumo}\n\nPergunta: ${pergunta}` }],
       maxTokens: 350,
       temperatura: 0.3
