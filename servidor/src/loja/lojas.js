@@ -5,8 +5,8 @@ export const DIAS_DE_TESTE = 7;
 export const MAX_CANAIS = 3;
 /** Lojas por conta (a principal e as extras), todas na mesma assinatura. */
 export const MAX_LOJAS = 3;
-/** O teste de 7 dias vale só para quem se inscreve até esta data (1 mês depois do lançamento da trava). Dá para mudar sem publicar: env TESTE_GRATIS_ATE (ms). */
-export const TESTE_GRATIS_ATE_PADRAO = Date.parse("2026-12-13T00:00:00-03:00");
+/** O teste de 7 dias vale só para quem se inscreve até o fim de 16/12/2026 (mesma data da oferta de lançamento e de site/prazos.js). Dá para mudar sem publicar: env TESTE_GRATIS_ATE (ms). */
+export const TESTE_GRATIS_ATE_PADRAO = Date.parse("2026-12-17T00:00:00-03:00");
 /** Contas com teste por rede (IP): uma casa ou um escritório pode ter mais de uma pessoa. */
 export const MAX_TESTES_POR_IP = 25; // só barra robô: celular (4G compartilhado), hotel e wi-fi de casa dividem o mesmo IP
 // (o banco de mentira dos testes não tem data de corte, para os testes não quebrarem quando a janela fechar)
