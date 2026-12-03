@@ -6,7 +6,7 @@ export const VORTEX_BAIXAR = "https://github.com/tonysantquees95-code/Vortex/rel
 export const VINDEX_BAIXAR = "https://github.com/tonysantquees95-code/Vindex-/releases/latest/download";
 
 export function ehAtalho(caminho) {
-  return /^\/(venus|vindex|vortex)(\/(android|windows|web))?$|^\/venus\/mac$|^\/paineldev(\/(android|windows))?$|^\/(voxix|velox|vyntem)(\/(android|windows))?$|^\/(drive|vspace|vetogoshi)(\/android)?$|^\/vexperyon\/(android|windows)$/i.test(caminho.toLowerCase());
+  return /^\/(venus|vindex|vortex)(\/(android|windows|web))?$|^\/venus\/mac$|^\/paineldev(\/(android|windows))?$|^\/(voxix|velox|vyntem)(\/(android|windows))?$|^\/(drive|vspace|vetogoshi)(\/android)?$|^\/vexperyon\/(android|windows)$|^\/vindex\/linux$|^\/deepnux(\/(windows|linux))?$/i.test(caminho.toLowerCase());
 }
 
 const pagina = (origem) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Valeny AI · Vetorial Tech</title>
@@ -24,10 +24,11 @@ const paginaVortex = (origem) => `<!doctype html><html lang="pt-BR"><head><meta 
 <body><main><h1>VORTEX</h1><p>Central de jogos retrô. Baixe o app:</p>
 <a href="${origem}/vortex/android">Baixar para Android</a><a href="${origem}/vortex/windows">Baixar para Windows</a></main></body></html>`;
 
-const paginaVindex = (origem) => pagina(origem).replace("<h1>Valeny AI</h1><p>Assistente e central da sua loja. Baixe o app:</p>", "<h1>Vindexial</h1><p>Otimizador e organizador de arquivos. Baixe o app:</p>").replace(`${origem}/venus/android`, `${origem}/vindex/android`).replace(`${origem}/venus/windows`, `${origem}/vindex/windows`).replace("<title>Valeny AI", "<title>Vindexial").replace(/<a href="[^"]*\/venus\/mac">[^<]*<\/a>/, "").replace(/<div class="q">[\s\S]*?<\/div>\n?/g, "").replace(/<a href="[^"]*\/app\/">[^<]*<\/a>/, "");
+const paginaVindex = (origem) => pagina(origem).replace("<h1>Valeny AI</h1><p>Assistente e central da sua loja. Baixe o app:</p>", "<h1>Vindexial</h1><p>Otimizador e organizador de arquivos. Baixe o app:</p>").replace(`${origem}/venus/android`, `${origem}/vindex/android`).replace(`${origem}/venus/windows`, `${origem}/vindex/windows`).replace("<title>Valeny AI", "<title>Vindexial").replace(/<a href="[^"]*\/venus\/mac">[^<]*<\/a>/, "").replace(/<div class="q">[\s\S]*?<\/div>\n?/g, "").replace(/<a href="[^"]*\/app\/">[^<]*<\/a>/, "").replace('<a class="s"', `<a href="${origem}/vindex/linux">Baixar para Linux (.deb)</a><a class="s"`);
 
 /** Páginas curtas de download dos apps que só têm atalho (Voxix, Vixial, Vetorial Drive). */
 const APPS_COM_PAGINA = {
+  deepnux: { nome: "DeepNux", frase: "Ambiente de desenvolvimento da Vetorial Tech. Baixe o app:", cor: "#22d3ee", botoes: [["linux", "Baixar para Linux (.deb)"], ["windows", "Baixar para Windows"]] },
   voxix: { nome: "Voxix", frase: "Gaming chat da Vetorial Tech. Em breve: o download ainda não está liberado.", cor: "#ef2b3d", botoes: [] },
   velox: { nome: "Vixial", frase: "Busca e central gamer. Baixe o app:", cor: "#19e3ff", botoes: [["android", "Baixar para Android"], ["windows", "Baixar para Windows"]] },
   vyntem: { nome: "Vyntenial", frase: "Finanças com inteligência artificial. Baixe o app:", cor: "#22E3C4", botoes: [["android", "Baixar para Android"], ["windows", "Baixar para Windows"]] },
@@ -48,6 +49,8 @@ export function responderAtalho(url, caminho) {
   const origem = url.origin;
   if (c === "/vindex/android") return Response.redirect(`${VINDEX_BAIXAR}/Vindex.apk`, 302);
   if (c === "/vindex/windows") return Response.redirect(`${VINDEX_BAIXAR}/VindexSetup.exe`, 302);
+  if (c === "/vindex/linux") return Response.redirect(`${origem}/atualizacao?app=vindex-linux&baixar=1`, 302);
+  if (c === "/deepnux/windows" || c === "/deepnux/linux") return Response.redirect(`${origem}/atualizacao?app=vynx-${c.slice(9)}&baixar=1`, 302);
   if (c === "/vortex/android") return Response.redirect(`${VORTEX_BAIXAR}/Vortex.apk`, 302);
   if (c === "/vortex/windows") return Response.redirect(`${VORTEX_BAIXAR}/VortexSetup.exe`, 302);
   if (c === "/vortex" || c === "/vortex/web") return new Response(paginaVortex(origem), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
@@ -55,7 +58,7 @@ export function responderAtalho(url, caminho) {
   if (c === "/voxix" || c === "/voxix/android" || c === "/voxix/windows") return Response.redirect(`${origem}/voxix.html`, 302); // ainda não liberado: vai para a página "em breve"
   const m = /^\/(voxix|velox|vyntem|drive|vspace|vetogoshi|vexperyon|paineldev)\/(android|windows)$/.exec(c);
   if (m) return Response.redirect(`${origem}/atualizacao?app=${m[1] === "drive" ? "drive" : m[1]}-${m[2]}&baixar=1`, 302);
-  if (c === "/voxix" || c === "/velox" || c === "/vyntem" || c === "/drive" || c === "/vspace" || c === "/vetogoshi") return new Response(paginaDoApp(origem, c.slice(1)), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
+  if (c === "/voxix" || c === "/velox" || c === "/vyntem" || c === "/drive" || c === "/vspace" || c === "/vetogoshi" || c === "/deepnux") return new Response(paginaDoApp(origem, c.slice(1)), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
   if (c === "/venus/web") return Response.redirect(`${origem}/app/`, 302);
   if (c === "/paineldev") return Response.redirect(PAINEL_DEV, 302);
   if (c === "/venus") return new Response(pagina(origem), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });

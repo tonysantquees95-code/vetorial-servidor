@@ -20,6 +20,7 @@
   $("dl-web2").href = A.web;
   $("dl-vindex-a").href = A.api + "/vindex/android";
   $("dl-vindex-w").href = A.api + "/vindex/windows";
+  $("dl-vindex-l").href = A.api + "/vindex/linux";
   const escolhido = new URLSearchParams(location.search).get("pacote") || "";
 
   const NOMES = { venus: "Valeny AI", venus_vindex: "Suíte completa (Valeny AI + Vindexial)", venus_vortex: "Valeny AI + Vortexial", completo: "Completo (Valeny AI + Vindexial + Vortexial)", vortex: "Vortexial", vindex: "Vindexial", vindex_vortex: "Vindexial + Vortexial" };

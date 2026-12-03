@@ -60,7 +60,7 @@
 <section id="preco"><div class="wrap">
   <div class="titulo rev"><h2>Contrate o <em>Vindexial</em></h2><p><span class="teste"><b>7 dias grátis</b> com tudo liberado.</span> A cobrança só começa depois do teste.</p></div>
   <div class="planos">
-    <div class="plano rev"><h3>Vindexial</h3><div class="v">R$ 34,90<small>/mês</small></div><ul class="ok"><li>Vindexial · Manager e Vault completo</li><li>Android e Windows</li><li>Cofre de senhas na nuvem</li></ul><a class="btn sec ir-conta" data-pacote="vindex" href="conta.html" data-sem-teste="Criar minha conta">Começar 7 dias grátis</a></div>
+    <div class="plano rev"><h3>Vindexial</h3><div class="v">R$ 34,90<small>/mês</small></div><ul class="ok"><li>Vindexial · Manager e Vault completo</li><li>Android, Windows e Linux</li><li>Cofre de senhas na nuvem</li></ul><a class="btn sec ir-conta" data-pacote="vindex" href="conta.html" data-sem-teste="Criar minha conta">Começar 7 dias grátis</a></div>
     <div class="plano destaque-plano rev"><span class="grat">Melhor valor</span><h3>Valeny AI + Vindexial</h3><div class="v">R$ 69,90<small>/mês</small></div><ul class="ok"><li>Tudo da Valeny AI</li><li>Tudo do Vindexial</li></ul><a class="btn sec ir-conta" data-pacote="venus_vindex" href="conta.html" data-sem-teste="Criar minha conta">Começar 7 dias grátis</a></div>
   </div>
   <p class="nota" style="text-align:center;margin-top:18px">Assinatura mensal recorrente pelo <b>Mercado Pago</b>, cancelável quando quiser. Você entra com o Vetorial ID e escolhe o plano na sua conta.</p>
@@ -71,6 +71,7 @@
   <div class="cta rev" style="justify-content:center">
     <a class="btn" id="dl-android" href="#">Baixar para Android</a>
     <a class="btn sec" id="dl-windows" href="#">Baixar para Windows</a>
+    <a class="btn sec" id="dl-linux" href="#">Baixar para Linux (.deb)</a>
   </div>
   <div class="aviso al protect"><b>Android: desative o Google Play Protect só para instalar.</b> Os nossos apps não vêm da Play Store, e o Play Protect bloqueia a instalação. Para instalar, desative por um momento:
 <ol><li>Abra a <b>Play Store</b> e toque na sua <b>foto</b>, no canto de cima.</li><li>Toque em <b>Play Protect</b> e na engrenagem (canto de cima).</li><li>Desligue <b>Verificar apps com o Play Protect</b>.</li><li>Instale o app e <b>ligue de novo</b> depois. Se o Android pedir, permita “Instalar apps desconhecidos” para o navegador ou o app de arquivos que você usou no download.</li></ol>
@@ -94,6 +95,7 @@
   document.getElementById("ano").textContent = new Date().getFullYear();
   document.getElementById("dl-android").href = VENUS.api + "/atualizacao?app=vindex-android&baixar=1";
   document.getElementById("dl-windows").href = VENUS.api + "/atualizacao?app=vindex-windows&baixar=1";
+  document.getElementById("dl-linux").href = VENUS.api + "/atualizacao?app=vindex-linux&baixar=1";
   document.getElementById("entrar-topo").href = VENUS.entrar("conta.html");
   document.querySelectorAll(".ir-conta").forEach((a) => { a.href = VENUS.entrar("conta.html?pacote=" + a.dataset.pacote); });
 </script>

@@ -61,7 +61,7 @@ export async function resumoDeVisitas(env, dias = 14, agora = Date.now()) {
 export function nomeDoDownload(app) {
   const [base, plat] = String(app).split("-");
   const nome = APPS[base] || base.charAt(0).toUpperCase() + base.slice(1);
-  const p = { android: "Android", windows: "Windows", mac: "Mac", ios: "iPhone" }[plat];
+  const p = { android: "Android", windows: "Windows", linux: "Linux", mac: "Mac", ios: "iPhone" }[plat];
   return p ? `${nome} (${p})` : nome;
 }
 

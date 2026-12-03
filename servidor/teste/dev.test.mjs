@@ -262,6 +262,7 @@ test("atalho /venus/web leva à Valeny AI web (iPhone)", () => {
 test("atalhos do Vindexial e projeto Vindexial ligado ao repositório", async () => {
   const u = new URL("https://v.test/x");
   assert.equal(ehAtalho("/vindex/windows"), true);
+  for (const c of ["/vindex/linux", "/deepnux", "/deepnux/linux", "/deepnux/windows"]) assert.equal(ehAtalho(c), true, c);
   assert.equal(responderAtalho(u, "/vindex/android").headers.get("location"), "https://github.com/tonysantquees95-code/Vindex-/releases/latest/download/Vindex.apk");
   assert.match(await responderAtalho(u, "/vindex").text(), /<h1>Vindexial<\/h1>[\s\S]*\/vindex\/windows/);
   assert.equal(ehAtalho("/vortex/android") && ehAtalho("/vortex"), true);

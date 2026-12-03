@@ -38,6 +38,7 @@ export const PROJETOS = [
     apks: [
       { app: "vindex-android", rotulo: "Vindexial (Android)", tag: /^1\.(\d+)$/, arquivo: (n) => /^Vindex\.apk$/i.test(n) },
       { app: "vindex-windows", rotulo: "Vindexial (Windows)", tag: /^1\.(\d+)$/, arquivo: (n) => /^VindexSetup\.exe$/i.test(n) },
+      { app: "vindex-linux", rotulo: "Vindexial (Linux)", tag: /^1\.(\d+)$/, arquivo: (n) => /^Vindex\.deb$/i.test(n) },
     ],
   },
   { id: "vortex", nome: "Vortexial · Jogos e Voxix", repo: REPO_VORTEX, descricao: "Jogos retrô com Modo Jogo, saves na nuvem e voz da Valeny AI; o Voxix é o chat dentro dele (Windows e Android).", apks: [
@@ -68,8 +69,9 @@ export const PROJETOS = [
       { app: "vexperyon-android", rotulo: "Vexperyon (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Vexperyon\.apk$/i.test(n) },
       { app: "vexperyon-windows", rotulo: "Vexperyon (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VexperyonSetup\.exe$/i.test(n) },
     ] },
-  { id: "vynx", nome: "DeepNux", repo: REPO_VYNX, descricao: "Antigo Vynx OS: espaço para desenvolver e testar no computador (Windows).", apks: [
+  { id: "vynx", nome: "DeepNux", repo: REPO_VYNX, descricao: "Antigo Vynx OS: espaço para desenvolver e testar no computador (Linux e Windows).", apks: [
       { app: "vynx-windows", rotulo: "DeepNux (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VynxSetup\.exe$/i.test(n) },
+      { app: "vynx-linux", rotulo: "DeepNux (Linux)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VynxOS\.deb$/i.test(n) },
     ] },
   { id: "servidor", nome: "Servidor · Vetorial Tech", repo: REPO_SERVIDOR, descricao: "O servidor único (login, assinaturas, IA, atualização dos apps, Painel Dev) e o site vetorial.tech. Se ele cair, tudo para: fique de olho no build.", apks: [] },
   { id: "desejo", nome: "Desejo de Intimidade", repo: REPO_DESEJO, descricao: "Loja online (site, banco e cobrança) e app de celular da loja. O app baixa pelo próprio site da loja.", apks: [] },

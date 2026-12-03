@@ -2,7 +2,7 @@
 import { ErroLoja } from "../loja/lojas.js";
 
 export const APPS = { venus: "Valeny AI", vindex: "Vindexial", vortex: "Vortexial", voxix: "Voxix", drive: "Vetorial Drive", vyntem: "Vyntenial", vynx: "DeepNux", vspace: "V-Space", velox: "Vixial", vetogoshi: "Vetogoshi", painel: "Painel Dev", site: "Site" };
-export const PLATAFORMAS = new Set(["android", "windows", "web", "ios", "mac", "outro"]);
+export const PLATAFORMAS = new Set(["android", "windows", "linux", "web", "ios", "mac", "outro"]);
 export const TIPOS = new Set(["problema", "ideia", "elogio", "pesquisa", "assinatura"]);
 export const COMO_CONHECEU = { instagram: "Instagram", amigo: "Indicação de amigo ou familiar", toni: "Direto com o Toni", google: "Pesquisa no Google", video: "Vídeo ou post nas redes", outro: "Outro" };
 export const AJUDA = { muito: "Ajuda muito", pouco: "Ajuda um pouco", ainda: "Ainda não ajudou" };
