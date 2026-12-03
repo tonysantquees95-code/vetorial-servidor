@@ -25,6 +25,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-12-03 | Caixa da web (ramo `caixa-web`): `GET /loja/caixa/produtos` e `POST /loja/caixa/venda` (baixa estoque, venda repetida não conta duas vezes, vai ao Vyntenial); canal "Caixa (balcão)" no financeiro | `servidor/src/loja/` (`caixa.js`, `rotas.js`, `bi.js`) |
 | 2026-12-02 | Nomes finais no site (Valenial AI, Vindexial, Vortexial, Vixial, Vyntenial, DeepNux); páginas novas com redirecionamento das antigas; bloqueio dos apps leva a assinar.html | `site/`, `servidor/src` |
 | 02/12/2026 | Data única das ofertas (teste grátis e lançamento até o fim de 16/12); prazos do site em `prazos.js`; contraste da vitrine e espaço no rodapé | `site/`, `servidor/src/loja/lojas.js` |
 | 02/12/2026 | Backup do banco deixa o R2 (não assinado): a cópia criptografada vai para uma release do repositório privado `backup-banco`, apagada após 30 dias. Segredos: `BACKUP_FRASE` e `BACKUPS_GITHUB_TOKEN`. | `.github/workflows/backup-banco.yml` |
