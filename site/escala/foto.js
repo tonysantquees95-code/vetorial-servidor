@@ -4,9 +4,9 @@ function limparFoto(){lido=null;fotoURL='';erroFoto='';restam=null}
 const datasLidas=()=>range(lido.inicio,lido.fim);
 const duvidas=()=>lido.pessoas.reduce((n,p)=>n+p.c.filter(v=>v==='?').length,0);
 
-const textoRestam=()=>typeof restam==='number'?`; hoje restam <b>${Number(restam)}</b>`:'';
+const textoRestam=()=>typeof restam==='number'?`; hoje restam ${Number(restam)}`:'';
 function vFoto(){
- if(restam===null&&MODO==='coord'){restam='';coord('/escala-api/leituras').then(r=>{restam=r.restantes;const e=$('#restam');if(e)e.innerHTML=textoRestam()}).catch(()=>{})}
+ if(restam===null&&MODO==='coord'){restam='';coord('/escala-api/leituras').then(r=>{restam=r.restantes;const e=$('#restam');if(e)e.textContent=textoRestam()}).catch(()=>{})}
  return`<div class="card"><h2>Ler foto ou PDF da escala</h2>
  <p class="mut">Tire a foto de frente, sem sombra, com o período e todos os dias aparecendo. A imagem, com os nomes da equipe, é enviada ao Google Gemini para ser lida e não fica guardada aqui. São 5 leituras por dia<span id="restam">${textoRestam()}</span>.</p>
  <div class="row"><label>Foto ou PDF<input type="file" id="arq-foto" accept="image/*,application/pdf" ${lendo?'disabled':''}></label></div>
