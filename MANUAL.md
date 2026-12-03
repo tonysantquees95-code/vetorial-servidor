@@ -25,6 +25,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-12-03 | Páginas de produtos com o topo da Valeny AI (logo menor e Instagram) e o ícone animado de cada app no alto | site/produto.css, site/{vindexial,vortexial,vyntenial,vixial,voxix}.html |
 | 2026-12-03 | Escala Inteligente com login: coordenador pelo Vetorial ID e colaborador com usuário e senha criados pelo coordenador; escala liberada guardada no servidor | servidor/src/escala, migração 0057, site/escala (app.js = coordenador, conta.js = entrada e colaborador) |
 | 2026-12-03 | Download para Linux (.deb) do Vindexial e do DeepNux: atalhos /vindex/linux e /deepnux, atualização vindex-linux e vynx-linux | atalhos.js, atualizacao.js, dev/github.js, site/vindexial.html, conta |
 | 2026-12-03 | Escala Inteligente publicada em /escala/ (versão de teste: dados só no navegador, equipe de exemplo, sem Vetorial ID ainda) | site/escala |
