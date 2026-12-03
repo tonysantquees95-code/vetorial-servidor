@@ -17,7 +17,7 @@ function vRevisao(){
  const dias=datasLidas(),n=duvidas(),tortas=lido.pessoas.filter(p=>p.torta).map(p=>p.nome);
  return`<h2 class="turno">Confira antes de usar</h2><p class="mut">Compare linha por linha com a foto: a IA pode errar. Em branco = trabalhou; - = ainda não estava na equipe.</p>
  <p class="${n?'bad':'mut'}" id="duvidas">${n?`${n} casa(s) com ? precisam ser preenchidas (apague o ? se trabalhou).`:'Nenhuma dúvida marcada. Mesmo assim, confira.'}</p>
- ${tortas.length?`<p class="bad">Não consegui alinhar os dias de: ${esc(tortas.join(', '))}. Preencha pela foto.</p>`:''}
+ ${tortas.length?`<p class="bad">Não consegui ler a maior parte dos dias de: ${esc(tortas.join(', '))}. Preencha pela foto.</p>`:''}
  <div class="scroll revisao"><table><tr><th class="n">Nome e turno</th>${head(dias)}</tr>${lido.pessoas.map((p,i)=>`<tr><td class="n"><input class="nome" data-lnome="${i}" maxlength="40" value="${esc(p.nome)}" aria-label="Nome"><br><select data-lturno="${i}" aria-label="Turno de ${esc(p.nome)}">${opts(SN,p.g)}</select></td>${p.c.map((v,k)=>`<td><input data-lcel="${i}|${k}" class="${v==='?'?'duvida':''}" maxlength="3" value="${esc(v)}" autocomplete="off" aria-label="${esc(p.nome)} ${br(dias[k])}"></td>`).join('')}</tr>`).join('')}</table></div>
  <div class="row"><button class="pri" data-foto="conferi">Conferi, continuar</button></div>`;
 }

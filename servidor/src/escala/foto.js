@@ -16,9 +16,9 @@ const turnoDaHora = (h) => (h >= 4 && h < 9 ? "M" : h >= 9 && h < 13 ? "I" : h >
 
 const SISTEMA = `Você transcreve fotos ou PDFs de escalas de trabalho brasileiras: uma tabela com uma linha por funcionário e uma coluna por dia.
 Responda SOMENTE com um objeto JSON, sem texto fora dele:
-{"inicio":"AAAA-MM-DD","fim":"AAAA-MM-DD","pessoas":[{"nome":"nome como está escrito","entrada":"HH:MM","saida":"HH:MM","celulas":["",...]}]}
+{"inicio":"AAAA-MM-DD","fim":"AAAA-MM-DD","pessoas":[{"nome":"nome como está escrito","entrada":"HH:MM","saida":"HH:MM","dias":{"16/11":"","17/11":"X","18/11":""}}]}
 Regras:
-- "celulas" tem exatamente um texto por dia, de "inicio" a "fim", na ordem das colunas. Confira coluna por coluna com o número do dia no cabeçalho.
+- "dias" tem uma chave "dd/mm" para CADA coluna de dia, de "inicio" a "fim", inclusive as em branco. O exemplo acima está cortado: escreva o período inteiro. Confira cada célula com o número do dia no cabeçalho da coluna dela.
 - "entrada" e "saida" são o horário do bloco em que a pessoa está (o título de seção acima dela).
 - Célula em branco = "". Célula pintada de preto ou riscada (ainda não trabalhava) = "-".
 - Sigla ou número: copie como está (X, FE, AT, FF, 7, 10, 19).
@@ -32,23 +32,27 @@ function celula(v) {
   return n && Number(n[1]) < 24 ? String(Number(n[1])) : "?";
 }
 
-/** Só passa uma tabela coerente. Linha com número de colunas errado vem inteira como dúvida: a IA pode ter pulado um dia. */
+/** Cada célula é achada pela DATA, não pela posição: um dia que a IA esquecer vira só uma dúvida, sem empurrar os outros. */
 export function normalizarEscalaLida(o) {
   const inicio = String(o?.inicio ?? ""), fim = String(o?.fim ?? "");
   if (!dataReal(inicio) || !dataReal(fim)) return null;
   const n = Math.round((Date.parse(fim) - Date.parse(inicio)) / 86_400_000) + 1;
   if (n < 7 || n > 62) return null;
+  const datas = Array.from({ length: n }, (_, i) => new Date(Date.parse(inicio + "T12:00:00Z") + i * 86_400_000).toISOString().slice(0, 10));
+  const chave = (k) => { const m = /^(\d{1,2})\/(\d{1,2})/.exec(String(k).trim()); return m ? `${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : ""; };
   const nomes = new Set(), pessoas = [];
   for (const p of (Array.isArray(o.pessoas) ? o.pessoas : []).slice(0, 100)) {
     const base = limpo(p?.nome, 36);
-    if (!base || !Array.isArray(p.celulas)) continue;
+    if (!base || !p.dias || typeof p.dias !== "object") continue;
     let nome = base;
     for (let i = 2; nomes.has(nome.toLowerCase()); i++) nome = `${base} ${i}`;
     nomes.add(nome.toLowerCase());
     const entrada = HORA.test(p.entrada) ? p.entrada.padStart(5, "0") : "";
     const saida = HORA.test(p.saida) ? p.saida.padStart(5, "0") : "";
-    const torta = p.celulas.length !== n;
-    pessoas.push({ nome, g: entrada ? turnoDaHora(Number(entrada.slice(0, 2))) : "M", entrada, saida, torta, c: Array.from({ length: n }, (_, i) => (torta ? "?" : celula(p.celulas[i]))) });
+    const marcas = new Map(Object.entries(p.dias).map(([k, v]) => [chave(k), v]));
+    const c = datas.map((d) => (marcas.has(d.slice(5)) ? celula(marcas.get(d.slice(5))) : "?"));
+    const torta = datas.filter((d) => marcas.has(d.slice(5))).length < n / 2; // faltou quase tudo
+    pessoas.push({ nome, g: entrada ? turnoDaHora(Number(entrada.slice(0, 2))) : "M", entrada, saida, torta, c });
   }
   return pessoas.length ? { inicio, fim, pessoas } : null;
 }
@@ -76,13 +80,16 @@ export async function lerFoto(req, envIA, usuario, { agora = Date.now(), ler = n
 
   let resposta;
   try {
-    resposta = ler ? await ler(arquivo) : await executar(envIA, ["gemini"], { tarefa: "escala", sistema: SISTEMA, mensagens: [{ papel: "user", texto: "Transcreva esta escala." }], anexos: [arquivo], temperatura: 0, maxTokens: 16000, tempo: 60_000 });
+    resposta = ler ? await ler(arquivo) : await executar(envIA, ["gemini"], { tarefa: "escala", sistema: SISTEMA, mensagens: [{ papel: "user", texto: "Transcreva esta escala." }], anexos: [arquivo], temperatura: 0, maxTokens: 24000, tempo: 60_000, json: true });
   } catch (e) {
     await devolver();
     console.error("escala/ler-foto", e?.message);
     throw erro(502, "ia", "A IA não respondeu agora. Tente de novo em instantes; essa leitura não foi gasta.");
   }
   const lida = normalizarEscalaLida(extrairObjeto(resposta?.texto));
-  if (!lida) { await devolver(); throw erro(422, "vazio", "Não consegui ler a tabela. Tire a foto de frente, bem iluminada, com o período e todos os dias aparecendo. Essa leitura não foi gasta."); }
+  // grade quase toda em dúvida não serve para nada: não gasta a leitura da pessoa
+  const casas = lida ? lida.pessoas.flatMap((p) => p.c) : [];
+  console.log("escala/ler-foto", resposta?.modelo, "pessoas", lida?.pessoas.length ?? 0, "duvidas", casas.filter((v) => v === "?").length, "de", casas.length);
+  if (!lida || casas.filter((v) => v === "?").length > casas.length / 2) { await devolver(); throw erro(422, "vazio", "Não consegui ler a tabela. Tire a foto de frente, bem iluminada, com o período e todos os dias aparecendo. Essa leitura não foi gasta."); }
   return { ...lida, ...(await situacaoLeituras(envIA, usuario, agora)) };
 }

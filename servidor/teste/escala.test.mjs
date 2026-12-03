@@ -83,10 +83,10 @@ test("leitura por foto: só coordenador, 5 por dia, falha não gasta e a tabela 
     const r = await tratarEscala(new Request("https://v.test/escala-api/ler-foto", { method: "POST", headers: { authorization: `Bearer ${t}` }, body: JSON.stringify({ arquivo: a }) }), env, null, "/escala-api/ler-foto", Date.now(), { ler });
     return { s: r.status, j: await r.json() };
   };
-  const dias = (v) => Array.from({ length: 7 }, (_, i) => v[i] ?? "");
+  const dias = (v) => Object.fromEntries(Array.from({ length: 7 }, (_, i) => [`${16 + i}/11`, v[i] ?? ""]));
   const boa = async () => ({ texto: "```json\n" + JSON.stringify({ inicio: "2026-11-16", fim: "2026-11-22", pessoas: [
-    { nome: "Ana; <b>", entrada: "7:00", saida: "15:20", celulas: dias(["x", "-", "10h", "banana", "FE"]) },
-    { nome: "Bia", entrada: "23:00", saida: "07:20", celulas: ["X"] }] }) + "\n```" });
+    { nome: "Ana; <b>", entrada: "7:00", saida: "15:20", dias: dias(["x", "-", "10h", "banana", "FE"]) },
+    { nome: "Bia", entrada: "23:00", saida: "07:20", dias: { "22/11": "X", "16/11": "FE", "17/11": "", "18/11": "", "19/11": "", "21/11": "" } }] }) + "\n```" });
   assert.equal((await pedir(boa, "ec_abc")).s, 401);
   assert.equal((await pedir(boa, c.t, { mime: "image/jpeg", dados: "aGVsbG8=" })).s, 400);
   assert.equal((await pedir(async () => { throw new Error("caiu"); })).s, 502);
@@ -98,7 +98,9 @@ test("leitura por foto: só coordenador, 5 por dia, falha não gasta e a tabela 
   assert.equal(r.j.pessoas[0].nome, "Ana <b>");
   assert.equal(r.j.pessoas[0].g, "M");
   assert.equal(r.j.pessoas[1].g, "N");
-  assert.ok(r.j.pessoas[1].torta && r.j.pessoas[1].c.every((v) => v === "?"), "linha com dias faltando não é adivinhada");
+  assert.deepEqual(r.j.pessoas[1].c, ["FE", "", "", "", "?", "", "X"], "dia esquecido vira dúvida e não empurra os outros");
+  const vazia = async () => ({ texto: JSON.stringify({ inicio: "2026-11-16", fim: "2026-11-22", pessoas: [{ nome: "Ana", dias: {} }] }) });
+  assert.equal((await pedir(vazia)).s, 422, "grade toda em dúvida não é entregue nem gasta");
   for (let i = 0; i < 4; i++) assert.equal((await pedir(boa)).s, 200);
   assert.equal((await pedir(boa)).s, 429);
 });

@@ -104,7 +104,7 @@ export async function gemini(env, p) {
   });
   const corpo = {
     contents,
-    generationConfig: { temperature: p.temperatura, maxOutputTokens: p.maxTokens },
+    generationConfig: { temperature: p.temperatura, maxOutputTokens: p.maxTokens, ...(p.json ? { responseMimeType: "application/json" } : {}) },
     ...(p.sistema ? { systemInstruction: { parts: [{ text: p.sistema }] } } : {})
   };
   const modelos = [env.MODELO_GEMINI || "gemini-3.8-flash", env.MODELO_GEMINI_RESERVA || "gemini-flash-lite-latest"];
