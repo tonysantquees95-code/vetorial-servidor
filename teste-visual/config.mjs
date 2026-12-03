@@ -575,6 +575,27 @@ export default {
       await p.locator('[data-month="1"]').click();
       if (!/^21\/01 a 20\/02\//.test(await titulo())) throw new Error("mês seguinte ao mudar o dia: " + (await titulo()));
     }],
+    ["escala-ler-foto", "escala/", async (p) => {
+      const linha = (v) => Array.from({ length: 30 }, (_, i) => v[i] ?? "");
+      const lida = { inicio: "2026-11-16", fim: "2026-12-15", restantes: 4, limite: 5, pessoas: [
+        { nome: "Pessoa de nome bem comprido", g: "M", entrada: "07:00", saida: "15:20", c: linha(["", "X", "?"]) },
+        { nome: "Bruno", g: "T", entrada: "15:00", saida: "23:20", c: linha(["-", "-", "10"]) }] };
+      await p.route("**/escala-api/**", (rota) => {
+        const c = new URL(rota.request().url()).pathname;
+        rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(c === "/escala-api/coordenador" ? { codigo: "abc123", nome: "Chefe", versao: 0, dados: null, acessos: [] } : c === "/escala-api/ler-foto" ? lida : { versao: 1, restantes: 5 }) });
+      });
+      await p.evaluate(() => { localStorage.setItem("escala.coord", "token-de-teste"); localStorage.setItem("escala.guia.coord", "1"); });
+      await p.reload();
+      await p.locator('[data-comeco="importar"]').click();
+      await p.setInputFiles("#arq-foto", { name: "escala.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 teste") });
+      await p.locator('[data-foto="conferi"]').click();
+      if (!(await p.getByText("Ainda há casas com ?").isVisible())) throw new Error("dúvida deveria travar");
+      await p.locator('[data-lcel="0|2"]').fill("X");
+      await p.locator('[data-lcel="0|2"]').press("Tab");
+      await p.locator('[data-foto="conferi"]').click();
+      await p.locator('[data-act="use"]').click();
+      await p.locator('nav [data-tab="Escala"]').waitFor();
+    }],
     ["escala-comeco", "escala/", async (p) => {
       await escalaComoCoordenador(p, false, true);
       await p.locator('[data-comeco="importar"]').waitFor();

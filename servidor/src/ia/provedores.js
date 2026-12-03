@@ -119,7 +119,7 @@ export async function gemini(env, p) {
             `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`,
             { "x-goog-api-key": chave }, // chave em cabeçalho: não aparece em URL/log
             corpo,
-            20_000
+            p.tempo ?? 20_000
           );
           falha = undefined;
           break;

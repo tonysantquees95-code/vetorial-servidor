@@ -25,6 +25,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-12-03 | Escala Inteligente: leitura da escala por foto ou PDF, com revisão antes de importar (5 por dia por conta) | servidor/src/escala/foto.js, migração 0058, site/escala/foto.js |
 | 2026-12-03 | Escala com nome "Vetorial Escala Inteligente", ícone de calendário com o V e botão Instalar (atalho na tela inicial) | site/escala (manifest.webmanifest, icone.*) |
 | 2026-12-03 | Escala para o mural: imprimir, PDF ou JPEG em A4 deitado, formato de planilha, semanas separadas, fim de semana e feriado marcados, legenda | site/escala/imprimir.js |
 | 2026-12-03 | Escala sem equipe de exemplo (começa importando ou cadastrando), edição livre de turno/horário/troca, folga/falta/atestado com sugestão de cobertura, enviar/copiar acesso e redefinir senha | site/escala (app.js, conta.js) |

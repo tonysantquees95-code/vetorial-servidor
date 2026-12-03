@@ -101,7 +101,7 @@ export default {
       if (caminho === "/cobranca/status" && req.method === "GET") return await cobrancaStatus(url, env);
       const ehChat = caminho === "/chat" && (req.method === "POST" || req.method === "OPTIONS");
       // as chaves de IA vêm do cofre do Vindexial (guardadas 5 min); sem cofre, valem as variáveis do Worker
-      const envIA = ehRotaDaIA(caminho) || caminho.startsWith("/v1/") || ehChat || ehRotaFinancas(caminho) || ehRotaOrganizar(caminho) || ehRotaDeCardapio(caminho) ? await comChavesDoCofre(env) : env;
+      const envIA = ehRotaDaIA(caminho) || caminho.startsWith("/v1/") || ehChat || ehRotaFinancas(caminho) || ehRotaOrganizar(caminho) || ehRotaDeCardapio(caminho) || caminho === "/escala-api/ler-foto" ? await comChavesDoCofre(env) : env;
       if (ehRotaDaIA(caminho)) {
         // o app do Windows/navegador também usa a IA da conta: precisa do CORS (o celular fala direto e não precisa)
         const origem = req.headers.get("origin");
@@ -131,7 +131,7 @@ export default {
       if (ehRotaCofre(caminho)) return await tratarCofre(req, env, url, caminho);
       if (ehRotaIcone(caminho) && req.method === "GET") return await tratarIcone(req, url, caminho);
       if (ehRotaDev(caminho)) return await tratarDev(req, env, url, caminho);
-      if (ehRotaDaEscala(caminho)) return await tratarEscala(req, env, url, caminho);
+      if (ehRotaDaEscala(caminho)) return await tratarEscala(req, caminho === "/escala-api/ler-foto" ? envIA : env, url, caminho);
       if (ehRotaDaAgenda(caminho)) return await tratarAgenda(req, env, ctx, url, caminho);
       if (ehRotaDoSite(caminho)) return await tratarSite(req, env, ctx, url, caminho);
       if (ehRotaDoFeedback(caminho)) return await tratarFeedback(req, env, ctx, url);

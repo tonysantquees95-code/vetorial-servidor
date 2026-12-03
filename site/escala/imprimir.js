@@ -1,6 +1,6 @@
 /* Escala para o mural: folha A4 deitada, no formato de planilha. Imprimir, PDF ou imagem (JPEG).
    Tudo é desenhado no aparelho; nada é enviado. */
-const NOMES_DE_CODIGO={X:'Folga',D:'Descanso',FF:'Folga feriado',FFA:'Folga feriado',FE:'Férias',FA:'Falta',AT:'Atestado',AB:'Abono',JE:'',CB:''};
+const NOMES_DE_CODIGO={X:'Folga',D:'Descanso',FF:'Folga feriado',FFA:'Folga feriado abono',FE:'Férias',FA:'Falta',AT:'Atestado',AB:'Abono chefia',JE:'Justiça Eleitoral',CB:'Compensa banco'};
 
 /* feriados nacionais do ano; os da cidade o coordenador digita (dd/mm) */
 function feriadosDoAno(ano){

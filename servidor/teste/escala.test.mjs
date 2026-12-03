@@ -1,4 +1,4 @@
-import { limparPublicado } from "../src/escala/rotas.js";
+import { limparPublicado, tratarEscala } from "../src/escala/rotas.js";
 // Escala Inteligente: coordenador (Vetorial ID) e colaborador (acesso criado pelo coordenador).
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -73,4 +73,32 @@ test("publicado: o dia de corte do mês é guardado e valor estranho vira 1", ()
   const base = { pessoas: [], dias: {} };
   assert.equal(limparPublicado({ ...base, corte: 16 }).corte, 16);
   for (const corte of [undefined, 0, 29, 3.5, "16", "<img>"]) assert.equal(limparPublicado({ ...base, corte }).corte, 1);
+});
+
+test("leitura por foto: só coordenador, 5 por dia, falha não gasta e a tabela é filtrada", async () => {
+  const env = novo();
+  const c = await coordenador(env, "chefe@x.com", 1);
+  const arquivo = { mime: "image/jpeg", dados: "/9j/4AAQSkZJRg==" };
+  const pedir = async (ler, t = c.t, a = arquivo) => {
+    const r = await tratarEscala(new Request("https://v.test/escala-api/ler-foto", { method: "POST", headers: { authorization: `Bearer ${t}` }, body: JSON.stringify({ arquivo: a }) }), env, null, "/escala-api/ler-foto", Date.now(), { ler });
+    return { s: r.status, j: await r.json() };
+  };
+  const dias = (v) => Array.from({ length: 7 }, (_, i) => v[i] ?? "");
+  const boa = async () => ({ texto: "```json\n" + JSON.stringify({ inicio: "2026-11-16", fim: "2026-11-22", pessoas: [
+    { nome: "Ana; <b>", entrada: "7:00", saida: "15:20", celulas: dias(["x", "-", "10h", "banana", "FE"]) },
+    { nome: "Bia", entrada: "23:00", saida: "07:20", celulas: ["X"] }] }) + "\n```" });
+  assert.equal((await pedir(boa, "ec_abc")).s, 401);
+  assert.equal((await pedir(boa, c.t, { mime: "image/jpeg", dados: "aGVsbG8=" })).s, 400);
+  assert.equal((await pedir(async () => { throw new Error("caiu"); })).s, 502);
+  assert.equal((await pedir(async () => ({ texto: "não sei" }))).s, 422);
+  const r = await pedir(boa);
+  assert.equal(r.s, 200);
+  assert.equal(r.j.restantes, 4, "as duas falhas não foram gastas");
+  assert.deepEqual(r.j.pessoas[0].c, ["X", "-", "10", "?", "FE", "", ""]);
+  assert.equal(r.j.pessoas[0].nome, "Ana <b>");
+  assert.equal(r.j.pessoas[0].g, "M");
+  assert.equal(r.j.pessoas[1].g, "N");
+  assert.ok(r.j.pessoas[1].torta && r.j.pessoas[1].c.every((v) => v === "?"), "linha com dias faltando não é adivinhada");
+  for (let i = 0; i < 4; i++) assert.equal((await pedir(boa)).s, 200);
+  assert.equal((await pedir(boa)).s, 429);
 });

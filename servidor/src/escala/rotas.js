@@ -4,6 +4,7 @@ import { aleatorio, iguais, sha256Hex } from "../loja/cripto.js";
 import { ErroLoja } from "../loja/lojas.js";
 import { validarSessao } from "../id/conta.js";
 import { hashSenha } from "../id/jwt.js";
+import { lerFoto, situacaoLeituras } from "./foto.js";
 
 export const ehRotaDaEscala = (c) => c.startsWith("/escala-api/");
 const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -100,7 +101,7 @@ async function colaborador(env, req, agora) {
   return a;
 }
 
-export async function tratarEscala(req, env, url, caminho, agora = Date.now()) {
+export async function tratarEscala(req, env, url, caminho, agora = Date.now(), opcoes = {}) {
   const m = req.method;
   try {
     // ---- colaborador
@@ -145,6 +146,8 @@ export async function tratarEscala(req, env, url, caminho, agora = Date.now()) {
       await env.DB.prepare("UPDATE escalas SET publicado = ?, atualizado = ? WHERE usuario = ?").bind(JSON.stringify(limpo), agora, usuario.id).run();
       return json({ ok: true });
     }
+    if (caminho === "/escala-api/leituras" && m === "GET") return json(await situacaoLeituras(env, usuario.id, agora));
+    if (caminho === "/escala-api/ler-foto" && m === "POST") return json(await lerFoto(req, env, usuario.id, { agora, ler: opcoes.ler }));
     if (caminho === "/escala-api/acessos" && m === "POST") return json(await criarAcesso(env, usuario.id, await corpo(req)));
     if (caminho === "/escala-api/acessos" && m === "DELETE") { // equipe trocada: ninguém antigo continua entrando e a escala liberada sai do ar
       await env.DB.prepare("DELETE FROM escala_acessos WHERE usuario = ?").bind(usuario.id).run();

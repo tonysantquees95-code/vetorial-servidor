@@ -192,13 +192,13 @@ function parseCSV(text){
  const people=L.slice(1).map(l=>{const f=l.split(sep).map(x=>x.trim()),g=(f[1]||'').toUpperCase();
   if(!f[0]||!SN[g])throw`Linha "${f[0]}": o turno deve ser M, I, T ou N.`;
   const c=dates.map((_,i)=>(f[i+2]||'').toUpperCase());
-  const bad=c.find(v=>v&&v!=='I'&&v!=='FA'&&!OFF.includes(v)&&!(Number(v)>=0&&Number(v)<24));if(bad)throw`Código desconhecido "${bad}" em ${f[0]}.`;
+  const bad=c.find(v=>v&&v!=='I'&&v!=='FA'&&v!=='-'&&!OFF.includes(v)&&!(Number(v)>=0&&Number(v)<24));if(bad)throw`Código desconhecido "${bad}" em ${f[0]}.`;
   return{name:f[0],g,c}});
  return{dates,people};
 }
 function extract(p,dates){
  const work=v=>!v||v==='I'||!isNaN(v);let last=-1,run=0,sun='';
- p.c.forEach((v,i)=>{if(work(v))last=i;if(!work(v)&&dow(dates[i])===0)sun=br(dates[i])});
+ p.c.forEach((v,i)=>{if(work(v))last=i;if(v!=='-'&&!work(v)&&dow(dates[i])===0)sun=br(dates[i])});
  for(let i=p.c.length-1;i>=0&&work(p.c[i]);i--)run++;
  const freq={};p.c.forEach(v=>{if(work(v)){const h=v&&v!=='I'?+v:hm(S.cfg.time[p.g][0])/60;freq[h]=(freq[h]||0)+1}});
  const usual=Object.entries(freq).sort((a,b)=>b[1]-a[1])[0]?.[0];
@@ -207,7 +207,7 @@ function extract(p,dates){
 }
 
 /* ---------- telas ---------- */
-let tab='Escala',view=window.innerWidth<700?'dia':'grade',day,csv=null,imported=null,photo='',msg='';
+let tab='Escala',view=window.innerWidth<700?'dia':'grade',day,csv=null,imported=null,msg='';
 const TABS=['Escala','Equipe','Regras','Importar','Alertas'];
 function modal(html,ok){const d=$('#dlg');d.innerHTML=`<form>${html}<div class="row" style="justify-content:flex-end">${ok?'<button type="button" value="no">Cancelar</button><button class="pri">Confirmar</button>':'<button class="pri">Fechar</button>'}</div></form>`;
  d.querySelector('[value=no]')?.addEventListener('click',()=>d.close());
@@ -277,9 +277,8 @@ function editarPessoa(id){
 function alertBox(t){const d=document.createElement('p');d.className='bad';d.textContent=t;$('#dlg form').prepend(d)}
 function vImportar(){
  csv??=Object.keys(S.hist).length?toCSV(S.hist):'';
- return`<div class="card"><h2>Importar escala antiga</h2><p class="mut">Cole da planilha ou envie um CSV. A primeira linha tem Nome, Turno e as datas; cada linha seguinte é uma pessoa. Turno: M, I, T ou N. Em branco = trabalhou; X = folga; número = hora de entrada.</p>
- <div class="row"><label>Arquivo CSV<input type="file" id="file" accept=".csv,.txt"></label><label>Foto ou imagem (só para conferir ao lado)<input type="file" id="photo" accept="image/*"></label></div>
- ${photo?`<img class="ph" src="${photo}" alt="Escala enviada">`:''}<p class="mut">A leitura automática da foto ainda não está ligada.</p>
+ return`${vFoto()}<div class="card"><h2>Importar escala antiga</h2><p class="mut">Cole da planilha ou envie um CSV. A primeira linha tem Nome, Turno e as datas; cada linha seguinte é uma pessoa. Turno: M, I, T ou N. Em branco = trabalhou; X = folga; número = hora de entrada; - = ainda não estava na equipe.</p>
+ <div class="row"><label>Arquivo CSV<input type="file" id="file" accept=".csv,.txt"></label></div>
  <textarea id="csv" aria-label="Escala em CSV" placeholder="Nome;Turno;16/11;17/11;18/11&#10;Maria;M;;;X&#10;Paulo;T;X;;">${esc(csv)}</textarea><div class="row"><button class="pri" data-act="read">Analisar</button></div>${msg?`<p class="bad">${esc(msg)}</p>`:''}
  ${imported?`<div class="scroll"><table><tr><th class="n">Nome</th><th>Último turno</th><th>Dias seguidos no fim</th><th>Entrada habitual</th><th>Último domingo folgado</th></tr>${imported.people.map(p=>{const x=extract(p,imported.dates);return`<tr><td class="n">${esc(p.name)}</td><td>${x.last}</td><td>${x.run}</td><td>${x.usual}</td><td>${x.sun}</td></tr>`}).join('')}</table></div>${vCorteDaImportacao()}<div class="row"><button class="pri" data-act="use">Está certo, usar e gerar</button></div>`:''}</div>`;
 }
@@ -435,14 +434,14 @@ document.addEventListener('click',ev=>{
    const bad=alerts().filter(a=>a.bad).length;modal(`<h2>Liberar escala?</h2><p class="${bad?'bad':''}">${bad?bad+' problema(s) em aberto. Veja a aba Alertas.':'Sem problemas em aberto.'}</p>`,()=>{S.made=made;S.released=rel;S.pub={made,released:rel,plan:JSON.parse(JSON.stringify(S.plan))};save();render();liberar()})}
  else if(x.act==='read'){csv=$('#csv').value;try{imported=parseCSV(csv);corteImportado=0;msg=''}catch(e){imported=null;msg=String(e)}render()}
  else if(x.act==='use'){const usar=()=>{
-    const dd=imported.dates;cortarTodos();S.old=[dd[0],dd.at(-1)];periodo();const ini=add(dd.at(-1),1);S.cfg.corte=corteImportado||corteDaAnterior(dd);S.hist={};
+    const dd=imported.dates;cortarTodos();Object.assign(S.cfg.time,imported.turnos||{});S.old=[dd[0],dd.at(-1)];periodo();const ini=add(dd.at(-1),1);S.cfg.corte=corteImportado||corteDaAnterior(dd);S.hist={};
     S.emps=imported.people.map((p,i)=>{S.hist[p.name]={g:p.g,c:p.c};const e={id:'p'+i,name:p.name,g:p.g,start:ini,end:null},freq={};
      p.c.forEach(v=>{if(v&&!isNaN(v))freq[v]=(freq[v]||0)+1});const usual=Object.entries(freq).sort((a,b)=>b[1]-a[1])[0];
      if(usual&&usual[1]*2>p.c.filter(v=>!v||v==='I'||!isNaN(v)).length){const h=[fm(usual[0]*60),S.cfg.time[p.g][1]];if(!igual(h,S.cfg.time[p.g]))e.t=h}
      return e});S.n=S.emps.length+1;
-    refazerPeriodos();save();tab='Escala';msg='';comeco='';render()};
+    refazerPeriodos();save();tab='Escala';msg='';comeco='';limparFoto();render()};
   S.emps.length?modal('<p>A equipe e a escala atuais serão substituídas pelas que você importou.</p>',usar):usar()}
- else if(x.act==='reset')modal('<p>Apagar a equipe, a escala e os acessos dos colaboradores?</p>',()=>{cortarTodos();month=0;S=vazio();periodo();[P0,P1]=bounds(0);day=P0;imported=csv=null;comeco='';save();render()});
+ else if(x.act==='reset')modal('<p>Apagar a equipe, a escala e os acessos dos colaboradores?</p>',()=>{cortarTodos();month=0;S=vazio();periodo();[P0,P1]=bounds(0);day=P0;imported=csv=null;limparFoto();comeco='';save();render()});
 });
 document.addEventListener('submit',ev=>{
  const f=ev.target;if(f.id!=='f-novo'||MODO!=='coord')return;ev.preventDefault();
@@ -461,7 +460,6 @@ document.addEventListener('change',ev=>{
  else if(t.id==='made'){S.made=t.value;save()}else if(t.id==='rel'){S.released=t.value;save()}
  else if('corteImp'in x){corteImportado=+t.value;render()}
  else if(t.id==='file'&&t.files[0])t.files[0].text().then(s=>{csv=s;imported=null;render()});
- else if(t.id==='photo'&&t.files[0]){const r=new FileReader();r.onload=()=>{photo=r.result;render()};r.readAsDataURL(t.files[0])}
  else if('corte'in x){const v=+t.value,[a,b]=periodos(S.old[1],v,0);let sim=false;
   modal(`<h2>Mudar o mês da escala?</h2><p>A próxima escala passa a ir de <b>${br(a)}</b> a <b>${br(b)}</b>. Os ajustes feitos à mão são refeitos, e a equipe só vê a mudança quando você liberar de novo.</p>`,()=>{sim=true;S.cfg.corte=v;refazerPeriodos();save()});
   $('#dlg').addEventListener('close',()=>{if(!sim)t.value=String(corte());else render()},{once:true})}
@@ -477,6 +475,6 @@ function iniciarCoordenador(dados){
  if(S?.hist&&Object.keys(S.hist).join()===NOMES_DE_EXEMPLO&&!Object.keys(AC).length)S=null; /* era só o exemplo */
  if(!S?.old){S=vazio();periodo();[P0,P1]=bounds(0);day=P0}
  else{delete S.users;periodo();[P0,P1]=bounds(0);day=P0;const m=S.months[P0];if(m)Object.assign(S,{plan:m.plan,lock:m.lock,changed:m.changed,pub:m.pub})}
- tab='Escala';msg='';csv=imported=null;photo='';const h=iso(new Date());if(h>=P0&&h<=P1)day=h;
+ tab='Escala';msg='';csv=imported=null;limparFoto();const h=iso(new Date());if(h>=P0&&h<=P1)day=h;
  render();
 }
