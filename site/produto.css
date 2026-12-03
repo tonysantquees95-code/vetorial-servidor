@@ -12,3 +12,27 @@ body .btn.sec{background:transparent;color:var(--texto);border:1.5px solid var(-
 body .cartao,body .plano,body details{border-radius:24px;background:var(--painel);border:1px solid var(--borda);box-shadow:none}
 body .plano.destaque-plano{border:2px solid var(--marca);box-shadow:0 14px 40px #6d3fd126}
 body .etiqueta{border-radius:99px;border:1px solid #6d3fd155;background:#6d3fd114;color:var(--marca);font-weight:800}
+/* topo igual ao da Valeny AI: logo um pouco menor + Instagram; no celular os produtos viram o menu de baixo */
+html body .topo{backdrop-filter:none;-webkit-backdrop-filter:none}
+html body .topo .wrap{height:auto;min-height:60px}
+html body .marca img{height:40px;background:#1c1330;border-radius:12px;padding:4px 10px}
+html body .topo .ig{display:inline-flex;align-items:center;min-height:44px;background:transparent;color:var(--texto);border:1px solid var(--borda);box-shadow:none;font-size:13px;padding:0 13px}
+html body .faixa-ig{display:none}
+/* ícone animado de cada app em destaque, como o orbe da Valeny AI */
+.anim-vyntem img{border-radius:28%!important;animation:vy-brilha 3.2s ease-in-out infinite,vx-flutua 5s ease-in-out infinite}
+@keyframes vy-brilha{0%,100%{filter:drop-shadow(0 0 6px #22e3c455) brightness(1)}50%{filter:drop-shadow(0 0 26px #22e3c4bb) brightness(1.1)}}
+@media(max-width:860px){html body .hero{padding-top:14px}html body .hero .selo-app{order:-1}html body .hero .anim{--t:150px}html body .hero .anim-vortex,html body .hero .anim-velox{--t:180px}}
+@media(max-width:700px){
+ html body .marca img{height:36px}
+ html body .topo .wrap{justify-content:space-between}
+ html body .topo .wrap .ig{margin-left:auto;margin-right:0}
+ html body .topo .ig span{display:inline}
+ html body .topo #entrar-topo{display:none}
+ html body .topo .wrap nav{margin:0}
+ html body .topo .abas-m{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 16px);gap:4px;padding:6px;border-radius:99px;border:1px solid var(--borda);background:color-mix(in srgb,var(--fundo) 94%,transparent);box-shadow:0 10px 30px #1c133022}
+ html body .topo .abas-m a{border:0;background:transparent;color:var(--texto);min-height:44px;display:flex;align-items:center;padding:0 10px;font-size:12.5px}
+ html body .topo .abas-m a[aria-current]{background:var(--grad);color:#fff}
+ html body .topo .abas-m a[href="quem-somos.html"]{display:none}
+ html body footer{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+}
+@media(max-width:379px){html body .topo .ig span{display:none}}
