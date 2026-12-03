@@ -595,6 +595,11 @@ export default {
       if (!(await p.locator(".vv-topo").isVisible()) || !(await p.locator(".vv-rodape").isVisible())) throw new Error("falta o cabeçalho ou o rodapé próprios da Vitrine");
     }],
     pagina("ferramentas-redireciona", "ferramentas.html"),
+    ...["Escala", "Equipe", "Regras", "Importar", "Alertas", "Portal"].map((aba) => [`escala-${aba.toLowerCase()}`, "escala/", async (p) => {
+      await p.locator(`nav [data-tab="${aba}"]`).click();
+      if (aba === "Importar") { await p.locator('[data-act="read"]').click(); await p.locator('[data-act="use"]').waitFor(); }
+      await ESPERA(p);
+    }]),
     ["vindex-faixa-pdf", "vindexial.html", async (p) => {
       const f = p.locator("a.vv-faixa"); await f.scrollIntoViewIfNeeded();
       if (!(await f.isVisible())) throw new Error("a faixa do Vindexial PDF não aparece na página do Vindexial");
