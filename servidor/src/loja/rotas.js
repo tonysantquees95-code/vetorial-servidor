@@ -121,7 +121,12 @@ async function paginaPublica(req, env, url, caminho) {
   return html(paginaDaVitrine(loja, produtos, base));
 }
 
+// O app do Windows e do Mac (app://) e a pré-visualização chamam de outra origem: o navegador pergunta antes (OPTIONS).
+// Sem cookie: quem manda é o token no cabeçalho, por isso a origem pode ser qualquer uma, como nas respostas.
+const PREFLIGHT = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization,content-type,x-loja", "access-control-allow-methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS", "access-control-max-age": "86400" };
+
 export async function tratarLoja(req, env, ctx, url, caminho) {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: PREFLIGHT });
   try {
     const origem = url.origin;
     // ---------- públicas
