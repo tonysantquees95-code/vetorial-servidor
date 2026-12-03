@@ -26,7 +26,7 @@ function telaEntrada(){
   ?`<form id="f-entrar"><p class="mut">Use o usuário e a senha que o coordenador te passou.</p>
     <label ${LINK?'hidden':''}>Código da equipe<input name="codigo" required autocapitalize="none" autocomplete="off" value="${esc(LINK||ler(K.equipe))}"></label>
     <label>Usuário<input name="login" required autocapitalize="none" autocomplete="username"></label>
-    <label>Senha<input name="senha" type="password" required autocomplete="current-password"></label>${err}<button class="pri">Entrar</button></form>`
+    <label>Senha<input name="senha" type="password" required autocomplete="current-password"></label>${err}<button class="pri">Entrar</button><p class="mut">Esqueceu a senha? Peça ao coordenador para redefinir.</p></form>`
   :`<div class="col"><p class="mut">Monte a escala, libere para a equipe e crie o acesso de cada colaborador. Entre com o seu Vetorial ID (se ainda não tem, crie na hora).</p>${err}<button class="pri" id="b-vid">Entrar com Vetorial ID</button></div>`;
  $('#app').innerHTML=`<div class="card entrada"><h2>Entrar na Escala Inteligente</h2>${corpo}
   <div class="papel" role="group" aria-label="Entrar como"><button data-papel="colab" aria-pressed="${papel==='colab'}">Colaborador</button><button data-papel="coord" aria-pressed="${papel==='coord'}">Coordenador</button></div></div>`;
@@ -69,9 +69,9 @@ function paraPublicar(){
  const hora=(ini,du)=>fm(ini)+'-'+fm(ini+du);
  for(const e of S.emps){
   const h=S.hist[e.name];
-  if(h)range(...S.old).forEach((d,i)=>{const v=h.c[i];if(v===undefined)return;const[t,du]=S.cfg.time[h.g];
+  if(h)range(...S.old).forEach((d,i)=>{const v=h.c[i];if(v===undefined)return;const[t,du]=e.t||S.cfg.time[h.g];
    (dias[d]??={})[e.id]=v&&isNaN(v)?(v==='I'?hora(hm(t),du):v):hora(v?v*60:hm(t),du)});
-  for(const m of Object.values(S.months))for(const[d,c]of Object.entries(m.pub?.plan[e.id]||{})){const[t,du]=S.cfg.time[c.s||e.g];(dias[d]??={})[e.id]=c.c==='W'?hora(hm(t),du):c.c}
+  for(const m of Object.values(S.months))for(const[d,c]of Object.entries(m.pub?.plan[e.id]||{})){const[t,du]=horario(e,c);(dias[d]??={})[e.id]=c.c==='W'?hora(hm(t),du):c.c}
  }
  return{feita:S.made,liberada:S.released,corte:corte(),pessoas,dias};
 }
@@ -84,7 +84,8 @@ async function criarAcesso(e){
   const r=await coord('/escala-api/acessos',{metodo:'POST',corpo:{emp:e.id,nome:e.name}});
   AC[e.id]={emp:e.id,login:r.login,provisoria:1};render();
   const link=`${location.origin}/escala/?e=${CONTA.codigo}`,txt=`Sua escala: ${link}\nUsuário: ${r.login}\nSenha provisória: ${r.senha}`;
-  modal(`<h2>Acesso de ${esc(e.name)}</h2><p style="overflow-wrap:anywhere">Link: ${esc(link)}<br>Usuário: <b>${esc(r.login)}</b><br>Senha provisória: <b>${esc(r.senha)}</b></p><p class="mut">Envie agora: a senha não aparece de novo. No primeiro acesso a pessoa cria a própria senha.</p><p><a href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a></p>`);
+  modal(`<h2>Acesso de ${esc(e.name)}</h2><p style="overflow-wrap:anywhere">Link: ${esc(link)}<br>Usuário: <b>${esc(r.login)}</b><br>Senha provisória: <b>${esc(r.senha)}</b></p><p class="mut">Envie agora: a senha não aparece de novo. No primeiro acesso a pessoa cria a própria senha.</p><p><a class="botao" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a></p><p><button type="button" id="b-copiar">Copiar mensagem</button></p>`);
+  $('#b-copiar').onclick=ev=>navigator.clipboard.writeText(txt).then(()=>ev.target.textContent='Copiado ✓',()=>ev.target.textContent='Não deu para copiar');
  }catch(err){aviso(err.message)}
 }
 const cortarAcesso=id=>{if(!AC[id])return;delete AC[id];coord('/escala-api/acessos/'+id,{metodo:'DELETE'}).catch(e=>aviso('O acesso não foi cortado: '+e.message))};
@@ -107,7 +108,7 @@ function telaSenha(){
  $('#app').innerHTML=`<div class="card entrada"><h2>Crie a sua senha</h2><form id="f-senha"><label>Nova senha (mínimo 6)<input type="password" name="a" minlength="6" required autocomplete="new-password"></label><label>Repita<input type="password" name="b" minlength="6" required autocomplete="new-password"></label>${erroTela?`<p class="bad" role="alert">${esc(erroTela)}</p>`:''}<button class="pri">Salvar e ver a escala</button></form></div>`;
 }
 const hojeLocal=()=>{const d=new Date();return iso(new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12)))};
-const NOME_FOLGA={X:'Folga',D:'Folga',FF:'Folga feriado',FFA:'Folga feriado',FE:'Férias',FA:'Falta',AB:'Abono'};
+const NOME_FOLGA={X:'Folga',D:'Folga',FF:'Folga feriado',FFA:'Folga feriado',FE:'Férias',FA:'Falta',AB:'Abono',AT:'Atestado'};
 const meu=v=>!v?'Sem escala':v.includes(':')?v.replace('-',' às '):NOME_FOLGA[v]||'Folga';
 /* primeiro dia do "mês" da empresa em que a data cai */
 const cicloDe=d=>{const c=visao.escala.corte||1;return noCorte(d,c,dt(d).getUTCDate()>=c?0:-1)};
@@ -140,11 +141,12 @@ function telaColaborador(){
 /* ---------- guia de primeiro acesso ---------- */
 const GUIA={
  coord:[
-  ['Sua equipe','Em <b>Importar</b>, apague o exemplo e cole a escala atual da sua equipe. Quem preferir cadastra um por um em <b>Equipe</b>.'],
+  ['Sua equipe','Comece importando a escala antiga ou cadastrando cada funcionário com o turno e o horário. A primeira escala é montada sozinha.'],
   ['O mês e as regras','Em <b>Regras</b>, escolha de que dia a que dia vai o mês da sua empresa (ex.: do dia 16 ao dia 15), as folgas, o descanso e o mínimo por turno.'],
-  ['Confira a escala','Em <b>Escala</b>, toque num dia para ver o motivo ou ajustar. Em <b>Alertas</b> aparecem os problemas.'],
+  ['Ajuste à vontade','Em <b>Escala</b>, toque num nome para mudar o turno ou o horário do dia, dar folga ou trocar duas pessoas. Em <b>Equipe</b> › <b>Editar</b> muda o turno de sempre.'],
+  ['Folga, falta, atestado','Use o botão <b>Folga, falta ou atestado</b>. Se o turno ficar com gente de menos, a escala sugere quem pode cobrir.'],
   ['Libere para a equipe','No fim da aba <b>Escala</b>, preencha quem fez e quem libera e toque em <b>Liberar para a equipe</b>. Mudou algo? Libere de novo.'],
-  ['Crie os acessos','Em <b>Equipe</b>, toque em <b>Criar acesso</b> e mande o link, o usuário e a senha pelo WhatsApp.']],
+  ['Crie os acessos','Em <b>Equipe</b>, toque em <b>Criar acesso</b> e mande o link, o usuário e a senha pelo WhatsApp. Esqueceram a senha? <b>Redefinir senha</b> no mesmo lugar.']],
  colab:[
   ['Você','O primeiro cartão mostra o seu horário do dia e os seus próximos dias.'],
   ['Quem trabalha','Role para baixo para ver quem trabalha no mesmo dia. As setas no alto trocam o dia.'],

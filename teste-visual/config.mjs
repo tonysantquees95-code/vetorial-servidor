@@ -10,9 +10,21 @@ async function escalaCom(p, chave, respostas, comGuia) {
   await p.evaluate(([k, guia]) => { localStorage.setItem(k, "token-de-teste"); if (!guia) { localStorage.setItem("escala.guia.coord", "1"); localStorage.setItem("escala.guia.colab", "1"); } }, [chave, comGuia]);
   await p.reload();
 }
-async function escalaComoCoordenador(p, comGuia) {
-  await escalaCom(p, "escala.coord", { "/escala-api/coordenador": { codigo: "abc123", nome: "Coordenadora de nome bem comprido", versao: 0, dados: null, acessos: [{ emp: "e0", login: "ana.com.um.login.comprido", provisoria: 1 }] } }, comGuia);
+const diasSeguidos = (de, ate) => { const r = []; for (const d = new Date(de); d <= ate; d.setUTCDate(d.getUTCDate() + 1)) r.push(`${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}`); return r; };
+const csvDe = (dias, nomes) => [["Nome", "Turno", ...dias].join(";"), ...nomes.map((n) => n + ";".repeat(dias.length))].join("\n");
+const EQUIPE = ["Ana Maria de Souza Albuquerque;M", "Bruno;M", "Carla;M", "Diego;I", "Elisa;T", "Fábio;T", "Gabi;T", "Hugo;N", "Íris;N", "João;N"];
+async function importarEquipe(p, dias, nomes = EQUIPE) {
+  await p.locator('[data-comeco="importar"]').click();
+  await p.fill("#csv", csvDe(dias, nomes));
+  await p.locator('[data-act="read"]').click();
+  await p.locator('[data-act="use"]').click();
   await p.locator('nav [data-tab="Escala"]').waitFor();
+}
+const mesPassado = () => { const h = new Date(); return diasSeguidos(new Date(Date.UTC(h.getFullYear(), h.getMonth() - 1, 1)), new Date(Date.UTC(h.getFullYear(), h.getMonth(), 0))); };
+async function escalaComoCoordenador(p, comGuia, vazia) {
+  await escalaCom(p, "escala.coord", { "/escala-api/coordenador": { codigo: "abc123", nome: "Coordenadora de nome bem comprido", versao: 0, dados: null, acessos: [{ emp: "e0", login: "ana.com.um.login.comprido", provisoria: 1 }] } }, comGuia);
+  if (comGuia || vazia) return;
+  await importarEquipe(p, mesPassado());
 }
 async function escalaComoColaborador(p, comGuia) {
   const hoje = new Date(), dia = (n) => { const d = new Date(hoje); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -532,7 +544,7 @@ export default {
       await p.locator('[data-papel="coord"]').click();
       if (!(await p.locator("#b-vid").isVisible())) throw new Error("falta entrar com o Vetorial ID");
     }],
-    ...[["coordenador", escalaComoCoordenador, 5], ["colaborador", escalaComoColaborador, 3]].map(([quem, entrar, passos]) => [`escala-guia-${quem}`, "escala/", async (p) => {
+    ...[["coordenador", escalaComoCoordenador, 6], ["colaborador", escalaComoColaborador, 3]].map(([quem, entrar, passos]) => [`escala-guia-${quem}`, "escala/", async (p) => {
       await entrar(p, true);
       await p.locator(".guia").waitFor();
       for (let i = 1; i < passos; i++) await p.locator('[data-g="depois"]').click();
@@ -543,14 +555,13 @@ export default {
       await p.locator(".guia").waitFor();
     }]),
     ["escala-ciclo-16-a-15", "escala/", async (p) => {
-      await escalaComoCoordenador(p);
-      const dias = []; for (const d = new Date(Date.UTC(2026, 10, 16)); d <= new Date(Date.UTC(2026, 11, 15)); d.setUTCDate(d.getUTCDate() + 1)) dias.push(`${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}`);
-      await p.locator('nav [data-tab="Importar"]').click();
-      await p.fill("#csv", [["Nome", "Turno", ...dias].join(";"), ...["Ana;M", "Bia;M", "Caio;T", "Davi;T", "Edu;N", "Fia;N"].map((n) => n + ";".repeat(dias.length))].join("\n"));
+      await escalaComoCoordenador(p, false, true);
+      const dias = diasSeguidos(new Date(Date.UTC(2026, 10, 16)), new Date(Date.UTC(2026, 11, 15)));
+      await p.locator('[data-comeco="importar"]').click();
+      await p.fill("#csv", csvDe(dias, ["Ana;M", "Bia;M", "Caio;T", "Davi;T", "Edu;N", "Fia;N"]));
       await p.locator('[data-act="read"]').click();
       if (!(await p.getByText("16/12 a 15/01").isVisible())) throw new Error("a importação deveria seguir o mesmo ciclo (16 a 15)");
       await p.locator('[data-act="use"]').click();
-      await p.locator('#dlg button.pri').click();
       const titulo = () => p.locator(".months b").innerText();
       if (!/^16\/12 a 15\/01\//.test(await titulo())) throw new Error("mês errado: " + (await titulo()));
       await p.locator('[data-month="1"]').click();
@@ -563,6 +574,47 @@ export default {
       if (!/^16\/12 a 20\/01\//.test(await titulo())) throw new Error("depois de mudar o dia: " + (await titulo()));
       await p.locator('[data-month="1"]').click();
       if (!/^21\/01 a 20\/02\//.test(await titulo())) throw new Error("mês seguinte ao mudar o dia: " + (await titulo()));
+    }],
+    ["escala-comeco", "escala/", async (p) => {
+      await escalaComoCoordenador(p, false, true);
+      await p.locator('[data-comeco="importar"]').waitFor();
+      if (await p.getByText("Bruno").count()) throw new Error("não pode abrir com nomes de mentira");
+    }],
+    ["escala-cadastro-e-ajustes", "escala/", async (p) => {
+      await escalaComoCoordenador(p, false, true);
+      await p.locator('[data-comeco="cadastrar"]').click();
+      for (const [nome, turno] of [["Ana", "M"], ["Bia", "M"], ["Caio", "M"], ["Davi", "T"], ["Eva", "T"], ["Fia", "T"]]) {
+        await p.fill("#f-novo [name=name]", nome); await p.selectOption("#f-novo [name=g]", turno); await p.locator("#f-novo button").click();
+      }
+      await p.locator('[data-act="criar"]').click();
+      await p.locator('nav [data-tab="Equipe"]').click();
+      await p.locator("[data-edit]").first().click();
+      await p.fill("#dlg [name=de]", "08:00"); await p.fill("#dlg [name=ate]", "17:24"); await p.locator("#dlg button.pri").click();
+      if (!(await p.getByText("08:00–17:24").count())) throw new Error("o horário da pessoa não mudou");
+      await p.locator('nav [data-tab="Escala"]').click();
+      await p.locator('[data-view="dia"]').click();
+      const casas = () => p.locator("#app [data-cell]").allInnerTexts();
+      await p.locator("#app [data-cell]").first().click();
+      await p.selectOption("#dlg [name=c]", "W"); await p.selectOption("#dlg [name=g]", "T"); await p.locator("#dlg button.pri").click();
+      const depois = await casas();
+      await p.locator('nav [data-tab="Equipe"]').click(); await p.locator('nav [data-tab="Escala"]').click();
+      if ((await casas()).join() !== depois.join()) throw new Error("o ajuste à mão não ficou");
+      // atestado deixando o turno com gente de menos: tem de sugerir cobertura
+      await p.locator('[data-act="ausencia"]').click();
+      await p.selectOption("#dlg [name=c]", "AT");
+      const ate = await p.locator("#dlg [name=de]").getAttribute("max");
+      await p.fill("#dlg [name=ate]", ate);
+      await p.locator("#dlg button.pri").click();
+      await p.locator("#dlg[open] h2").filter({ hasText: "·" }).waitFor();
+      if (!(await p.locator("#dlg").innerText()).includes("mínimo")) throw new Error("deveria avisar que o turno ficou abaixo do mínimo");
+    }],
+    ["escala-acesso-do-colaborador", "escala/", async (p) => {
+      await escalaComoCoordenador(p);
+      await p.route("**/escala-api/acessos", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ login: "bruno", senha: "k7m2qd" }) }));
+      await p.locator('nav [data-tab="Equipe"]').click();
+      await p.locator("[data-access]").nth(1).click();
+      await p.getByText("Senha provisória").first().waitFor();
+      if (!(await p.locator('#dlg a[href^="https://wa.me/"]').isVisible()) || !(await p.locator("#b-copiar").isVisible())) throw new Error("falta mandar o acesso para a pessoa");
     }],
     ["escala-link-da-equipe", "escala/?e=abc123", async (p) => {
       if (await p.locator('[name="codigo"]').isVisible()) throw new Error("pelo link da equipe o código não precisa aparecer");

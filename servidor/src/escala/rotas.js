@@ -13,7 +13,7 @@ const MAX_PESSOAS = 100;
 const SESSAO_MS = 30 * 86_400_000;
 const ID = /^[A-Za-z0-9]{1,12}$/;
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
-const VALOR = /^(?:\d{2}:\d{2}-\d{2}:\d{2}|X|D|FF|FFA|FE|JE|AB|CB|FA)$/;
+const VALOR = /^(?:\d{2}:\d{2}-\d{2}:\d{2}|X|D|FF|FFA|FE|JE|AB|CB|FA|AT)$/;
 
 async function corpo(req, max = 2000) {
   const t = await req.text();
