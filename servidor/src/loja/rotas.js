@@ -8,6 +8,7 @@ import { endereco, esc, html, corValida, lerAtributos, paginaDaVitrine, paginaDo
 import { aleatorio } from "./cripto.js";
 import { ehServico, tratarServico } from "./servicos.js";
 import { PAINEL } from "./painel.js";
+import { produtosDoCaixa, registrarVendaDoCaixa } from "./caixa.js";
 import { tratarAgendaDaLoja } from "../agenda/rotas.js";
 import { tratarSiteDaLoja } from "../meusite/rotas.js";
 import { webhookInfinitePay, webhookMercadoPago } from "./assinatura.js";
@@ -210,6 +211,14 @@ export async function tratarLoja(req, env, ctx, url, caminho) {
     }
     if (caminho === "/loja/eu" && req.method === "GET") {
       return json({ id: loja.id, nome: loja.nome, slug: loja.slug, plano: loja.plano, trialFim: loja.trial_fim, ativoAte: loja.ativo_ate, acesso: acessoLiberado(loja) });
+    }
+    if (caminho === "/loja/caixa/produtos" && req.method === "GET") {
+      exigeAcesso(loja);
+      return json({ produtos: await produtosDoCaixa(env, loja, produtosDaVitrine) });
+    }
+    if (caminho === "/loja/caixa/venda" && req.method === "POST") {
+      exigeAcesso(loja);
+      return json(await registrarVendaDoCaixa(env, loja, await corpoJson(req), produtosDaVitrine));
     }
     if (caminho.startsWith("/loja/site")) {
       const r = await tratarSiteDaLoja(req, env, loja, url, caminho, { corpoJson, exigeAcesso });

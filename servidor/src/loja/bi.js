@@ -50,6 +50,8 @@ export function financeiro(pedidos, canais, dias = 30, agora = Date.now()) {
   const serie = new Map();
   for (let i = dias - 1; i >= 0; i--) serie.set(diaDe(agora - i * DIA), { dia: diaDe(agora - i * DIA), bruto: 0, taxas: 0, pedidos: 0 });
   const porCanal = new Map(canais.map((c) => [c.id, { canal: c.id, plataforma: c.plataforma, nome: c.nome, bruto: 0, taxas: 0, pedidos: 0, taxas_estimadas: 0 }]));
+  // vendas do Caixa da web/computador não têm canal conectado: aparecem como uma linha própria
+  for (const p of pedidos) if (String(p.canal).startsWith("balcao-") && !porCanal.has(p.canal)) porCanal.set(p.canal, { canal: p.canal, plataforma: "balcao", nome: "Caixa (balcão)", bruto: 0, taxas: 0, pedidos: 0, taxas_estimadas: 0 });
   let pendente = 0, perdido = 0;
   for (const p of pedidos) {
     if (p.criado < desde) continue;
