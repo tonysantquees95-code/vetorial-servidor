@@ -25,6 +25,8 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-12-03 | Escala com nome "Vetorial Escala Inteligente", ícone de calendário com o V e botão Instalar (atalho na tela inicial) | site/escala (manifest.webmanifest, icone.*) |
+| 2026-12-03 | Escala para o mural: imprimir, PDF ou JPEG em A4 deitado, formato de planilha, semanas separadas, fim de semana e feriado marcados, legenda | site/escala/imprimir.js |
 | 2026-12-03 | Escala sem equipe de exemplo (começa importando ou cadastrando), edição livre de turno/horário/troca, folga/falta/atestado com sugestão de cobertura, enviar/copiar acesso e redefinir senha | site/escala (app.js, conta.js) |
 | 2026-12-03 | Escala: o mês segue o ciclo da empresa (ex.: dia 16 ao dia 15), escolhido em Regras ou na importação; guia de primeiro acesso com botão Ajuda | site/escala, servidor/src/escala/rotas.js (campo `corte`) |
 | 2026-12-03 | Páginas de produtos com o topo da Valeny AI (logo menor e Instagram) e o ícone animado de cada app no alto | site/produto.css, site/{vindexial,vortexial,vyntenial,vixial,voxix}.html |

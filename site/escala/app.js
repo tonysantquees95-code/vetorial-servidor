@@ -234,7 +234,7 @@ function vEscala(){
   ['M','I','T','N','off'].map(g=>{const l=on.filter(e=>{const c=S.plan[e.id][day];return g==='off'?isOff(c):!isOff(c)&&(c.s||e.g)===g});
    return`<h2 class="turno"><span>${g==='off'?'De folga':SN[g]} · ${l.length}</span>${g==='off'?'':'<span class="mut">'+times(g)+'</span>'}</h2><div class="row">${l.map(e=>{const c=S.plan[e.id][day],h=g!=='off'&&faixa(horario(e,c));return`<button class="${klass(e,c)}" data-cell="${e.id}|${day}">${esc(e.name)}${training(e,day)?' (treino)':''}${g==='off'?(c.c==='X'?'':' · '+c.c):h===times(g)?'':' · '+h}</button>`}).join('')||'<span class="mut">ninguém</span>'}</div>`}).join('')}
  return`<div class="card">${monthBar()}<h2>Escala ${7-S.cfg.off}x${S.cfg.off}</h2>
- <div class="row"><button class="pri" data-act="ausencia">Folga, falta ou atestado</button></div>
+ <div class="row"><button class="pri" data-act="ausencia">Folga, falta ou atestado</button><button data-act="exportar">Imprimir ou exportar</button></div>
  <div class="row"><button class="${view==='dia'?'on':''}" data-view="dia">Por dia</button><button class="${view==='grade'?'on':''}" data-view="grade">Grade do mês</button><button data-tab="Alertas" class="${bad?'bad':''}">${bad} problema(s) · ${al.length-bad} aviso(s)</button></div>
  ${msg?`<p class="warn">${esc(msg)}</p>`:''}${body}
  <p class="mut">M/I/T/N = turno de casa · número = hora de entrada diferente · X = folga · borda escura = ajuste manual. Toque em um nome ou casa para mudar o turno, o horário, a folga ou trocar duas pessoas.</p></div>
@@ -424,6 +424,7 @@ document.addEventListener('click',ev=>{
  else if(x.act==='criar')criarEquipe();
  else if(x.edit)editarPessoa(x.edit);
  else if(x.act==='ausencia')ausencia();
+ else if(x.act==='exportar')exportar();
  else if(x.start)personForm(x.start);
  else if(x.fire){const e=S.emps.find(a=>a.id===x.fire);modal(`<h2>Desligar ${esc(e.name)}</h2><label>A partir de<input type="date" name="d" required min="${P0}" max="${P1}" value="${S.lock}"></label><p class="mut">O acesso é cortado agora. O histórico fica.</p>`,f=>{
    const d=f.get('d');cortarAcesso(e.id);if(!e.start)S.emps=S.emps.filter(a=>a!==e);else{e.end=d>e.start?d:e.start;for(const m of[S,...Object.values(S.months)])for(const dd of Object.keys(m.plan[e.id]||{}))if(dd>=e.end)delete m.plan[e.id][dd]}mudou();msg=`${e.name} desligado. Veja em Alertas se algum turno ficou com gente de menos.`;render()})}

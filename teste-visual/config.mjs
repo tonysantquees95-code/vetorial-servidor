@@ -620,6 +620,26 @@ export default {
       await p.getByText("Senha provisória").first().waitFor();
       if (!(await p.locator('#dlg a[href^="https://wa.me/"]').isVisible()) || !(await p.locator("#b-copiar").isVisible())) throw new Error("falta mandar o acesso para a pessoa");
     }],
+    ["escala-imprimir", "escala/", async (p) => {
+      await escalaComoCoordenador(p);
+      await p.locator('[data-act="exportar"]').click();
+      await p.fill("#feriados", "02/02, 20/09"); await p.locator("#feriados").blur();
+      const baixa = p.waitForEvent("download"); await p.locator("#b-pdf").click();
+      if (!(await baixa).suggestedFilename().endsWith(".pdf")) throw new Error("o PDF não saiu");
+      const foto = p.waitForEvent("download"); await p.locator("#b-jpg").click();
+      if (!(await foto).suggestedFilename().endsWith(".jpg")) throw new Error("a imagem não saiu");
+      await p.evaluate(() => { window.print = () => { window.__imprimiu = true; }; });
+      await p.locator("#b-imprimir").click();
+      await p.waitForFunction(() => window.__imprimiu && document.querySelector("#impressao img"));
+      if (!(await p.evaluate(() => feriadosDoAno(2026)["2026-04-03"] === "Sexta-feira Santa"))) throw new Error("a data da Sexta-feira Santa está errada");
+    }],
+    ["escala-instalar", "escala/", async (p) => {
+      await p.locator("#instalar").click();
+      await p.getByText("tela inicial").first().waitFor();
+      const m = await p.evaluate(async () => (await fetch("manifest.webmanifest")).json());
+      if (m.name !== "Vetorial Escala Inteligente" || m.icons.length < 3) throw new Error("manifesto errado");
+      for (const i of m.icons) if (!(await p.evaluate(async (src) => (await fetch(src)).ok, i.src))) throw new Error("falta o ícone " + i.src);
+    }],
     ["escala-link-da-equipe", "escala/?e=abc123", async (p) => {
       if (await p.locator('[name="codigo"]').isVisible()) throw new Error("pelo link da equipe o código não precisa aparecer");
       if (!(await p.locator('#f-entrar button').isVisible())) throw new Error("falta o botão Entrar");

@@ -83,7 +83,7 @@ async function criarAcesso(e){
  try{
   const r=await coord('/escala-api/acessos',{metodo:'POST',corpo:{emp:e.id,nome:e.name}});
   AC[e.id]={emp:e.id,login:r.login,provisoria:1};render();
-  const link=`${location.origin}/escala/?e=${CONTA.codigo}`,txt=`Sua escala: ${link}\nUsuário: ${r.login}\nSenha provisória: ${r.senha}`;
+  const link=`${location.origin}/escala/?e=${CONTA.codigo}`,txt=`Sua escala: ${link}\nCódigo da equipe: ${CONTA.codigo}\nUsuário: ${r.login}\nSenha provisória: ${r.senha}\nDica: abra o link e toque em Instalar, no alto, para criar o atalho no celular.`;
   modal(`<h2>Acesso de ${esc(e.name)}</h2><p style="overflow-wrap:anywhere">Link: ${esc(link)}<br>Usuário: <b>${esc(r.login)}</b><br>Senha provisória: <b>${esc(r.senha)}</b></p><p class="mut">Envie agora: a senha não aparece de novo. No primeiro acesso a pessoa cria a própria senha.</p><p><a class="botao" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a></p><p><button type="button" id="b-copiar">Copiar mensagem</button></p>`);
   $('#b-copiar').onclick=ev=>navigator.clipboard.writeText(txt).then(()=>ev.target.textContent='Copiado ✓',()=>ev.target.textContent='Não deu para copiar');
  }catch(err){aviso(err.message)}
@@ -163,12 +163,26 @@ function guia(quem,i=0){
 }
 function guiaNaPrimeiraVez(quem){if(!visto(quem)&&!$('#dlg').open)guia(quem)}
 
+/* ---------- instalar na tela inicial ---------- */
+let convite=null;
+const instalada=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+$('#instalar').hidden=instalada();
+addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();convite=ev});
+addEventListener('appinstalled',()=>{convite=null;$('#instalar').hidden=true});
+async function instalar(){
+ if(convite){const c=convite;convite=null;c.prompt();return}
+ modal(/iPhone|iPad|iPod/.test(navigator.userAgent)
+  ?'<h2>Instalar na tela inicial</h2><p>No Safari, toque em <b>Compartilhar</b> (o quadrado com a seta) e depois em <b>Adicionar à Tela de Início</b>.</p>'
+  :'<h2>Instalar na tela inicial</h2><p>No navegador, toque no menu <b>⋮</b> e depois em <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.</p>');
+}
+
 /* ---------- toques e formulários ---------- */
 document.addEventListener('click',ev=>{
  const b=ev.target.closest('button');if(!b||b.closest('dialog'))return;const x=b.dataset;
  if(b.id==='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'}
  else if(b.id==='b-vid')loginVetorial();
  else if(b.id==='sair')sair();
+ else if(b.id==='instalar')instalar();
  else if(b.id==='ajuda')guia(MODO==='coord'?'coord':'colab');
  else if(x.papel){papel=x.papel;erroTela='';telaEntrada()}
  else if(x.modo){modoColab=x.modo;telaColaborador()}
