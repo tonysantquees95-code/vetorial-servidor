@@ -134,6 +134,8 @@ function periodos(ultimo,c,n){
  return[n?noCorte(ini,c,k+n-1):ini,add(noCorte(ini,c,k+n),-1)];
 }
 const bounds=n=>periodos(S.old[1],corte(),n);
+/* a próxima segue a anterior: começa no mesmo dia (arquivo com mais de um mês: dia seguinte ao último) */
+const corteDaAnterior=dd=>diaDeCorte(dd.length<=31?dd[0]:add(dd.at(-1),1));
 const opcoesDeCorte=c=>opts(Object.fromEntries(Array.from({length:28},(_,i)=>[i+1,i?`Do dia ${i+1} ao dia ${i}`:'Do dia 1 ao fim do mês'])),String(c));
 function refazerPeriodos(){month=0;[P0,P1]=bounds(0);day=P0;S.months={};S.plan={};S.lock=P0;S.pub=null;S.changed=[];generate(P0);S.changed=[]}
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
@@ -283,23 +285,33 @@ function vImportar(){
 }
 let corteImportado=0;
 function vCorteDaImportacao(){
- const fim=imported.dates.at(-1),c=corteImportado||diaDeCorte(add(fim,1)),[a,b]=periodos(fim,c,0),[x,y]=periodos(fim,c,1);
- return`<div class="row"><label>O mês da escala vai<select data-corte-imp>${opcoesDeCorte(c)}</select></label></div><p>Próxima escala: <b>${br(a)} a ${br(b)}</b>. Depois: ${br(x)} a ${br(y)}, e assim por diante.</p>`;
+ const fim=imported.dates.at(-1),c=corteImportado||corteDaAnterior(imported.dates),[a,b]=periodos(fim,c,0),[x,y]=periodos(fim,c,1);
+ return`<p>Escala anterior: <b>${br(imported.dates[0])} a ${br(fim)}</b>.</p><div class="row"><label>O mês da escala vai<select data-corte-imp>${opcoesDeCorte(c)}</select></label></div><p>Próxima escala: <b>${br(a)} a ${br(b)}</b>. Depois: ${br(x)} a ${br(y)}, e assim por diante.</p>`;
 }
 let comeco='';
 function vComeco(){
  const voltar='<div class="row"><button data-comeco="">‹ Voltar</button></div>';
  if(comeco==='importar')return voltar+vImportar();
  if(comeco!=='cadastrar')return`<div class="card entrada"><h2>Vamos montar a sua escala</h2><p class="mut">Como você quer começar?</p><div class="col"><button class="pri" data-comeco="importar">Importar a escala antiga</button><button data-comeco="cadastrar">Cadastrar os funcionários</button></div></div>`;
- const R=S.rascunho??=[],ini=S.inicio||periodos(add(iso(new Date()),-1),corte(),1)[0];
- return voltar+`<div class="card"><h2>O mês da sua escala</h2><div class="row"><label>O mês vai<select data-corte-novo>${opcoesDeCorte(corte())}</select></label><label>A escala começa em<input type="date" data-inicio value="${ini}"></label></div></div>
+ const R=S.rascunho??=[],[ini,fim]=primeira(),erro=erroDoPeriodo(ini,fim);
+ return voltar+`<div class="card"><h2>Quando começa e termina a escala</h2><div class="row"><label>Começa em<input type="date" data-inicio value="${ini}"></label><label>Termina em<input type="date" data-fim value="${fim}"></label></div>${erro?`<p class="bad">${erro}</p>`:`<p class="mut">A seguinte vai de ${br(periodos(add(ini,-1),diaDeCorte(add(fim,1)),1)[0])} a ${br(periodos(add(ini,-1),diaDeCorte(add(fim,1)),1)[1])}, e assim por diante.</p>`}</div>
  <div class="card"><h2>Funcionários e horários</h2><form id="f-novo" class="row">${'<label>Nome<input name="name" required maxlength="40" autocomplete="off"></label>'}${camposDeTurno('M',S.cfg.time.M)}<button>Adicionar</button></form>
  <div class="list">${R.map((p,i)=>`<div><span><b>${esc(p.name)}</b><br><span class="mut">${SN[p.g]} · ${faixa(p.t)}</span></span><button data-tirar="${i}">Tirar</button></div>`).join('')||'<p class="mut">Ninguém ainda.</p>'}</div>
- <div class="row"><button class="pri" data-act="criar" ${R.length?'':'disabled'}>Gerar a primeira escala</button></div></div>`;
+ <div class="row"><button class="pri" data-act="criar" ${R.length&&!erro?'':'disabled'}>Gerar a primeira escala</button></div></div>`;
+}
+/* datas da primeira escala quando não há anterior */
+function primeira(){
+ const ini=S.inicio||periodos(add(iso(new Date()),-1),corte(),1)[0];
+ return[ini,S.fim||add(noCorte(ini,dt(ini).getUTCDate(),1),-1)];
+}
+function erroDoPeriodo(ini,fim){
+ const n=fim<ini?0:range(ini,fim).length;
+ if(n<7||n>31)return'A escala precisa ter de 7 a 31 dias.';
+ return periodos(add(ini,-1),diaDeCorte(add(fim,1)),0)[1]===fim?'':'Termine até o dia 27 ou no último dia do mês.';
 }
 function criarEquipe(){
- const ini=S.inicio||periodos(add(iso(new Date()),-1),corte(),1)[0],antes=add(ini,-1);
- S.cfg.corte=corte();S.old=[antes,antes];periodo();S.hist={};
+ const[ini,fim]=primeira(),antes=add(ini,-1);if(erroDoPeriodo(ini,fim))return;
+ S.cfg.corte=diaDeCorte(add(fim,1));delete S.fim;S.old=[antes,antes];periodo();S.hist={};
  S.emps=S.rascunho.map((p,i)=>{const e={id:'p'+i,name:p.name,g:p.g,start:ini,end:null};if(!igual(p.t,S.cfg.time[p.g]))e.t=p.t;return e});
  S.n=S.emps.length+1;S.rascunho=[];delete S.inicio;refazerPeriodos();save();tab='Escala';msg='';render();
 }
@@ -422,7 +434,7 @@ document.addEventListener('click',ev=>{
    const bad=alerts().filter(a=>a.bad).length;modal(`<h2>Liberar escala?</h2><p class="${bad?'bad':''}">${bad?bad+' problema(s) em aberto. Veja a aba Alertas.':'Sem problemas em aberto.'}</p>`,()=>{S.made=made;S.released=rel;S.pub={made,released:rel,plan:JSON.parse(JSON.stringify(S.plan))};save();render();liberar()})}
  else if(x.act==='read'){csv=$('#csv').value;try{imported=parseCSV(csv);corteImportado=0;msg=''}catch(e){imported=null;msg=String(e)}render()}
  else if(x.act==='use'){const usar=()=>{
-    const dd=imported.dates;cortarTodos();S.old=[dd[0],dd.at(-1)];periodo();const ini=add(dd.at(-1),1);S.cfg.corte=corteImportado||diaDeCorte(ini);S.hist={};
+    const dd=imported.dates;cortarTodos();S.old=[dd[0],dd.at(-1)];periodo();const ini=add(dd.at(-1),1);S.cfg.corte=corteImportado||corteDaAnterior(dd);S.hist={};
     S.emps=imported.people.map((p,i)=>{S.hist[p.name]={g:p.g,c:p.c};const e={id:'p'+i,name:p.name,g:p.g,start:ini,end:null},freq={};
      p.c.forEach(v=>{if(v&&!isNaN(v))freq[v]=(freq[v]||0)+1});const usual=Object.entries(freq).sort((a,b)=>b[1]-a[1])[0];
      if(usual&&usual[1]*2>p.c.filter(v=>!v||v==='I'||!isNaN(v)).length){const h=[fm(usual[0]*60),S.cfg.time[p.g][1]];if(!igual(h,S.cfg.time[p.g]))e.t=h}
@@ -442,8 +454,8 @@ document.addEventListener('change',ev=>{
  const t=ev.target,x=t.dataset;
  if(t.closest('dialog'))return;
  if(t.name==='g'&&t.form?.id==='f-novo'){const h=S.cfg.time[t.value];t.form.de.value=h[0];t.form.ate.value=fm(hm(h[0])+h[1])}
- else if('corteNovo'in x){S.cfg.corte=+t.value;delete S.inicio;save();render()}
- else if('inicio'in x&&t.value){S.inicio=t.value;save()}
+ else if('inicio'in x&&t.value){S.inicio=t.value;delete S.fim;save();render()}
+ else if('fim'in x&&t.value){S.inicio=primeira()[0];S.fim=t.value;save();render()}
  else if(t.id==='day'){day=t.value;render()}
  else if(t.id==='made'){S.made=t.value;save()}else if(t.id==='rel'){S.released=t.value;save()}
  else if('corteImp'in x){corteImportado=+t.value;render()}

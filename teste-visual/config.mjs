@@ -583,6 +583,10 @@ export default {
     ["escala-cadastro-e-ajustes", "escala/", async (p) => {
       await escalaComoCoordenador(p, false, true);
       await p.locator('[data-comeco="cadastrar"]').click();
+      await p.fill("[data-inicio]", "2026-12-16");
+      if ((await p.inputValue("[data-fim]")) !== "2027-01-15") throw new Error("o fim deveria ser sugerido um mês depois");
+      await p.fill("[data-fim]", "2027-01-15");
+      if (!(await p.getByText("16/01 a 15/02").isVisible())) throw new Error("a escala seguinte deveria ir de 16 a 15");
       for (const [nome, turno] of [["Ana", "M"], ["Bia", "M"], ["Caio", "M"], ["Davi", "T"], ["Eva", "T"], ["Fia", "T"]]) {
         await p.fill("#f-novo [name=name]", nome); await p.selectOption("#f-novo [name=g]", turno); await p.locator("#f-novo button").click();
       }

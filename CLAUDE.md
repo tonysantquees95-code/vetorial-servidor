@@ -81,6 +81,6 @@
 ## Escala Inteligente (`/escala/`)
 - `servidor/src/escala/rotas.js` (`/escala-api/*`, migração 0057): coordenador = Vetorial ID, uma escala por conta; colaborador = usuário e senha criados pelo coordenador (provisória, trocada no 1º acesso). O colaborador só lê a escala LIBERADA e dos colegas vê apenas quem trabalha: `limparPublicado` e `visaoDo` são o filtro, não afrouxe.
 - `site/escala/app.js` (motor e telas do coordenador) e `conta.js` (entrada, servidor e tela do colaborador). Trocou a equipe inteira (importar ou voltar ao exemplo): os acessos antigos são apagados.
-- A escala é gerada sozinha só na primeira vez de cada mês: edições (célula, Equipe › Editar, folga/falta) nunca regeram. `horario(e,c)` decide o horário (do dia, do turno coberto ou da pessoa). Meses com ajuste manual não são descartados. O mês começa no dia `cfg.corte`.
+- A escala é gerada sozinha só na primeira vez de cada mês: edições (célula, Equipe › Editar, folga/falta) nunca regeram. `horario(e,c)` decide o horário (do dia, do turno coberto ou da pessoa). Meses com ajuste manual não são descartados. O mês começa no dia `cfg.corte`: ao importar vem do primeiro dia da anterior; sem anterior, o coordenador escolhe começo e fim.
 - Falta: leitura da escala por foto e IA para dicas.
 
