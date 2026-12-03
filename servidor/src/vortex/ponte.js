@@ -1,4 +1,4 @@
-// Ponte Valenial AI ↔ Vortexial. A Valenial AI (voz) pede; o Vortexial aberto no aparelho busca, executa e responde.
+// Ponte Valeny AI ↔ Vortexial. A Valeny AI (voz) pede; o Vortexial aberto no aparelho busca, executa e responde.
 // Só existem as ações da lista: nenhum comando livre nem caminho de arquivo passa por aqui.
 import { ErroId } from "../id/conta.js";
 import { aleatorio } from "../loja/cripto.js";

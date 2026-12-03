@@ -1,5 +1,5 @@
 // Panfleto grátis do site: o desenho é montado no navegador; o servidor só conta quantos cada conta gerou por dia.
-// Plano pago/testador = sem limite e sem a marca "Feito com a Valenial AI".
+// Plano pago/testador = sem limite e sem a marca "Feito com a Valeny AI".
 import { ErroId, validarSessao } from "../id/conta.js";
 import { diaDeBrasilia, semLimite } from "../pdf/uso.js";
 

@@ -25,7 +25,7 @@ test("assinaturas: pagamento confirmado vira um aviso só, e aguardando não avi
   assert.equal(alertas.length, 1);
   assert.equal(alertas[0].tipo, "pagamento");
   assert.equal(alertas[0].titulo, "Pagamento recebido: R$ 49,90");
-  assert.match(alertas[0].detalhe, /ana@teste\.com · Valenial AI · Mercado Pago/);
+  assert.match(alertas[0].detalhe, /ana@teste\.com · Valeny AI · Mercado Pago/);
 });
 
 test("assinaturas: resumo separa assinantes, teste, vencidos, testadores e dono; receita é do mês", async () => {
@@ -45,7 +45,7 @@ test("assinaturas: resumo separa assinantes, teste, vencidos, testadores e dono;
   assert.equal(r.assinantes, 2); assert.equal(r.emTeste, 1); assert.equal(r.venceram, 1); assert.equal(r.semTeste, 1); assert.equal(r.testadores, 1); assert.equal(r.vencendoEm7, 1);
   assert.deepEqual(r.mes, { pagamentos: 2, centavos: 14990 });
   assert.equal(r.recentes[0].aguardandoLiberacao, true);
-  assert.equal(r.recentes[0].pacote, "Valenial AI + Vindexial + Vortexial");
+  assert.equal(r.recentes[0].pacote, "Valeny AI + Vindexial + Vortexial");
   assert.equal(r.pacotes.length, 2);
 });
 

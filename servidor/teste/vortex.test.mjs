@@ -70,7 +70,7 @@ test("saves de uma conta não aparecem para outra", async () => {
   assert.equal((await (await chamar(env, outra.token, "GET", "/vortex/saves")).json()).saves.length, 0);
 });
 
-test("ponte de voz: Valenial AI pede, Vortexial busca e responde; Vortexial fechado avisa", async () => {
+test("ponte de voz: Valeny AI pede, Vortexial busca e responde; Vortexial fechado avisa", async () => {
   const { env, token } = await mundo();
   const j = async (r) => ({ status: r.status, ...(await r.json()) });
   const fechado = await j(await chamar(env, token, "POST", "/vortex/pedidos", JSON.stringify({ comando: "abrir_jogo", argumento: "Zelda" })));

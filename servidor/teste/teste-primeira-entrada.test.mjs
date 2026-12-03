@@ -12,7 +12,7 @@ const disp = (n) => ({ id: `aparelho-${n}-xxxxxxxx`, nome: `Aparelho ${n}`, plat
 const dados = { email: "a@b.com", senha: "senha-forte-1", nome: "A", dispositivo: disp(1) };
 const lojaDe = (env) => env.DB.prepare("SELECT l.* FROM lojas l JOIN usuarios u ON u.loja = l.id").first();
 
-test("conta criada fora da Valenial AI guarda o teste; os 7 dias começam na primeira entrada e não reiniciam", async () => {
+test("conta criada fora da Valeny AI guarda o teste; os 7 dias começam na primeira entrada e não reiniciam", async () => {
   const env = ENV();
   await cadastrar(env, { ...dados, app: "vyntem" }, T);
   let l = await lojaDe(env);
@@ -30,7 +30,7 @@ test("conta criada fora da Valenial AI guarda o teste; os 7 dias começam na pri
   assert.equal((await lojaDe(env)).trial_fim, primeira + 7 * DIA);
 });
 
-test("cadastro direto na Valenial AI começa na hora; senha errada não gasta o teste", async () => {
+test("cadastro direto na Valeny AI começa na hora; senha errada não gasta o teste", async () => {
   const env = ENV();
   await cadastrar(env, { ...dados, app: "venus" }, T);
   assert.equal((await lojaDe(env)).trial_fim, T + 7 * DIA);
@@ -61,7 +61,7 @@ test("assinar antes da primeira entrada começa o teste e a 1ª cobrança fica p
   assert.equal((await lojaDe(env)).trial_fim, T + 7 * DIA);
 });
 
-test("entrar pela página do site não gasta o teste; abrir a Valenial AI depois começa os 7 dias", async () => {
+test("entrar pela página do site não gasta o teste; abrir a Valeny AI depois começa os 7 dias", async () => {
   const env = ENV();
   await cadastrar(env, { ...dados, origem: "site" }, T);
   await entrar(env, { ...dados, origem: "site" }, T + DIA);

@@ -36,7 +36,7 @@ async function conta(env) {
   return l ? { ...l, ...(await decifrar(env, l.dados)) } : null;
 }
 
-/** Login pelo Facebook (o mesmo caminho da loja na Valenial AI): acha a página ligada à @vetorial_tech. */
+/** Login pelo Facebook (o mesmo caminho da loja na Valeny AI): acha a página ligada à @vetorial_tech. */
 async function pelaPagina(f, token) {
   let paginas;
   try { paginas = (await pedir(f, `${FACEBOOK}/me/accounts?fields=access_token,instagram_business_account{id,username}&limit=100`, { token })).data || []; }

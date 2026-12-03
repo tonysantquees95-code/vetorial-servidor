@@ -74,11 +74,11 @@ export function especDoModelo(modelo, nome, subtitulo = "") {
   return normalizarEspec({ nome, subtitulo, nicho: "outro", simbolo: modelo.simbolo, layout: modelo.layout, fonte: modelo.fonte, paleta: modelo.paleta });
 }
 
-/** Faixas diagonais “VÊNUS” por cima: a prévia dos modelos com assinatura mostra tudo, mas não serve para usar. */
+/** Faixas diagonais “VALENY” por cima: a prévia dos modelos com assinatura mostra tudo, mas não serve para usar. */
 export function comMarcaDagua(svg) {
   const m = /viewBox="0 0 (\d+) (\d+)"/.exec(svg);
   if (!m) return svg;
-  const marca = `<defs><pattern id="mdq" width="130" height="80" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><text x="6" y="46" font-family="Arial, sans-serif" font-weight="800" font-size="22" fill="#808080" fill-opacity="0.38">VÊNUS</text></pattern></defs><rect width="${m[1]}" height="${m[2]}" fill="url(#mdq)"/>`;
+  const marca = `<defs><pattern id="mdq" width="130" height="80" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><text x="6" y="46" font-family="Arial, sans-serif" font-weight="800" font-size="22" fill="#808080" fill-opacity="0.38">VALENY</text></pattern></defs><rect width="${m[1]}" height="${m[2]}" fill="url(#mdq)"/>`;
   return svg.replace(/<\/svg>\s*$/, marca + "</svg>");
 }
 

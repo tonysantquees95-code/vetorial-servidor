@@ -1,4 +1,4 @@
-// Home e Suíte Vetorial: modelos de site, áreas da suíte, planos, downloads e o orbe da Valenial AI.
+// Home e Suíte Vetorial: modelos de site, áreas da suíte, planos, downloads e o orbe da Valeny AI.
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 /* links antigos da home que agora moram na página da suíte */
@@ -24,7 +24,7 @@ document.addEventListener('click',e=>{if(e.target.id==='baixar'||e.target.closes
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar();});
 /* links antigos de outras páginas e dos apps: abrem a janela de download */
 if($('#baixar')&&(location.hash==='#baixar'||location.hash==='#play-protect')){abrirBaixar(null);if(location.hash==='#play-protect')$('#play-protect').open=true;}
-/* orbe da Valenial AI */
+/* orbe da Valeny AI */
 function orbe(cv,N,tam){const x=cv.getContext('2d'),W=cv.width,c=W/2,pts=[...Array(N)].map((_,i)=>{const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*2.39996;return[Math.cos(a)*r,y,Math.sin(a)*r]});let visto=true;
  new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!visto){visto=true;requestAnimationFrame(q);}visto=v;}).observe(cv);
  function q(t){const d=calmo?0:t/1000,ang=d*.4,R=W*.37*(calmo?1:1+Math.sin(d*2.6)*.025);x.clearRect(0,0,W,W);const g=x.createRadialGradient(c,c,W*.03,c,c,c);g.addColorStop(0,'rgba(109,63,209,.22)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,W);

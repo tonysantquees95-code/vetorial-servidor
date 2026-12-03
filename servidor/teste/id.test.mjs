@@ -350,12 +350,12 @@ test("teste grátis: fora da janela promocional, ou a conta acima do limite anti
   assert.equal(await acesso(6), true);
 });
 
-test("limites por aplicativo: Valenial AI, Vindexial e Vortexial contam separados; o Vixial não tem limite", async () => {
+test("limites por aplicativo: Valeny AI, Vindexial e Vortexial contam separados; o Vixial não tem limite", async () => {
   const env = ENV();
   await conta(env);
   // cada login acontece 10 minutos depois do anterior, para não bater no limite de uso simultâneo
   const logar = (n, app) => entrar(env, { email: "toni@exemplo.com", senha: "senha-forte-1", dispositivo: disp(n), app }, T0 + n * 600_000);
-  for (const n of [11, 12, 13]) await logar(n, "vindex"); // 3 aparelhos no Vindexial não ocupam vaga da Valenial AI (que já tem o aparelho 1)
+  for (const n of [11, 12, 13]) await logar(n, "vindex"); // 3 aparelhos no Vindexial não ocupam vaga da Valeny AI (que já tem o aparelho 1)
   assert.equal((await erro(logar(14, "vindex"))).codigo, "limite_dispositivos");
   await logar(2, "venus");
   await logar(3, "venus");
@@ -372,7 +372,7 @@ test("limite de uso simultâneo vale por aplicativo", async () => {
   await logar(1, "venus"); // já existia (cadastro) — reentra no mesmo aparelho
   await logar(2, "venus");
   assert.equal((await erro(logar(3, "venus"))).codigo, "limite_simultaneo");
-  // Vindexial tem as suas 2 vagas livres, apesar de a Valenial AI estar cheia
+  // Vindexial tem as suas 2 vagas livres, apesar de a Valeny AI estar cheia
   await logar(3, "vindex");
   await logar(4, "vindex");
   assert.equal((await erro(logar(5, "vindex"))).codigo, "limite_simultaneo");

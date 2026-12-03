@@ -14,7 +14,7 @@ async function usuario(env, email = "toni@exemplo.com") {
 }
 const chamar = (env, token, metodo, caminho, corpo) => tratarVindex(new Request(`https://v.test${caminho}`, { method: metodo, headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: corpo ? JSON.stringify(corpo) : undefined }), env, new URL(`https://v.test${caminho}`), caminho.split("?")[0]);
 
-test("a Valenial AI só pede ao Vindexial quando ele está aberto e só ações da lista", async () => {
+test("a Valeny AI só pede ao Vindexial quando ele está aberto e só ações da lista", async () => {
   const env = ENV();
   const u = await usuario(env);
   assert.equal((await erro(pedir(env, u.id, "otimizar", T0))).codigo, "vindex_fechado");
@@ -26,7 +26,7 @@ test("a Valenial AI só pede ao Vindexial quando ele está aberto e só ações 
   assert.equal((await erro(pedir(env, u.id, "otimizar", T0 + 60_000))).codigo, "vindex_fechado");
 });
 
-test("ciclo completo: pede, o Vindexial busca, responde e a Valenial AI lê o resultado", async () => {
+test("ciclo completo: pede, o Vindexial busca, responde e a Valeny AI lê o resultado", async () => {
   const env = ENV();
   const u = await usuario(env);
   await buscar(env, u.id, "android", T0);

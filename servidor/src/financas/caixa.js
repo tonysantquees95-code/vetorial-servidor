@@ -1,5 +1,5 @@
-// Valenial AI → Vyntenial. Só entram vendas PAGAS e confirmadas (pedido aguardando pagamento não entra).
-//   POST /financas/caixa   { itens: [{ ref, tipo: "entrada"|"estorno", valorCentavos, cliente, pedido, quando }] }  (a Valenial AI envia)
+// Valeny AI → Vyntenial. Só entram vendas PAGAS e confirmadas (pedido aguardando pagamento não entra).
+//   POST /financas/caixa   { itens: [{ ref, tipo: "entrada"|"estorno", valorCentavos, cliente, pedido, quando }] }  (a Valeny AI envia)
 //   GET  /financas/caixa?desde=<seq>   → { itens: [{ seq, ref, tipo, valorCentavos, cliente, pedido, data }], proximo }  (o Vyntenial busca)
 // Dinheiro em CENTAVOS; `data` é AAAA-MM-DD no fuso de Brasília. Idempotente por (usuário, ref, tipo).
 import { ErroId, validarSessao } from "../id/conta.js";
@@ -16,7 +16,7 @@ export const dataDeBrasilia = (ms) => new Date(ms - 3 * 3_600_000).toISOString()
 const SEPARADORES = new RegExp(String.fromCharCode(8232) + "|" + String.fromCharCode(8233), "g");
 const limpa = (v, max) => String(v ?? "").replace(/[\x00-\x1f]/g, " ").replace(SEPARADORES, " ").trim().slice(0, max);
 
-/** Confere um item enviado pela Valenial AI. Devolve o item limpo ou null (item inválido é ignorado, não derruba o lote). */
+/** Confere um item enviado pela Valeny AI. Devolve o item limpo ou null (item inválido é ignorado, não derruba o lote). */
 export function limparItem(it, agora = Date.now()) {
   if (!it || typeof it !== "object") return null;
   const ref = limpa(it.ref, 60);

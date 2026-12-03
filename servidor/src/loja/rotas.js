@@ -165,7 +165,7 @@ export async function tratarLoja(req, env, ctx, url, caminho) {
         const r = await conector(m[1]).trocarCodigo(env, { code, redirect: `${origem}/oauth/${m[1]}/retorno` });
         const { canal } = await conectarCanal(env, loja, m[1], r, origem);
         ctx?.waitUntil?.(sincronizarProdutos(env, canal).catch(() => {}));
-        return pagina("Conectado!", "Pode voltar para a Valenial AI. Seus produtos estão sendo importados.");
+        return pagina("Conectado!", "Pode voltar para a Valeny AI. Seus produtos estão sendo importados.");
       } catch (e) {
         return pagina("Não deu certo", e.message || "Tente de novo pelo app.");
       }

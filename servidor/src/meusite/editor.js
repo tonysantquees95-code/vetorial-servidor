@@ -1,5 +1,5 @@
 // Editor do "Meu site": logo (várias opções, personalização, PNG), conteúdo do site, fotos, prévia e publicação.
-// Página única, no mesmo visual escuro da Valenial AI; nada é montado com innerHTML (o logo entra como imagem data:).
+// Página única, no mesmo visual escuro da Valeny AI; nada é montado com innerHTML (o logo entra como imagem data:).
 import { cssBase, JS_COMUM, TEMA_ESCURO } from "../agenda/ui-comum.js";
 
 const CSS = `.abas{position:sticky;top:0;z-index:20;background:var(--fundo);display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--borda)}
@@ -30,10 +30,10 @@ var T=null,LJ="";
 function api(m,p,b){var hd={authorization:"Bearer "+T};if(LJ)hd["x-loja"]=LJ;return A.req(m,"/loja/site"+p,b,hd)}
 var E={aba:"logo",s:null,logos:[],variacao:0,esc:null,carregandoLogos:false,sujo:false,previa:null},corpo=A.$("#corpo");
 var ABAS=[["logo","Logo"],["site","Site"],["publicar","Publicar"]];
-function falha(e){if(e.status===401||!T){A.limpa(corpo);corpo.appendChild(A.h("div",{class:"aviso",text:"Abra o editor de dentro da Valenial AI (Minha loja › Meu site e logo) para entrar."}));return}A.aviso(e.message||"Erro",true)}
+function falha(e){if(e.status===401||!T){A.limpa(corpo);corpo.appendChild(A.h("div",{class:"aviso",text:"Abra o editor de dentro da Valeny AI (Minha loja › Meu site e logo) para entrar."}));return}A.aviso(e.message||"Erro",true)}
 function img(svg){return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)}
 function abas(){var n=A.limpa(A.$("#abas"));n.setAttribute("role","tablist");ABAS.forEach(function(a){n.appendChild(A.h("button",{type:"button",class:"aba"+(E.aba===a[0]?" sel":""),role:"tab","aria-selected":E.aba===a[0]?"true":"false",text:a[1],onclick:function(){E.aba=a[0];desenhar()}}))})}
-function desenhar(){abas();A.limpa(corpo);({logo:telaLogo,site:telaSite,publicar:telaPublicar})[E.aba]();corpo.appendChild(A.h("div",{class:"rodape"},["Site feito com a Valenial AI · ",A.h("b",{text:"VETORIAL TECH"})]));barra()}
+function desenhar(){abas();A.limpa(corpo);({logo:telaLogo,site:telaSite,publicar:telaPublicar})[E.aba]();corpo.appendChild(A.h("div",{class:"rodape"},["Site feito com a Valeny AI · ",A.h("b",{text:"VETORIAL TECH"})]));barra()}
 function barra(){var b=A.$("#barra");A.limpa(b);b.classList.toggle("sumir",!E.sujo);if(!E.sujo)return;
 b.appendChild(A.h("button",{type:"button",class:"bt",text:"Salvar alterações",onclick:salvar}))}
 function salvar(){var s=E.s,c=s.config;var corpoPut={nicho:c.nicho,tema:c.tema,fonte:c.fonte,cor:c.cor,slogan:c.slogan,sobre:c.sobre,endereco:c.endereco,horario:c.horario,instagram:c.instagram,secoes:c.secoes,depoimentos:c.depoimentos,logo:c.logo,publicado:c.publicado,nome:s.nome,whatsapp:s.whatsapp};

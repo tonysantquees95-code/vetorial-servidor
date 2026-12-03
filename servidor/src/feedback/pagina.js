@@ -39,7 +39,7 @@ raiz.appendChild(A.h("div",{class:"pergunta"},[A.h("h3",{text:"3. O que mais cha
 raiz.appendChild(A.h("div",{class:"pergunta"},[A.h("h3",{text:"4. Como você conheceu a Vetorial?"}),opcoes(D.como,R.como_conheceu,function(k){R.como_conheceu=k;desenhar()})]));
 raiz.appendChild(A.h("div",{class:"pergunta"},[A.h("h3",{text:"5. Você indicaria para um amigo?"}),opcoes(D.indicaria,R.indicaria,function(k){R.indicaria=k;desenhar()})]));
 var f=A.h("textarea",{maxlength:"600",oninput:function(){R.falta=f.value}});f.value=R.falta;raiz.appendChild(A.h("div",{class:"pergunta"},[A.campo("6. O que está faltando ou não funcionou bem? (opcional)",f)]));
-var p=A.h("textarea",{maxlength:"600",oninput:function(){R.por_que=p.value}});p.value=R.por_que;raiz.appendChild(A.h("div",{class:"pergunta"},[A.campo("7. Por que você quis testar a Valenial AI? (opcional)",p)]))}
+var p=A.h("textarea",{maxlength:"600",oninput:function(){R.por_que=p.value}});p.value=R.por_que;raiz.appendChild(A.h("div",{class:"pergunta"},[A.campo("7. Por que você quis testar a Valeny AI? (opcional)",p)]))}
 function enviar(){if(E.enviando)return;E.erro="";var corpo={app:D.app,versao:D.versao,plataforma:D.plataforma,site:(A.$("#hp")||{}).value||""};
 if(E.aba==="msg"){corpo.tipo=E.tipo;corpo.texto=E.texto;corpo.contato=E.contato;if(E.texto.trim().length<5){E.erro=E.tipo==="problema"?"Conte o que aconteceu, em poucas palavras.":"Escreva um pouquinho mais.";return desenhar()}}
 else{corpo.tipo="pesquisa";corpo.nota=E.nota;corpo.respostas=E.r;if(!E.nota&&!E.r.ajuda&&!E.r.como_conheceu&&!E.r.indicaria&&!E.r.chamou.length&&!E.r.falta&&!E.r.por_que){E.erro="Responda pelo menos uma pergunta.";return desenhar()}}

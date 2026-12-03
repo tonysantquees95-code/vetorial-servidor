@@ -65,7 +65,7 @@ test("feedback: página escapa os parâmetros e usa a cor do app", async () => {
   assert.ok(h.includes("Vortexial") && h.includes("#8E6CEF"));
   assert.ok(!h.includes('1.2"</script>'));
   assert.ok(r.headers.get("content-security-policy").includes("default-src 'none'"));
-  assert.ok(paginaDeFeedback({ app: "nada", cor: "ZZZZZZ" }).includes("Valenial AI"));
+  assert.ok(paginaDeFeedback({ app: "nada", cor: "ZZZZZZ" }).includes("Valeny AI"));
 });
 const env0 = () => mk();
 

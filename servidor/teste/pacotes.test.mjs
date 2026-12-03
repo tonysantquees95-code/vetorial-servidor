@@ -8,7 +8,7 @@ process.removeAllListeners("warning");
 const DIA = 86_400_000;
 const mk = () => ({ DB: bancoDeTeste(), CHAVE_COFRE: "chave-de-teste-bem-longa-123", MERCADOPAGO_ACCESS_TOKEN: "TEST-x" });
 
-test("preços dos pacotes e pacote desconhecido vira Valenial AI", () => {
+test("preços dos pacotes e pacote desconhecido vira Valeny AI", () => {
   assert.equal(PACOTES.venus.centavos, 4990);
   assert.equal(PACOTES.venus_vindex.centavos, 6990);
   assert.equal(PACOTES.venus_vortex.centavos, 7000);
@@ -53,7 +53,7 @@ test("cobrança recorrente usa o valor do pacote e guarda o pacote no pagamento"
   assert.deepEqual(e.apps, { vindex: true, vortex: true, vyntem: true });
 });
 
-test("plano anual: R$ 499 por 365 dias, só para a Valenial AI, sem renovar sozinho", async () => {
+test("plano anual: R$ 499 por 365 dias, só para a Valeny AI, sem renovar sozinho", async () => {
   const env = mk();
   const l = await registrarLoja(env, { nome: "Loja anual" });
   const loja = await env.DB.prepare("SELECT * FROM lojas WHERE id = ?").bind(l.id).first();
@@ -62,7 +62,7 @@ test("plano anual: R$ 499 por 365 dias, só para a Valenial AI, sem renovar sozi
   globalThis.fetch = async (url, op) => { corpos.push({ url, corpo: JSON.parse(op.body) }); return new Response(JSON.stringify({ init_point: "https://mp.exemplo/pagar" }), { status: 201 }); };
   try {
     assert.equal(ANUAL.centavos, 49900);
-    await assert.rejects(() => iniciarCobranca(env, loja, "mercadopago", "https://v.test", Date.now(), "completo", "", "anual"), /só para a Valenial AI/);
+    await assert.rejects(() => iniciarCobranca(env, loja, "mercadopago", "https://v.test", Date.now(), "completo", "", "anual"), /só para a Valeny AI/);
     const c = await iniciarCobranca(env, loja, "mercadopago", "https://v.test", Date.now(), "venus", "", "anual");
     assert.ok(c.id.startsWith("anu_"));
     assert.equal(c.valorCentavos, 49900);
@@ -105,7 +105,7 @@ test("atualização: escolhe a maior versão certa de cada app", () => {
 });
 
 import { acessoLiberado } from "../src/loja/lojas.js";
-test("Vortexial e Vindexial vendidos sozinhos: liberam só o app, não a Valenial AI", () => {
+test("Vortexial e Vindexial vendidos sozinhos: liberam só o app, não a Valeny AI", () => {
   const agora = 1_800_000_000_000;
   assert.equal(PACOTES.vortex.centavos, 2490);
   assert.equal(PACOTES.vindex_vortex.centavos, 5000);
@@ -183,7 +183,7 @@ test("promoção de lançamento: suíte a R$ 49,90 com 6 cobranças, preço trav
     // o estado mostra o preço de promoção e o preço cheio
     const e = await estadoDaAssinatura(env, loja, dentro);
     assert.equal(e.promocao.meses, 6);
-    assert.deepEqual(e.pacotes.find((p) => p.chave === "venus_vindex"), { chave: "venus_vindex", nome: "Valenial AI + Vindexial", precoCentavos: 4990, precoCheioCentavos: 6990, promocao: true });
+    assert.deepEqual(e.pacotes.find((p) => p.chave === "venus_vindex"), { chave: "venus_vindex", nome: "Valeny AI + Vindexial", precoCentavos: 4990, precoCheioCentavos: 6990, promocao: true });
     // pagou durante a promoção: depois do fim, o preço continua 49,90 por 6 meses
     await confirmarPagamento(env, c.id, 4990, "m1", dentro);
     const depois = fim + 20 * DIA;

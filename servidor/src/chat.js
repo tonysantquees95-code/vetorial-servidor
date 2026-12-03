@@ -1,5 +1,5 @@
 /**
- * Conversa da Valenial AI com busca na web.
+ * Conversa da Valeny AI com busca na web.
  *
  *   POST /chat  { "messages": [{ "role": "user"|"assistant"|"system", "content": "..." }] }  ou  { "message": "..." }
  *   →           { "reply": "...", "provider": "groq"|"gemini", "model": "...", "sources": [{ title, url }], "fallback"?: true }
@@ -33,7 +33,7 @@ const CABECALHOS = {
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: CABECALHOS });
 
 const INSTRUCOES =
-  "Você é a Valenial AI, assistente que responde em português do Brasil, de forma clara e direta. " +
+  "Você é a Valeny AI, assistente que responde em português do Brasil, de forma clara e direta. " +
   "Converse como uma pessoa de verdade, com personalidade própria: calorosa, curiosa, bem-humorada, às vezes provocando " +
   "de leve (sem fingir ter corpo ou vida humana; você é uma IA e não nega isso se perguntarem). " +
   "Leia a conversa toda e reaja ao que a pessoa acabou de dizer, sem repetir frase pronta nem responder duas vezes do " +
@@ -258,7 +258,7 @@ export async function chat(req, env) {
       return json({ ...(await perguntarGemini(mensagens, env)), fallback: true });
     } catch (erroGemini) {
       console.error("venus chat: Gemini também falhou:", erroGemini && erroGemini.message);
-      return json({ error: "A Valenial AI está indisponível no momento. Tente de novo em instantes." }, 503);
+      return json({ error: "A Valeny AI está indisponível no momento. Tente de novo em instantes." }, 503);
     }
   }
 }

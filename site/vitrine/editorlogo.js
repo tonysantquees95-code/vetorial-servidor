@@ -1,4 +1,4 @@
-// Editor de logo da Valenial AI Vitrine: fonte, ícone (com busca), layout, cores e neon. Janela única, usada no assistente e na aba Logo.
+// Editor de logo da Valeny AI Vitrine: fonte, ícone (com busca), layout, cores e neon. Janela única, usada no assistente e na aba Logo.
 // O desenho sempre vem do servidor (SVG pronto) e entra só como imagem; aqui nunca montamos SVG nem HTML a partir de dados.
 (() => {
   const iniciar = () => {
@@ -6,7 +6,7 @@
     let opcoes = null, urlAtual = "";
     const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
     const imgDeSvg = (svg) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-    const aviso = { 403: "O efeito neon é só para quem tem assinatura da Valenial AI." };
+    const aviso = { 403: "O efeito neon é só para quem tem assinatura da Valeny AI." };
 
     async function carregarOpcoes() {
       if (opcoes) return opcoes;
@@ -16,15 +16,15 @@
       return opcoes;
     }
 
-    /** Janelinha "Assine a Valenial AI" (chamariz): vale para qualquer recurso de assinatura. */
+    /** Janelinha "Assine a Valeny AI" (chamariz): vale para qualquer recurso de assinatura. */
     function convidarAssinar({ recurso = "Este recurso", aoEntrar } = {}) {
       if (document.getElementById("fr-assine")) return;
-      const fundo = el("div", "fr-janela"); fundo.id = "fr-assine"; fundo.style.zIndex = "70"; fundo.setAttribute("role", "dialog"); fundo.setAttribute("aria-modal", "true"); fundo.setAttribute("aria-label", "Assine a Valenial AI");
+      const fundo = el("div", "fr-janela"); fundo.id = "fr-assine"; fundo.style.zIndex = "70"; fundo.setAttribute("role", "dialog"); fundo.setAttribute("aria-modal", "true"); fundo.setAttribute("aria-label", "Assine a Valeny AI");
       const caixa = el("div", "fr-caixa");
-      caixa.append(el("h3", "", "Assine a Valenial AI e libere tudo"));
-      caixa.append(el("p", "", `${recurso} é um recurso para assinantes da Valenial AI.`));
+      caixa.append(el("h3", "", "Assine a Valeny AI e libere tudo"));
+      caixa.append(el("p", "", `${recurso} é um recurso para assinantes da Valeny AI.`));
       const ul = el("ul", "fr-assine-lista");
-      for (const t of ["Todos os logos, formatos de página e temas", "Efeito neon e cores livres no logo", "Mais fotos e serviços no site", "Sem a marca “Feito com a Valenial AI Vitrine”", "E ainda agenda, estoque, vendas e assistente na Valenial AI"]) ul.append(el("li", "", t));
+      for (const t of ["Todos os logos, formatos de página e temas", "Efeito neon e cores livres no logo", "Mais fotos e serviços no site", "Sem a marca “Feito com a Valeny AI Vitrine”", "E ainda agenda, estoque, vendas e assistente na Valeny AI"]) ul.append(el("li", "", t));
       caixa.append(ul);
       const linha = el("div", "fr-linha"); const ver = el("a", "btn", "Ver planos"); ver.href = "../#preco";
       const jaAssino = el("button", "btn sec", "Já assino, entrar"); jaAssino.type = "button";
@@ -125,7 +125,7 @@
         lNeon.textContent = "";
         opcao(lNeon, "Sem neon", !e.neon.ativo, () => { e.neon.ativo = false; pintaNeon(); agendar(); });
         const b = opcao(lNeon, assinante ? "Com neon" : "Com neon (assinatura)", e.neon.ativo, () => { e.neon.ativo = true; pintaNeon(); agendar(); });
-        b.title = assinante ? "" : "O neon é um recurso da assinatura da Valenial AI; você pode ver na prévia, mas não usar no plano grátis.";
+        b.title = assinante ? "" : "O neon é um recurso da assinatura da Valeny AI; você pode ver na prévia, mas não usar no plano grátis.";
         if (e.neon.ativo) {
           const l = el("label", "fr-ed-cor"); l.append(el("span", "", "Cor do brilho"));
           const c = el("input"); c.type = "color"; c.value = /^#[0-9a-f]{6}$/i.test(e.neon.cor) ? e.neon.cor.toLowerCase() : "#ff2bd6";
@@ -145,7 +145,7 @@
           const c = await r.json();
           if (ultimo !== pedido || !c.svg) return;
           im.src = imgDeSvg(c.svg);
-          msg.textContent = e.neon.ativo && !assinante ? "Prévia com neon. Para usar o neon é preciso ter a assinatura da Valenial AI." : "";
+          msg.textContent = e.neon.ativo && !assinante ? "Prévia com neon. Para usar o neon é preciso ter a assinatura da Valeny AI." : "";
         } catch { msg.textContent = "Sem conexão para atualizar a prévia."; }
       }
       function agendar() { clearTimeout(tempo); tempo = setTimeout(desenhar, 180); }

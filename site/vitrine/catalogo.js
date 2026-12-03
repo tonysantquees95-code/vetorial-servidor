@@ -1,4 +1,4 @@
-// Aba "Catálogo" da Valenial AI Vitrine: monta o catálogo, mostra a prévia ao vivo e publica (Vetorial ID só ao publicar).
+// Aba "Catálogo" da Valeny AI Vitrine: monta o catálogo, mostra a prévia ao vivo e publica (Vetorial ID só ao publicar).
 (() => {
   const arrancar = () => {
     const FR = window.FR, { $, dizer } = FR, API = FR.API;

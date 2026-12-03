@@ -1,5 +1,5 @@
 // Os ícones da suíte no site vêm direto do repositório de cada app: se o ícone mudar no app (Vindexial ou Vortexial),
-// o site passa a mostrar o novo sozinho, sem copiar arquivo. A Valenial AI usa o arquivo do próprio site.
+// o site passa a mostrar o novo sozinho, sem copiar arquivo. A Valeny AI usa o arquivo do próprio site.
 //   GET /icone/vindex.png | /icone/vortex.png | /icone/venus.png | /icone/velox.png | /icone/voxix.png
 import { comPrazo } from "./prazo.js";
 const FONTES = {

@@ -56,7 +56,7 @@ function moldura(titulo, descricao, cor, corpo, extraHead = "") {
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(titulo)}</title><meta name="description" content="${esc(descricao).slice(0, 160)}"><meta property="og:title" content="${esc(titulo)}"><meta name="theme-color" content="#070a1c">
 ${extraHead}<style>${CSS(corValida(cor))}</style></head><body>${corpo}
-<div class="rodape">Feito com a Valenial AI · <b>VETORIAL TECH</b></div></body></html>`;
+<div class="rodape">Feito com a Valeny AI · <b>VETORIAL TECH</b></div></body></html>`;
 }
 
 function linkWhats(loja, texto) {

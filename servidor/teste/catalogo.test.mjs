@@ -67,7 +67,7 @@ test("publicar: cria, mostra a página pública, conta visita, serve a foto e at
   const pag = await chamar(env, "GET", "/c/loja-da-ana");
   assert.equal(pag.status, 200); assert.match(pag.headers.get("content-security-policy"), /script-src 'self'/);
   const html = await pag.text();
-  assert.ok(html.includes("Vestido azul") && html.includes("Valenial AI Vitrine</a>") && html.includes(`/c/loja-da-ana/f/${c.produtos[0].foto}`));
+  assert.ok(html.includes("Vestido azul") && html.includes("Valeny AI Vitrine</a>") && html.includes(`/c/loja-da-ana/f/${c.produtos[0].foto}`));
   const foto = await chamar(env, "GET", `/c/loja-da-ana/f/${c.produtos[0].foto}`);
   assert.equal(foto.status, 200); assert.equal(foto.headers.get("content-type"), "image/jpeg");
   assert.equal((await chamar(env, "GET", "/c/nao-existe-mesmo")).status, 404);
@@ -102,7 +102,7 @@ test("endereço repetido ganha um sufixo; tema com assinatura é 403; limite de 
   assert.equal((await chamar(env, "POST", "/catalogo", { token: a.token, corpo: base({ produtos: muitos }) })).status, 400);
 });
 
-test("plano pago: temas bloqueados, até 60 produtos e sem a marca da Valenial AI", async () => {
+test("plano pago: temas bloqueados, até 60 produtos e sem a marca da Valeny AI", async () => {
   const env = ENV();
   const u = await usuario(env);
   const agora = Date.now();
@@ -111,5 +111,5 @@ test("plano pago: temas bloqueados, até 60 produtos e sem a marca da Valenial A
   const r = await chamar(env, "POST", "/catalogo", { token: u.token, corpo: base({ tema: "boutique", produtos: muitos }) });
   assert.equal(r.status, 200);
   const j = await r.json(); assert.equal(j.assinante, true); assert.equal(j.catalogo.produtos.length, 30);
-  assert.ok(!(await (await chamar(env, "GET", `/c/${j.catalogo.slug}`)).text()).includes("Valenial AI Vitrine</a>"));
+  assert.ok(!(await (await chamar(env, "GET", `/c/${j.catalogo.slug}`)).text()).includes("Valeny AI Vitrine</a>"));
 });

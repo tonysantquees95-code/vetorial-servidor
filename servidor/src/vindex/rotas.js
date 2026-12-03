@@ -1,4 +1,4 @@
-// Ponte Valenial AI ↔ Vindexial. A Valenial AI (voz) pede uma ação; o Vindexial aberto no aparelho do usuário busca, executa e devolve o resultado.
+// Ponte Valeny AI ↔ Vindexial. A Valeny AI (voz) pede uma ação; o Vindexial aberto no aparelho do usuário busca, executa e devolve o resultado.
 // Só existem ações da lista abaixo: nenhum caminho de arquivo ou comando livre passa por aqui.
 import { ErroLoja } from "../loja/lojas.js";
 import { aleatorio } from "../loja/cripto.js";

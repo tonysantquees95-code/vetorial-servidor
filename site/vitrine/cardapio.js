@@ -1,4 +1,4 @@
-// Aba "Cardápio" da Valenial AI Vitrine: a pessoa manda foto(s) ou PDF, a IA lê os itens e eles caem no editor do Catálogo para conferir e publicar.
+// Aba "Cardápio" da Valeny AI Vitrine: a pessoa manda foto(s) ou PDF, a IA lê os itens e eles caem no editor do Catálogo para conferir e publicar.
 // O Vetorial ID só é pedido na hora de ler (a leitura por IA tem custo e limite diário). Nada do que vem do servidor entra como HTML.
 (() => {
   const arrancar = () => {
@@ -90,7 +90,7 @@
     async function ler() {
       aviso("");
       if (!arquivos.length) return;
-      if (!FR.lerToken()) return FR.pedirEntrada(ler, "", "Sua loja está quase saindo! Entre com o seu Vetorial ID para a Valenial AI ler o cardápio. É grátis, e uma conta só serve para todos os nossos apps.");
+      if (!FR.lerToken()) return FR.pedirEntrada(ler, "", "Sua loja está quase saindo! Entre com o seu Vetorial ID para a Valeny AI ler o cardápio. É grátis, e uma conta só serve para todos os nossos apps.");
       ctl = new AbortController(); lendo(true);
       try {
         const r = await fetch(FR.API + "/catalogo/cardapio/ler", { method: "POST", signal: ctl.signal, headers: { "content-type": "application/json", authorization: `Bearer ${FR.lerToken()}` }, body: JSON.stringify({ arquivos: arquivos.map((a) => ({ mime: a.mime, dados: a.dados })) }) });

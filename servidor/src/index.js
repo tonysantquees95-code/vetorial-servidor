@@ -1,5 +1,5 @@
 /**
- * Servidor da Valenial AI (Cloudflare Workers + D1).
+ * Servidor da Valeny AI (Cloudflare Workers + D1).
  *
  *   GET  /saude                          → está no ar?
  *   GET  /atualizacao?app=venus|windows|robo|vindex-android|vindex-windows|vortex-android|vortex-windows|velox-android|velox-windows → versão mais nova {numero, tag, notas, tamanho, sha256, url}; &baixar=1 redireciona ao APK

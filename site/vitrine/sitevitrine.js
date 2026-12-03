@@ -1,4 +1,4 @@
-// "Criar meu site" da Valenial AI Vitrine: assistente em 6 passos (negócio, logo, formato, conteúdo, publicar, kit).
+// "Criar meu site" da Valeny AI Vitrine: assistente em 6 passos (negócio, logo, formato, conteúdo, publicar, kit).
 // Prévia ao vivo ao lado; o Vetorial ID só é pedido ao publicar. Tudo entra na página como texto (textContent).
 (() => {
   const arrancar = () => {

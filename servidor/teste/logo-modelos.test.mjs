@@ -49,7 +49,7 @@ test("vitrine pública: lista sem a receita; prévia dos bloqueados leva marca d
   assert.deepEqual(Object.keys(lista.modelos[0]).sort(), ["categoria", "gratis", "id", "nome"]);
   const l = await (await chamar(env, "GET", `/ferramentas/logo/previa?modelo=${livre()}&nome=Ana`)).text();
   const t = await (await chamar(env, "GET", `/ferramentas/logo/previa?modelo=${trancado()}&nome=Ana`)).text();
-  assert.ok(!l.includes("VÊNUS")); assert.ok(t.includes("VÊNUS"));
+  assert.ok(!l.includes("VALENY")); assert.ok(t.includes("VALENY"));
   assert.equal((await chamar(env, "GET", "/ferramentas/logo/previa?modelo=nao-existe")).status, 404);
 });
 
@@ -63,7 +63,7 @@ test("plano grátis: cria modelo livre 2 vezes por dia, o terceiro é barrado e 
   const u = await usuario(env);
   const novo = () => chamar(env, "POST", "/ferramentas/logo", { token: u.token, corpo: { modelo: livre(), nome: "Loja da Ana" } });
   const a = await novo(); assert.equal(a.status, 200);
-  const corpo = await a.json(); assert.match(corpo.svg, /^<svg/); assert.ok(!corpo.svg.includes("VÊNUS")); assert.equal(corpo.restantes, 1);
+  const corpo = await a.json(); assert.match(corpo.svg, /^<svg/); assert.ok(!corpo.svg.includes("VALENY")); assert.equal(corpo.restantes, 1);
   const bloq = await chamar(env, "POST", "/ferramentas/logo", { token: u.token, corpo: { modelo: trancado(), nome: "Loja da Ana" } });
   assert.equal(bloq.status, 403); assert.equal((await bloq.json()).codigo, "assinatura");
   assert.equal((await novo()).status, 200);
@@ -85,7 +85,7 @@ test("plano pago: todos os modelos, sem limite e sem marca d'água", async () =>
   await env.DB.prepare("UPDATE lojas SET ativo_ate = ?, trial_fim = ? WHERE id = ?").bind(agora + 30 * 86_400_000, agora - 86_400_000, u.usuario.loja).run();
   for (let i = 0; i < 5; i++) {
     const r = await chamar(env, "POST", "/ferramentas/logo", { token: u.token, corpo: { modelo: trancado(), nome: "Loja da Ana" } });
-    assert.equal(r.status, 200); const c = await r.json(); assert.ok(!c.svg.includes("VÊNUS"));
+    assert.equal(r.status, 200); const c = await r.json(); assert.ok(!c.svg.includes("VALENY"));
   }
   const s = await (await chamar(env, "GET", "/ferramentas/logo/situacao", { token: u.token })).json();
   assert.equal(s.assinante, true); assert.equal(s.restantes, null);

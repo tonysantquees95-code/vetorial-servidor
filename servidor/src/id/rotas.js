@@ -61,7 +61,7 @@ export async function tratarId(req, env, url, caminho) {
       const t = tokenDoPedido(req);
       if (/^vl_[a-f0-9]{48}$/.test(t)) {
         const { lojaDoPedido } = await import("../loja/lojas.js");
-        lojaExistente = await lojaDoPedido(env, req); // quem já usa a Valenial AI liga a loja atual à conta
+        lojaExistente = await lojaDoPedido(env, req); // quem já usa a Valeny AI liga a loja atual à conta
       }
       // Senha de 6 números + pergunta secreta são obrigatórias no cadastro (recuperar a senha sem e-mail).
       if (d.recuperacao) conferirRecuperacao(d.recuperacao);

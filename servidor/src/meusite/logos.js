@@ -74,7 +74,7 @@ const petalas = [0, 1, 2, 3, 4].map((i) => {
   return `<circle cx="${f(32 + 14 * Math.cos(a))}" cy="${f(32 + 14 * Math.sin(a))}" r="9"/>`;
 }).join("");
 
-/** Símbolos num quadro de 64×64, traço fino arredondado (o mesmo estilo dos ícones da Valenial AI). `nichos`: onde combinam. */
+/** Símbolos num quadro de 64×64, traço fino arredondado (o mesmo estilo dos ícones da Valeny AI). `nichos`: onde combinam. */
 export const SIMBOLOS = {
   tesoura: { nome: "Tesoura", nichos: ["salao", "barbearia"], d: '<path d="M24 43 L44 8 M40 43 L20 8"/><circle cx="20" cy="50" r="7"/><circle cx="44" cy="50" r="7"/>' },
   poste: { nome: "Poste de barbeiro", nichos: ["barbearia"], d: '<rect x="22" y="14" width="20" height="40" rx="4"/><rect x="19" y="8" width="26" height="8" rx="3"/><rect x="19" y="52" width="26" height="8" rx="3"/><path d="M22 28 L42 18 M22 40 L42 30 M22 52 L42 42"/>' },

@@ -68,7 +68,7 @@ export async function tratarVortex(req, env, url, caminho, agora = Date.now()) {
       const corpo = await req.json().catch(() => ({}));
       return json(await perfilJogo(env, corpo));
     }
-    // ponte de voz Valenial AI ↔ Vortexial
+    // ponte de voz Valeny AI ↔ Vortexial
     if (caminho === "/vortex/presenca" && req.method === "GET") return json(await vortexOnline(env, ctx.usuario.id, agora));
     if (caminho === "/vortex/pedidos" && req.method === "POST") {
       const d = await req.json().catch(() => ({}));

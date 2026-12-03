@@ -25,7 +25,7 @@ h1{margin:0 0 6px;font-size:26px;line-height:1.2;overflow-wrap:anywhere}p{margin
 .b.f{background:${cor};color:#fff}.rod{margin-top:20px;font-size:13px;color:${t.suave}}.rod a{color:inherit}</style></head><body>
 <main class="cartao">${logo}<h1>${esc(s.nome)}</h1>${c.slogan ? `<p>${esc(c.slogan)}</p>` : ""}${c.endereco ? `<p class="hor">${esc(c.endereco)}${s.cidade ? `, ${esc(s.cidade)}` : ""}</p>` : ""}${c.horario ? `<p class="hor">${esc(c.horario)}</p>` : ""}
 <div class="bs">${botao(wa, "Chamar no WhatsApp", true)}${ig ? botao(`https://instagram.com/${ig}`, `Instagram @${ig}`) : ""}${botao(base, "Ver o site")}${mapa ? botao(mapa, "Como chegar") : ""}${botao(`${base}/contato.vcf`, "Salvar contato")}</div>
-${marca ? `<p class="rod">Feito com a <a href="https://vetorialtech.com/vitrine/">Valenial AI Vitrine</a></p>` : ""}</main></body></html>`;
+${marca ? `<p class="rod">Feito com a <a href="https://vetorialtech.com/vitrine/">Valeny AI Vitrine</a></p>` : ""}</main></body></html>`;
 }
 
 const vlinha = (t) => String(t ?? "").replace(/[\r\n]+/g, " ").replace(/([,;\\])/g, "\\$1");

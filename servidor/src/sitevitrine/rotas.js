@@ -1,4 +1,4 @@
-// Site grátis da Valenial AI Vitrine: página pública /w/<nome>, fotos, logo e edição (Vetorial ID só ao publicar).
+// Site grátis da Valeny AI Vitrine: página pública /w/<nome>, fotos, logo e edição (Vetorial ID só ao publicar).
 // Reaproveita o gerador do "Meu site" (meusite/site.js): HTML puro, sem JavaScript, tudo escapado.
 import { ErroId, validarSessao } from "../id/conta.js";
 import { semLimite } from "../pdf/uso.js";
@@ -47,13 +47,13 @@ export function normalizarSiteVitrine(d = {}, { assinante = false } = {}) {
   const cfg = normalizarSite({ nicho, layout: layout.id, tema: d.tema, fonte: d.fonte, cor: d.cor, slogan: d.slogan, sobre: d.sobre, endereco: d.endereco, horario: d.horario, instagram: d.instagram, depoimentos: assinante ? d.depoimentos : (Array.isArray(d.depoimentos) ? d.depoimentos.slice(0, 2) : []), publicado: true, logo: null }, { ...siteInicial(nicho), tema: "creme" });
   cfg.secoes = [...layout.ordem, ...["servicos", "produtos", "sobre", "equipe", "galeria", "depoimentos", "contato"].filter((id) => !layout.ordem.includes(id))].map((id) => ({ id, ativa: layout.ordem.includes(id) }));
   const servicos = (Array.isArray(d.servicos) ? d.servicos : []).map((x) => ({ nome: linha(x?.nome, 50), descricao: linha(x?.descricao, 120), preco_centavos: centavos(x?.preco) })).filter((x) => x.nome);
-  if (servicos.length > lim.servicos) erros.push(`No plano grátis são até ${lim.servicos} serviços. Assine a Valenial AI para ter até ${LIMITES.pago.servicos}.`);
+  if (servicos.length > lim.servicos) erros.push(`No plano grátis são até ${lim.servicos} serviços. Assine a Valeny AI para ter até ${LIMITES.pago.servicos}.`);
   const fotos = [];
   for (const f of Array.isArray(d.fotos) ? d.fotos : []) {
     if (f?.fotoNova) { const b = fotoValida(f.fotoNova); if (!b) erros.push("Uma das fotos não é um JPEG válido ou ficou pesada demais."); else fotos.push({ nova: b }); }
     else if (typeof f?.foto === "string" && /^[a-z0-9]{8,24}$/.test(f.foto)) fotos.push({ id: f.foto });
   }
-  if (fotos.length > lim.fotos) erros.push(`No plano grátis são até ${lim.fotos} fotos. Assine a Valenial AI para ter até ${LIMITES.pago.fotos}.`);
+  if (fotos.length > lim.fotos) erros.push(`No plano grátis são até ${lim.fotos} fotos. Assine a Valeny AI para ter até ${LIMITES.pago.fotos}.`);
   const logoModelo = modeloPorId(String(d.logoModelo || "")) ? String(d.logoModelo) : "";
   // logo montado no editor: a espec inteira é validada aqui; nunca se aceita SVG de fora
   const logoEspec = d.logoEspec && typeof d.logoEspec === "object" ? normalizarEspec(d.logoEspec) : null;
@@ -127,11 +127,11 @@ export async function tratarSiteVitrine(req, env, url, caminho) {
       const corpo = await req.json().catch(() => ({}));
       const { erros, valor } = normalizarSiteVitrine(corpo, { assinante });
       if (erros.length) return json({ error: erros[0], erros, ...situacao }, 400);
-      if (!TEMAS_GRATIS.includes(valor.cfg.tema) && !assinante) return json({ error: "Este tema é só para quem tem assinatura da Valenial AI.", codigo: "assinatura", ...situacao }, 403);
-      if (!LAYOUTS.find((l) => l.id === valor.cfg.layout)?.gratis && !assinante) return json({ error: "Este formato de página é só para quem tem assinatura da Valenial AI.", codigo: "assinatura", ...situacao }, 403);
+      if (!TEMAS_GRATIS.includes(valor.cfg.tema) && !assinante) return json({ error: "Este tema é só para quem tem assinatura da Valeny AI.", codigo: "assinatura", ...situacao }, 403);
+      if (!LAYOUTS.find((l) => l.id === valor.cfg.layout)?.gratis && !assinante) return json({ error: "Este formato de página é só para quem tem assinatura da Valeny AI.", codigo: "assinatura", ...situacao }, 403);
       const mod = valor.logoModelo && modeloPorId(valor.logoModelo);
-      if (mod && !mod.gratis && !assinante) return json({ error: "Este logo é só para quem tem assinatura da Valenial AI.", codigo: "assinatura", ...situacao }, 403);
-      if (valor.logoEspec?.neon?.ativo && !assinante) return json({ error: "O efeito neon no logo é só para quem tem assinatura da Valenial AI.", codigo: "assinatura", ...situacao }, 403);
+      if (mod && !mod.gratis && !assinante) return json({ error: "Este logo é só para quem tem assinatura da Valeny AI.", codigo: "assinatura", ...situacao }, 403);
+      if (valor.logoEspec?.neon?.ativo && !assinante) return json({ error: "O efeito neon no logo é só para quem tem assinatura da Valeny AI.", codigo: "assinatura", ...situacao }, 403);
       const agora = Date.now();
       let l = await meu(), id = l?.id;
       if (!l) {
