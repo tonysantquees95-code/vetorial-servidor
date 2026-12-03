@@ -18,7 +18,7 @@ export async function tratarServico(req, env, loja, url, caminho, { corpoJson, e
   // ----- marketing
   if (caminho === "/marketing/fila" && req.method === "GET") {
     const { results } = await env.DB.prepare(
-      "SELECT f.*, p.nome AS produto_nome, p.imagem FROM fila_posts f LEFT JOIN produtos p ON p.id = f.produto WHERE f.loja = ? ORDER BY f.id DESC LIMIT 100").bind(loja.id).all();
+      "SELECT f.*, p.nome AS produto_nome, COALESCE(NULLIF(f.imagem, ''), p.imagem) AS imagem FROM fila_posts f LEFT JOIN produtos p ON p.id = f.produto WHERE f.loja = ? ORDER BY f.id DESC LIMIT 100").bind(loja.id).all();
     return json({ fila: results.map(darForma) });
   }
   if (caminho === "/marketing/sugestoes" && req.method === "POST") {

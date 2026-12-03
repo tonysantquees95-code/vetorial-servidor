@@ -5,7 +5,7 @@ import { semLimite } from "../pdf/uso.js";
 import { svgQr } from "../loja/qr.js";
 
 export const LIMITE_LINKS_POR_DIA = 20;
-const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization,content-type", "access-control-allow-methods": "GET,POST,DELETE,OPTIONS" };
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization,content-type,x-loja", "access-control-allow-methods": "GET,POST,DELETE,OPTIONS" };
 const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...CORS } });
 export const ehRotaDeLinks = (c) => /^\/l\/[a-z0-9]{4,12}$/.test(c) || c === "/links" || c.startsWith("/links/") || c === "/ferramentas/qr";
 
