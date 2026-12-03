@@ -11,6 +11,7 @@ export const POR_USUARIO = [
   "voxix_perfis", "voxix_bloqueios", "voxix_uso", "voxix_membros", "voxix_expulsos", "voxix_limpezas", "voxix_jogando", "voxix_jogos",
   "voxix_conquistas", "voxix_apelidos_reservados",
   "pdf_uso", "panfleto_uso", "logo_uso", "cardapio_uso", "caixa_entradas", "links_curtos", "catalogos", "sites_vitrine", "sites_criados", "sites_criados_fotos",
+  "escalas", "escala_acessos",
 ];
 /** pagamentos fica de propósito (registro financeiro). */
 export const POR_LOJA = [

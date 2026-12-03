@@ -29,5 +29,6 @@
     "trecho": "",
     "motivo": "tela do criador: HTML montado com textos fixos; tudo que vem da pessoa ou do servidor passa por esc() ou por lista fechada, e a página tem CSP sem script solto"
   },
-  {"regra": "html", "arquivo": "site/escala/app.js", "trecho": "", "motivo": "Escala Inteligente: telas montadas no navegador; todo nome e texto digitado ou importado passa por esc()"}
+  {"regra": "html", "arquivo": "site/escala/app.js", "trecho": "", "motivo": "Escala Inteligente: telas montadas no navegador; todo nome e texto digitado ou importado passa por esc()"},
+  {"regra": "html", "arquivo": "site/escala/conta.js", "trecho": "", "motivo": "Escala Inteligente: nomes e textos vindos do servidor passam por esc(); datas e horários são validados por expressão no servidor antes de serem guardados"}
 ]

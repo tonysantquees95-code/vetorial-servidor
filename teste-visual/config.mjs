@@ -510,6 +510,15 @@ export default {
       for (const h of ["./", "vyntenial.html", "vindexial.html", "vixial.html#pro", "criar/", "pdf/"]) if ((await p.locator(`main a[href="${h}"]`).count()) < 1) throw new Error("a página Enterprises não leva a " + h);
       if ((await p.locator('main a[href="vortexial.html"]').count()) !== 0) throw new Error("produto gamer apareceu na área Enterprises");
     }],
+    ["escala-entrada", "escala/", async (p) => {
+      if (!(await p.locator('[data-papel="colab"][aria-pressed="true"]').count())) throw new Error("a Escala deveria abrir em Colaborador");
+      await p.locator('[data-papel="coord"]').click();
+      if (!(await p.locator("#b-vid").isVisible())) throw new Error("falta entrar com o Vetorial ID");
+    }],
+    ["escala-link-da-equipe", "escala/?e=abc123", async (p) => {
+      if (await p.locator('[name="codigo"]').isVisible()) throw new Error("pelo link da equipe o código não precisa aparecer");
+      if (!(await p.locator('#f-entrar button').isVisible())) throw new Error("falta o botão Entrar");
+    }],
     ["gratis-escolha", "gratis.html", async (p) => {
       await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("v")));
       for (const h of ["pdf/"]) if (!(await p.locator(`main a[href="${h}"]`).first().isVisible())) throw new Error("a página Grátis não oferece " + h);

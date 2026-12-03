@@ -77,3 +77,9 @@
 - Pós-venda da cortesia (`servidor/src/dev/acompanhamento.js`, sem migração nova): `PASSOS` (dia 1, 7 e 50, 9h de Brasília) viram aviso `acompanhamento` no cron (chave `acomp:<cortesia>:<dia>`, atraso máximo de 3 dias; dia 50 não sai para quem já pagou; retirar a cortesia encerra os lembretes). O e-mail vai no `detalhe`, que é por onde `apagarConta` limpa o aviso. `GET /dev/usuarios` devolve `liberacao {inicio, fim, mensagens}`. O texto das mensagens é o mesmo do roteiro de vendas. Só lembra: nunca envia nada ao lojista.
 - Fontes: ficam em `site/fontes/` (`fontes.css`); a home, o criador e os sites publicados não podem pedir nada ao Google Fonts (o teste cobra).
 - Identificação de quem vende (`ident` no projeto): aparece no rodapé do site publicado; CPF/CNPJ só sai se os dígitos conferirem. É opcional para publicar, com aviso na etapa Publicar.
+
+## Escala Inteligente (`/escala/`)
+- `servidor/src/escala/rotas.js` (`/escala-api/*`, migração 0057): coordenador = Vetorial ID, uma escala por conta; colaborador = usuário e senha criados pelo coordenador (provisória, trocada no 1º acesso). O colaborador só lê a escala LIBERADA e dos colegas vê apenas quem trabalha: `limparPublicado` e `visaoDo` são o filtro, não afrouxe.
+- `site/escala/app.js` (motor e telas do coordenador) e `conta.js` (entrada, servidor e tela do colaborador). Trocou a equipe inteira (importar ou voltar ao exemplo): os acessos antigos são apagados.
+- Falta: leitura da escala por foto e IA para dicas.
+

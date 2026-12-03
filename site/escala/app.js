@@ -21,12 +21,11 @@ function periodo(){OLD=range(...S.old)}
 function fresh(){
  const x=exemplo(),ini=add(x.old[1],1);
  const emps=Object.keys(x.hist).map((n,i)=>({id:'e'+i,name:n,g:x.hist[n].g,start:ini,end:null}));
- return{old:x.old,months:{},emps,hist:x.hist,plan:{},lock:ini,manual:[],made:'',released:'',pub:null,users:{},n:20,
+ return{old:x.old,months:{},emps,hist:x.hist,plan:{},lock:ini,manual:[],made:'',released:'',pub:null,n:20,
  cfg:{off:2,rest:11,min:{M:2,I:0,T:2,N:2},max:5,time:{M:['07:00',564],I:['11:00',564],T:['15:00',564],N:['23:00',520]}}};
 }
-const KEY='escala-teste-2';let S;
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-const save=()=>{if(month>=0&&S.months)S.months[P0]={plan:S.plan,lock:S.lock,changed:S.changed,pub:S.pub};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const KEY='escala-teste-2';let S,MODO='',AC={},CONTA=null; /* KEY: teste antigo guardado só no aparelho */
+const save=()=>{if(month>=0&&S.months)S.months[P0]={plan:S.plan,lock:S.lock,changed:S.changed,pub:S.pub};salvarNoServidor()};
 
 /* ---------- motor de regras ---------- */
 const active=(e,d)=>e.start&&d>=e.start&&(!e.end||d<e.end);
@@ -187,8 +186,8 @@ function extract(p,dates){
 }
 
 /* ---------- telas ---------- */
-let tab='Escala',view=window.innerWidth<700?'dia':'grade',day,session=null,csv=null,imported=null,photo='',msg='';
-const TABS=['Escala','Equipe','Regras','Importar','Alertas','Portal'];
+let tab='Escala',view=window.innerWidth<700?'dia':'grade',day,csv=null,imported=null,photo='',msg='';
+const TABS=['Escala','Equipe','Regras','Importar','Alertas'];
 function modal(html,ok){const d=$('#dlg');d.innerHTML=`<form>${html}<div class="row" style="justify-content:flex-end">${ok?'<button type="button" value="no">Cancelar</button><button class="pri">Confirmar</button>':'<button class="pri">Fechar</button>'}</div></form>`;
  d.querySelector('[value=no]')?.addEventListener('click',()=>d.close());
  d.querySelector('form').onsubmit=ev=>{ev.preventDefault();if(!ok||ok(new FormData(ev.target))!==false)d.close()};d.showModal()}
@@ -217,11 +216,11 @@ function vEscala(){
  ${msg?`<p class="warn">${esc(msg)}</p>`:''}${body}
  <p class="mut">M/I/T/N = turno de casa · número = cobertura em outro horário · X = folga · borda escura = ajuste manual · borda roxa = mudou no último recálculo. Toque em uma casa para ver o motivo ou ajustar.</p></div>
  <div class="card"><h2>Gerar e liberar</h2><div class="row"><label>Recalcular a partir de (antes fica travado)<input type="date" id="from" min="${P0}" max="${P1}" value="${S.lock}"></label><button data-act="gen">Recalcular</button></div>
- <div class="row"><label>Quem fez a escala<input id="made" value="${esc(S.made)}"></label><label>Quem libera<input id="rel" value="${esc(S.released)}"></label><button class="pri" data-act="pub">Liberar no portal</button></div>
+ <div class="row"><label>Quem fez a escala<input id="made" value="${esc(S.made)}"></label><label>Quem libera<input id="rel" value="${esc(S.released)}"></label><button class="pri" data-act="pub">Liberar para a equipe</button></div>
  <p class="mut">${S.pub?`Liberada por ${esc(S.pub.released)} · feita por ${esc(S.pub.made)}${S.pub.stale?' · <b class="warn">há alterações ainda não liberadas</b>':''}`:'Ainda não liberada.'}</p></div>`;
 }
 function vEquipe(){
- return`<div class="card"><h2>Equipe</h2><div class="list">${S.emps.map(e=>`<div><span><b>${esc(e.name)}</b><br><span class="mut">${SN[e.g]} · ${!e.start?'início a definir':e.end?'desligado a partir de '+br(e.end):'desde '+br(e.start)}${e.train?' · treino até '+br(e.train.until):''}</span></span><span class="row">${!e.start?`<button data-start="${e.id}">Definir início</button>`:''}${!e.end?`<button data-access="${e.id}">${S.users[e.id]?'Nova senha':'Liberar acesso'}</button><button data-fire="${e.id}">Desligar</button>`:''}</span></div>`).join('')}</div>
+ return`<div class="card"><h2>Equipe</h2><div class="list">${S.emps.map(e=>`<div><span><b>${esc(e.name)}</b><br><span class="mut">${SN[e.g]} · ${!e.start?'início a definir':e.end?'desligado a partir de '+br(e.end):'desde '+br(e.start)}${e.train?' · treino até '+br(e.train.until):''}${AC[e.id]?' · login: '+esc(AC[e.id].login)+(AC[e.id].provisoria?' (ainda não entrou)':''):''}</span></span><span class="row">${!e.start?`<button data-start="${e.id}">Definir início</button>`:''}${!e.end?`<button data-access="${e.id}">${AC[e.id]?'Nova senha':'Criar acesso'}</button><button data-fire="${e.id}">Desligar</button>`:''}</span></div>`).join('')}</div>
  <div class="row"><button class="pri" data-start="new">Adicionar funcionário</button></div></div>`;
 }
 function personForm(id){
@@ -256,14 +255,6 @@ function vRegras(){
  ${Object.keys(SN).map(g=>`<div class="card"><h2>${SN[g]}</h2><div class="row"><label>Entrada<input type="time" data-time="${g}" value="${S.cfg.time[g][0]}"></label><label>Saída<input type="time" data-end="${g}" value="${saida(g)}"></label>${g==='I'?'':`<label>Mínimo de pessoas<input type="number" min="0" max="9" data-min="${g}" value="${S.cfg.min[g]}"></label>`}</div></div>`).join('')}
  <div class="card"><div class="row"><button class="pri" data-act="rules">Salvar e recalcular</button><button data-act="reset">Voltar à equipe de exemplo</button></div></div>`;
 }
-function vPortal(){
- const u=session&&S.users[session],e=S.emps.find(x=>x.id===session);
- if(!u||e.end){session=null;return`<div class="card"><h2>Portal do funcionário</h2><form id="login" class="row"><label>Usuário<input name="u" autocomplete="off" required></label><label>Senha<input type="password" name="p" required></label><button class="pri">Entrar</button></form>${msg?`<p class="bad">${esc(msg)}</p>`:''}<p class="mut">O acesso é liberado na aba Equipe. Protótipo: o login é simulado, não use senhas reais.</p></div>`}
- if(u.first)return`<div class="card"><h2>Crie a sua senha</h2><form id="newpass" class="row"><label>Nova senha (mín. 6)<input type="password" name="a" minlength="6" required></label><label>Repita<input type="password" name="b" minlength="6" required></label><button class="pri">Salvar</button></form>${msg?`<p class="bad">${esc(msg)}</p>`:''}</div>`;
- stash();
- const pubs=Object.keys(S.months).sort().map(k=>S.months[k].pub).filter(p=>p?.plan[e.id]),p=pubs.at(-1),r=pubs.length&&Object.assign({},...pubs.map(q=>q.plan[e.id]));
- return`<div class="card"><h2>Olá, ${esc(e.name)}</h2>${r?`<p class="mut">Somente consulta. Feita por ${esc(p.made)} · liberada por ${esc(p.released)}</p><div class="list">${Object.entries(r).map(([d,c])=>`<div><b>${WD[dow(d)]} ${br(d)}</b><span class="${klass(e,c)}" style="padding:3px 10px;border-radius:8px">${isOff(c)?(c.c==='FE'?'Férias':'Folga'):times(c.s||e.g)}</span></div>`).join('')}</div>`:'<p>Sua escala ainda não foi liberada.</p>'}<div class="row"><button data-act="out">Sair</button></div></div>`;
-}
 function cellModal(id,d){
  const e=S.emps.find(x=>x.id===id),c=S.plan[id][d],prev=range(add(d,-6),add(d,-1));
  let run=0;for(let x=add(d,-1);worked(e,x,S.plan)&&run<14;x=add(x,-1))run++;
@@ -276,12 +267,12 @@ function cellModal(id,d){
   dropLater();S.plan[id][d]=SN[v]?{c:'W',s:v,man:m}:{c:v,man:m};S.changed=[];if(S.pub)S.pub.stale=true;save();render()});
 }
 function render(){
+ if(MODO!=='coord')return;
  $('#nav').innerHTML=TABS.map(t=>`<button class="${t===tab?'on':''}" data-tab="${t}" aria-current="${t===tab}">${t}</button>`).join('');
- $('#app').innerHTML={Escala:vEscala,Equipe:vEquipe,Importar:vImportar,Alertas:vAlertas,Regras:vRegras,Portal:vPortal}[tab]();
+ $('#app').innerHTML={Escala:vEscala,Equipe:vEquipe,Importar:vImportar,Alertas:vAlertas,Regras:vRegras}[tab]();
 }
 document.addEventListener('click',ev=>{
- const b=ev.target.closest('button');if(!b||b.closest('dialog'))return;const x=b.dataset;
- if(b.id==='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';return}
+ const b=ev.target.closest('button');if(MODO!=='coord'||!b||b.closest('dialog')||b.closest('header'))return;const x=b.dataset;
  if(x.month){go(month+ +x.month);render()}
  else if('now'in x){go(0);render()}
  else if(x.tab){if(month<0&&x.tab!=='Escala')go(0);tab=x.tab;msg='';render()}
@@ -290,24 +281,21 @@ document.addEventListener('click',ev=>{
  else if(x.cell)cellModal(...x.cell.split('|'));
  else if(x.start)personForm(x.start);
  else if(x.fire){const e=S.emps.find(a=>a.id===x.fire);modal(`<h2>Desligar ${esc(e.name)}</h2><label>A partir de<input type="date" name="d" required min="${P0}" max="${P1}" value="${S.lock}"></label><p class="mut">O acesso é cortado agora. O histórico fica.</p>`,f=>{
-   const d=f.get('d');if(!e.start)S.emps=S.emps.filter(a=>a!==e);else{e.end=d>e.start?d:e.start;S.lock=d}delete S.users[e.id];msg=`${e.name} desligado. ${generate(d)} casa(s) mudaram.`;render()})}
- else if(x.access){const e=S.emps.find(a=>a.id===x.access);
-   const base=e.name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim().replace(/\s+/g,'.');let u=base,i=2;while(Object.entries(S.users).some(([k,v])=>k!==e.id&&v.u===u))u=base+i++;
-   const pass=Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>'abcdefghjkmnpqrstuvwxyz23456789'[n%31]).join('');
-   S.users[e.id]={u,p:pass,first:true};save();render();modal(`<h2>Acesso de ${esc(e.name)}</h2><p>Usuário: <b>${esc(u)}</b><br>Senha provisória: <b>${pass}</b></p><p class="mut">Anote agora. A troca é obrigatória no primeiro acesso.</p>`)}
+   const d=f.get('d');cortarAcesso(e.id);if(!e.start)S.emps=S.emps.filter(a=>a!==e);else{e.end=d>e.start?d:e.start;S.lock=d}msg=`${e.name} desligado. ${generate(d)} casa(s) mudaram.`;render()})}
+ else if(x.access)criarAcesso(S.emps.find(a=>a.id===x.access));
  else if(x.act==='gen'){const f=$('#from').value||P0;S.lock=f;msg=`Recalculado a partir de ${br(f)}: ${generate(f)} casa(s) mudaram.`;render()}
  else if(x.act==='rules'){S.lock=P0;msg=`Regras salvas: ${generate(P0)} casa(s) mudaram.`;tab='Escala';render()}
  else if(x.act==='pub'){const made=$('#made').value.trim(),rel=$('#rel').value.trim();if(!made||!rel)return modal('<p>Preencha quem fez e quem libera.</p>');
-   const bad=alerts().filter(a=>a.bad).length;modal(`<h2>Liberar escala?</h2><p class="${bad?'bad':''}">${bad?bad+' problema(s) em aberto. Veja a aba Alertas.':'Sem problemas em aberto.'}</p>`,()=>{S.made=made;S.released=rel;S.pub={made,released:rel,plan:JSON.parse(JSON.stringify(S.plan))};save();render()})}
+   const bad=alerts().filter(a=>a.bad).length;modal(`<h2>Liberar escala?</h2><p class="${bad?'bad':''}">${bad?bad+' problema(s) em aberto. Veja a aba Alertas.':'Sem problemas em aberto.'}</p>`,()=>{S.made=made;S.released=rel;S.pub={made,released:rel,plan:JSON.parse(JSON.stringify(S.plan))};save();render();liberar()})}
  else if(x.act==='read'){csv=$('#csv').value;try{imported=parseCSV(csv);msg=''}catch(e){imported=null;msg=String(e)}render()}
  else if(x.act==='use'){modal('<p>A equipe e a escala atuais serão substituídas pelas que você importou.</p>',()=>{
-    const dd=imported.dates;S.old=[dd[0],dd.at(-1)];periodo();const ini=add(dd.at(-1),1);S.hist={};S.users={};
+    const dd=imported.dates;cortarTodos();S.old=[dd[0],dd.at(-1)];periodo();const ini=add(dd.at(-1),1);S.hist={};
     S.emps=imported.people.map((p,i)=>{S.hist[p.name]={g:p.g,c:p.c};return{id:'p'+i,name:p.name,g:p.g,start:ini,end:null}});S.n=S.emps.length+1;
-    month=0;[P0,P1]=bounds(0);day=P0;S.months={};S.plan={};S.lock=P0;S.pub=null;session=null;generate(P0);S.changed=[];save();tab='Escala';msg='';render()})}
- else if(x.act==='reset')modal('<p>Apagar tudo deste navegador e voltar à equipe de exemplo?</p>',()=>{month=0;S=fresh();periodo();[P0,P1]=bounds(0);day=P0;generate(P0);session=null;imported=csv=null;render()});
- else if(x.act==='out'){session=null;render()}
+    month=0;[P0,P1]=bounds(0);day=P0;S.months={};S.plan={};S.lock=P0;S.pub=null;generate(P0);S.changed=[];save();tab='Escala';msg='';render()})}
+ else if(x.act==='reset')modal('<p>Apagar a escala, os acessos dos colaboradores e voltar à equipe de exemplo?</p>',()=>{cortarTodos();month=0;S=fresh();periodo();[P0,P1]=bounds(0);day=P0;generate(P0);imported=csv=null;save();render()});
 });
 document.addEventListener('change',ev=>{
+ if(MODO!=='coord')return;
  const t=ev.target,x=t.dataset;
  if(t.id==='day'){day=t.value;render()}
  else if(t.id==='made'){S.made=t.value;save()}else if(t.id==='rel'){S.released=t.value;save()}
@@ -320,13 +308,9 @@ document.addEventListener('change',ev=>{
  else if('off'in x){S.cfg.off=+t.value===1?1:2;S.cfg.max=Math.min(6,S.cfg.off===1?6:S.cfg.max);save();render()}
  else if('rest'in x){S.cfg.rest=Math.min(24,Math.max(8,+t.value||11));save()}
 });
-document.addEventListener('submit',ev=>{
- if(ev.target.closest('dialog'))return;ev.preventDefault();const f=new FormData(ev.target);
- if(ev.target.id==='login'){const hit=Object.entries(S.users).find(([,v])=>v.u===f.get('u').trim().toLowerCase()&&v.p===f.get('p'));session=hit?.[0]||null;msg=hit?'':'Usuário ou senha incorretos.'}
- else{const u=S.users[session];if(f.get('a')!==f.get('b'))msg='As senhas não são iguais.';else if(f.get('a')===u.p)msg='Use uma senha diferente da provisória.';else{u.p=f.get('a');u.first=false;msg='';save()}}
+function iniciarCoordenador(dados){
+ S=dados;month=0;if(!S?.old){S=fresh();periodo();[P0,P1]=bounds(0);day=P0;generate(P0)}
+ else{delete S.users;periodo();[P0,P1]=bounds(0);day=P0;const m=S.months[P0];if(m)Object.assign(S,{plan:m.plan,lock:m.lock,changed:m.changed,pub:m.pub})}
+ tab='Escala';msg='';csv=imported=null;photo='';const h=iso(new Date());if(h>=P0&&h<=P1)day=h;
  render();
-});
-if(matchMedia('(prefers-color-scheme: dark)').matches&&!document.documentElement.dataset.theme)document.documentElement.dataset.theme='dark';
-if(!S?.old){S=fresh();periodo();[P0,P1]=bounds(0);day=P0;generate(P0)}
-else{periodo();[P0,P1]=bounds(0);day=P0;const m=S.months[P0];if(m)Object.assign(S,{plan:m.plan,lock:m.lock,changed:m.changed,pub:m.pub})}
-render();
+}

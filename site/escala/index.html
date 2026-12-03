@@ -22,10 +22,14 @@ td button{width:38px;height:34px;padding:0;border-radius:7px;font-size:12px;bord
 td button.lock{opacity:.55}td button.man{box-shadow:inset 0 0 0 2px var(--tx)}td button.chg{box-shadow:inset 0 0 0 2px var(--ac)}
 ul{margin:6px 0;padding-left:18px}li{margin:3px 0}textarea{width:100%;min-height:160px;font:12px ui-monospace,monospace}
 dialog{background:var(--card);color:var(--tx);border:1px solid var(--ln);border-radius:18px;width:min(420px,92vw);padding:16px}dialog::backdrop{background:#0008}
-img.ph{max-width:100%;border-radius:12px}.list>div{border-top:1px solid var(--ln);padding:8px 0;display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+img.ph{max-width:100%;border-radius:12px}
+a{color:inherit}[hidden]{display:none!important}.entrada{max-width:420px;margin:18px auto}.entrada form,.entrada .col{display:flex;flex-direction:column;gap:12px}.entrada button{min-height:46px}
+.papel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.papel button[aria-pressed=true]{background:var(--ac);color:var(--act);border-color:var(--ac);font-weight:700}.papel button[aria-pressed=true]::before{content:"✓ "}
+.voce{border:2px solid var(--ac)}.voce .hora{font-size:30px;font-weight:800;line-height:1.2}.tag{background:var(--ac);color:var(--act);border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700}.linha{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--ln);padding:9px 0}.linha.eu{font-weight:700}tr.eu td.n{box-shadow:inset 4px 0 0 var(--ac);font-weight:700}.list>div{border-top:1px solid var(--ln);padding:8px 0;display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
 </style></head><body>
 <header><svg width="34" height="34" viewBox="0 0 32 32" aria-label="Vetorial Tech"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#ff4fa3"/><stop offset="1" stop-color="#29c8f0"/></linearGradient></defs><path d="M3 5h7l6 15 6-15h7L19 28h-6z" fill="url(#g)"/></svg>
-<div style="flex:1"><b>Escala Inteligente</b><small>Vetorial Tech · versão de teste</small></div><button id="theme">Claro / escuro</button></header>
-<nav id="nav"></nav><main id="app"></main><footer style="max-width:1280px;margin:0 auto;padding:0 12px 14px" class="mut">Versão de teste: os dados ficam só neste navegador. Não use senhas reais.</footer><dialog id="dlg"></dialog>
+<div style="flex:1"><b>Escala Inteligente</b><small id="quem">Vetorial Tech · versão de teste</small></div><button id="sair" hidden>Sair</button><button id="theme" aria-label="Claro ou escuro">◐</button></header>
+<nav id="nav"></nav><main id="app"></main><footer style="max-width:1280px;margin:0 auto;padding:0 12px 14px" class="mut"><span id="salvo" role="status"></span> Versão de teste. Os nomes e horários ficam no servidor da Vetorial Tech e só o coordenador e a equipe dele acessam. <a href="../privacidade.html">Privacidade</a></footer><dialog id="dlg"></dialog>
 <script src="app.js"></script>
+<script src="conta.js"></script>
 </body></html>
