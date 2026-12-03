@@ -4,6 +4,23 @@ import { paginaDoSite } from "../servidor/src/criador/pagina.js";
 const ESPERA = (p) => p.waitForTimeout(350);
 const pagina = (nome, arq) => [nome, arq, async (p) => { await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("on", "in", "visivel"))); }];
 
+// Escala Inteligente: o servidor é simulado.
+async function escalaCom(p, chave, respostas) {
+  await p.route("**/escala-api/**", (rota) => rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(respostas[new URL(rota.request().url()).pathname] || { versao: 1, ok: true }) }));
+  await p.evaluate((k) => localStorage.setItem(k, "token-de-teste"), chave);
+  await p.reload();
+}
+async function escalaComoCoordenador(p) {
+  await escalaCom(p, "escala.coord", { "/escala-api/coordenador": { codigo: "abc123", nome: "Coordenadora de nome bem comprido", versao: 0, dados: null, acessos: [{ emp: "e0", login: "ana.com.um.login.comprido", provisoria: 1 }] } });
+  await p.locator('nav [data-tab="Escala"]').waitFor();
+}
+async function escalaComoColaborador(p) {
+  const hoje = new Date(), dia = (n) => { const d = new Date(hoje); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const pessoas = ["Ana Maria de Souza Albuquerque", "Bruno", "Carla", "Diego"].map((nome, i) => ({ id: `e${i}`, nome, g: "M" }));
+  const dias = Object.fromEntries(Array.from({ length: 20 }, (_, k) => [dia(k), { e0: k % 6 ? "07:00-16:24" : "X", e1: "15:00-00:24", e2: "23:00-07:40" }]));
+  await escalaCom(p, "escala.colab", { "/escala-api/minha": { voce: "e0", escala: { feita: "Chefe", liberada: "Chefe", pessoas, dias } } });
+  await p.locator('nav [data-modo="dia"]').waitFor();
+}
 // Criador de sites: o servidor é simulado (a internet de verdade fica bloqueada no teste visual).
 const API_CRIADOR = "https://venus-servidor.tonysantquees95.workers.dev/**";
 async function criador(p, { projeto = null, situacao = {}, publicado = false, antigos = null } = {}) {
@@ -604,11 +621,17 @@ export default {
       if (!(await p.locator(".vv-topo").isVisible()) || !(await p.locator(".vv-rodape").isVisible())) throw new Error("falta o cabeçalho ou o rodapé próprios da Vitrine");
     }],
     pagina("ferramentas-redireciona", "ferramentas.html"),
-    ...["Escala", "Equipe", "Regras", "Importar", "Alertas", "Portal"].map((aba) => [`escala-${aba.toLowerCase()}`, "escala/", async (p) => {
+    ...["Escala", "Equipe", "Regras", "Importar", "Alertas"].map((aba) => [`escala-${aba.toLowerCase()}`, "escala/", async (p) => {
+      await escalaComoCoordenador(p);
       await p.locator(`nav [data-tab="${aba}"]`).click();
       if (aba === "Importar") { await p.locator('[data-act="read"]').click(); await p.locator('[data-act="use"]').waitFor(); }
       await ESPERA(p);
     }]),
+    ...["dia", "mes"].map((modo) => [`escala-colaborador-${modo}`, "escala/", async (p) => {
+      await escalaComoColaborador(p);
+      await p.locator(`nav [data-modo="${modo}"]`).click();
+      if ((await p.getByText("Você").count()) < 1) throw new Error("o colaborador precisa se achar na escala");
+    }]),,
     ["vindex-faixa-pdf", "vindexial.html", async (p) => {
       const f = p.locator("a.vv-faixa"); await f.scrollIntoViewIfNeeded();
       if (!(await f.isVisible())) throw new Error("a faixa do Vindexial PDF não aparece na página do Vindexial");
