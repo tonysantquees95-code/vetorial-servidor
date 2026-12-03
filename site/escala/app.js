@@ -125,7 +125,18 @@ function build(from){
  let changed=[];if(prev)for(const e of S.emps)for(const d of range(from,P1)){const a=prev[e.id]?.[d],b=plan[e.id]?.[d];if(a&&(a.c!==b?.c||a.s!==b?.s))changed.push(e.id+d)}
  S.changed=changed;return changed.length;
 }
-const bounds=n=>{const d=dt(add(S.old[1],1)),dia=Math.min(d.getUTCDate(),28),em=k=>k?new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+k,dia,12)):d;const a=iso(em(n));return[a,add(iso(em(n+1)),-1)]};
+/* o "mês" da empresa começa no dia de corte (ex.: 16 = vai do dia 16 ao dia 15) */
+const diaDeCorte=d=>Math.min(dt(d).getUTCDate(),28);
+const corte=()=>S.cfg.corte||diaDeCorte(add(S.old[1],1));
+const noCorte=(d,c,k)=>{const x=dt(d);return iso(new Date(Date.UTC(x.getUTCFullYear(),x.getUTCMonth()+k,c,12)))};
+function periodos(ultimo,c,n){
+ const ini=add(ultimo,1);let k=dt(ini).getUTCDate()<c?0:1;
+ if(range(ini,add(noCorte(ini,c,k),-1)).length<7)k++; /* sobra curta junta com o mês seguinte */
+ return[n?noCorte(ini,c,k+n-1):ini,add(noCorte(ini,c,k+n),-1)];
+}
+const bounds=n=>periodos(S.old[1],corte(),n);
+const opcoesDeCorte=c=>opts(Object.fromEntries(Array.from({length:28},(_,i)=>[i+1,i?`Do dia ${i+1} ao dia ${i}`:'Do dia 1 ao fim do mês'])),String(c));
+function refazerPeriodos(){month=0;[P0,P1]=bounds(0);day=P0;S.months={};S.plan={};S.lock=P0;S.pub=null;S.changed=[];generate(P0);S.changed=[]}
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const title=n=>{const[a,b]=bounds(n);return`${br(a)} a ${br(b)}/${b.slice(0,4)}`};
 function stash(){if(month>=0)S.months[P0]={plan:S.plan,lock:S.lock,changed:S.changed,pub:S.pub}}
@@ -240,7 +251,12 @@ function vImportar(){
  <div class="row"><label>Arquivo CSV<input type="file" id="file" accept=".csv,.txt"></label><label>Foto ou imagem (só para conferir ao lado)<input type="file" id="photo" accept="image/*"></label></div>
  ${photo?`<img class="ph" src="${photo}" alt="Escala enviada">`:''}<p class="mut">A leitura automática da foto pelo DeepSeek ainda não está ligada neste protótipo.</p>
  <textarea id="csv" aria-label="Escala em CSV">${esc(csv)}</textarea><div class="row"><button class="pri" data-act="read">Analisar</button></div>${msg?`<p class="bad">${esc(msg)}</p>`:''}
- ${imported?`<div class="scroll"><table><tr><th class="n">Nome</th><th>Último turno</th><th>Dias seguidos no fim</th><th>Entrada habitual</th><th>Último domingo folgado</th></tr>${imported.people.map(p=>{const x=extract(p,imported.dates);return`<tr><td class="n">${esc(p.name)}</td><td>${x.last}</td><td>${x.run}</td><td>${x.usual}</td><td>${x.sun}</td></tr>`}).join('')}</table></div><div class="row"><button class="pri" data-act="use">Está certo, usar e gerar</button></div>`:''}</div>`;
+ ${imported?`<div class="scroll"><table><tr><th class="n">Nome</th><th>Último turno</th><th>Dias seguidos no fim</th><th>Entrada habitual</th><th>Último domingo folgado</th></tr>${imported.people.map(p=>{const x=extract(p,imported.dates);return`<tr><td class="n">${esc(p.name)}</td><td>${x.last}</td><td>${x.run}</td><td>${x.usual}</td><td>${x.sun}</td></tr>`}).join('')}</table></div>${vCorteDaImportacao()}<div class="row"><button class="pri" data-act="use">Está certo, usar e gerar</button></div>`:''}</div>`;
+}
+let corteImportado=0;
+function vCorteDaImportacao(){
+ const fim=imported.dates.at(-1),c=corteImportado||diaDeCorte(add(fim,1)),[a,b]=periodos(fim,c,0),[x,y]=periodos(fim,c,1);
+ return`<div class="row"><label>O mês da escala vai<select data-corte-imp>${opcoesDeCorte(c)}</select></label></div><p>Próxima escala: <b>${br(a)} a ${br(b)}</b>. Depois: ${br(x)} a ${br(y)}, e assim por diante.</p>`;
 }
 function vAlertas(){
  const al=alerts(),pend=S.emps.filter(e=>!e.start);
@@ -251,7 +267,7 @@ function vAlertas(){
 function vRegras(){
  const saida=g=>fm(hm(S.cfg.time[g][0])+S.cfg.time[g][1]);
  return`<div class="card"><h2>Regras da sua equipe</h2><p class="mut">Ajuste ao seu local de trabalho e toque em Salvar e recalcular.</p>
- <div class="row"><label>Escala<select data-off>${opts({1:'6x1 (1 folga por semana)',2:'5x2 (2 folgas por semana)'},String(S.cfg.off))}</select></label><label>Máx. dias seguidos<input type="number" min="1" max="6" data-max value="${S.cfg.max}"></label><label>Descanso entre turnos (horas)<input type="number" min="8" max="24" data-rest value="${S.cfg.rest}"></label></div></div>
+ <div class="row"><label>O mês da escala vai<select data-corte>${opcoesDeCorte(corte())}</select></label><label>Escala<select data-off>${opts({1:'6x1 (1 folga por semana)',2:'5x2 (2 folgas por semana)'},String(S.cfg.off))}</select></label><label>Máx. dias seguidos<input type="number" min="1" max="6" data-max value="${S.cfg.max}"></label><label>Descanso entre turnos (horas)<input type="number" min="8" max="24" data-rest value="${S.cfg.rest}"></label></div></div>
  ${Object.keys(SN).map(g=>`<div class="card"><h2>${SN[g]}</h2><div class="row"><label>Entrada<input type="time" data-time="${g}" value="${S.cfg.time[g][0]}"></label><label>Saída<input type="time" data-end="${g}" value="${saida(g)}"></label>${g==='I'?'':`<label>Mínimo de pessoas<input type="number" min="0" max="9" data-min="${g}" value="${S.cfg.min[g]}"></label>`}</div></div>`).join('')}
  <div class="card"><div class="row"><button class="pri" data-act="rules">Salvar e recalcular</button><button data-act="reset">Voltar à equipe de exemplo</button></div></div>`;
 }
@@ -287,11 +303,11 @@ document.addEventListener('click',ev=>{
  else if(x.act==='rules'){S.lock=P0;msg=`Regras salvas: ${generate(P0)} casa(s) mudaram.`;tab='Escala';render()}
  else if(x.act==='pub'){const made=$('#made').value.trim(),rel=$('#rel').value.trim();if(!made||!rel)return modal('<p>Preencha quem fez e quem libera.</p>');
    const bad=alerts().filter(a=>a.bad).length;modal(`<h2>Liberar escala?</h2><p class="${bad?'bad':''}">${bad?bad+' problema(s) em aberto. Veja a aba Alertas.':'Sem problemas em aberto.'}</p>`,()=>{S.made=made;S.released=rel;S.pub={made,released:rel,plan:JSON.parse(JSON.stringify(S.plan))};save();render();liberar()})}
- else if(x.act==='read'){csv=$('#csv').value;try{imported=parseCSV(csv);msg=''}catch(e){imported=null;msg=String(e)}render()}
+ else if(x.act==='read'){csv=$('#csv').value;try{imported=parseCSV(csv);corteImportado=0;msg=''}catch(e){imported=null;msg=String(e)}render()}
  else if(x.act==='use'){modal('<p>A equipe e a escala atuais serão substituídas pelas que você importou.</p>',()=>{
-    const dd=imported.dates;cortarTodos();S.old=[dd[0],dd.at(-1)];periodo();const ini=add(dd.at(-1),1);S.hist={};
+    const dd=imported.dates;cortarTodos();S.old=[dd[0],dd.at(-1)];periodo();const ini=add(dd.at(-1),1);S.cfg.corte=corteImportado||diaDeCorte(ini);S.hist={};
     S.emps=imported.people.map((p,i)=>{S.hist[p.name]={g:p.g,c:p.c};return{id:'p'+i,name:p.name,g:p.g,start:ini,end:null}});S.n=S.emps.length+1;
-    month=0;[P0,P1]=bounds(0);day=P0;S.months={};S.plan={};S.lock=P0;S.pub=null;generate(P0);S.changed=[];save();tab='Escala';msg='';render()})}
+    refazerPeriodos();save();tab='Escala';msg='';render()})}
  else if(x.act==='reset')modal('<p>Apagar a escala, os acessos dos colaboradores e voltar à equipe de exemplo?</p>',()=>{cortarTodos();month=0;S=fresh();periodo();[P0,P1]=bounds(0);day=P0;generate(P0);imported=csv=null;save();render()});
 });
 document.addEventListener('change',ev=>{
@@ -299,8 +315,12 @@ document.addEventListener('change',ev=>{
  const t=ev.target,x=t.dataset;
  if(t.id==='day'){day=t.value;render()}
  else if(t.id==='made'){S.made=t.value;save()}else if(t.id==='rel'){S.released=t.value;save()}
+ else if('corteImp'in x){corteImportado=+t.value;render()}
  else if(t.id==='file'&&t.files[0])t.files[0].text().then(s=>{csv=s;imported=null;render()});
  else if(t.id==='photo'&&t.files[0]){const r=new FileReader();r.onload=()=>{photo=r.result;render()};r.readAsDataURL(t.files[0])}
+ else if('corte'in x){const v=+t.value,[a,b]=periodos(S.old[1],v,0);let sim=false;
+  modal(`<h2>Mudar o mês da escala?</h2><p>A próxima escala passa a ir de <b>${br(a)}</b> a <b>${br(b)}</b>. Os ajustes feitos à mão são refeitos, e a equipe só vê a mudança quando você liberar de novo.</p>`,()=>{sim=true;S.cfg.corte=v;refazerPeriodos();save()});
+  $('#dlg').addEventListener('close',()=>{if(!sim)t.value=String(corte());else render()},{once:true})}
  else if(x.min){S.cfg.min[x.min]=Math.max(0,+t.value);save()}
  else if('max'in x){S.cfg.max=Math.min(6,Math.max(1,+t.value));save()}
  else if(x.time&&t.value){const c=S.cfg.time[x.time],fim=hm(c[0])+c[1];c[0]=t.value;c[1]=(fim-hm(t.value)+2880)%1440||1440;save()}

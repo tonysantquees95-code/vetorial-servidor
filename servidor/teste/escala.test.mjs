@@ -1,3 +1,4 @@
+import { limparPublicado } from "../src/escala/rotas.js";
 // Escala Inteligente: coordenador (Vetorial ID) e colaborador (acesso criado pelo coordenador).
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -66,4 +67,10 @@ test("ataques: sem login, outra conta, colaborador tentando ser coordenador, for
   const b = await acesso(env, c, "e1", "Bia");
   for (let i = 0; i < 8; i++) assert.equal((await entrar(env, c.codigo, b, "errada", "5.5.5.5")).s, 401);
   assert.equal((await entrar(env, c.codigo, b, b.senha, "5.5.5.5")).s, 429);
+});
+
+test("publicado: o dia de corte do mês é guardado e valor estranho vira 1", () => {
+  const base = { pessoas: [], dias: {} };
+  assert.equal(limparPublicado({ ...base, corte: 16 }).corte, 16);
+  for (const corte of [undefined, 0, 29, 3.5, "16", "<img>"]) assert.equal(limparPublicado({ ...base, corte }).corte, 1);
 });

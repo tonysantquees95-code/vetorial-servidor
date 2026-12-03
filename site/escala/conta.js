@@ -16,7 +16,7 @@ async function api(caminho,{metodo='GET',token='',corpo}={}){
 const coord=(c,o={})=>api(c,{...o,token:ler(K.coord)});
 const colab=(c,o={})=>api(c,{...o,token:ler(K.colab)});
 const aviso=t=>modal(`<p>${esc(t)}</p>`);
-function cabecalho(quem,sair){$('#quem').textContent=quem;$('#sair').hidden=!sair;$('#salvo').textContent=''}
+function cabecalho(quem,sair){$('#quem').textContent=quem;$('#sair').hidden=$('#ajuda').hidden=!sair;$('#salvo').textContent=''}
 
 /* ---------- entrada ---------- */
 function telaEntrada(){
@@ -50,6 +50,7 @@ async function abrirCoordenador(){
   iniciarCoordenador(dados||null);
   if(!S.made&&r.nome){S.made=S.released=r.nome;render()}
   if(!r.dados)save();
+  guiaNaPrimeiraVez('coord');
  }catch(e){if(e.status===401)guardar(K.coord,'');MODO='';papel='coord';erroTela=e.message;telaEntrada()}
 }
 function salvarNoServidor(){if(MODO!=='coord')return;pendente=true;$('#salvo').textContent='Salvando…';clearTimeout(espera);espera=setTimeout(enviar,700)}
@@ -72,7 +73,7 @@ function paraPublicar(){
    (dias[d]??={})[e.id]=v&&isNaN(v)?(v==='I'?hora(hm(t),du):v):hora(v?v*60:hm(t),du)});
   for(const m of Object.values(S.months))for(const[d,c]of Object.entries(m.pub?.plan[e.id]||{})){const[t,du]=S.cfg.time[c.s||e.g];(dias[d]??={})[e.id]=c.c==='W'?hora(hm(t),du):c.c}
  }
- return{feita:S.made,liberada:S.released,pessoas,dias};
+ return{feita:S.made,liberada:S.released,corte:corte(),pessoas,dias};
 }
 async function liberar(){
  try{await coord('/escala-api/publicar',{metodo:'POST',corpo:{publicado:paraPublicar()}});aviso('Escala liberada. A equipe já pode ver.')}
@@ -98,7 +99,7 @@ async function abrirColaborador(){
   visao=r;MODO='colab';
   const hoje=hojeLocal(),dias=Object.keys(r.escala?.dias||{}).sort();
   diaColab=dias.includes(diaColab)?diaColab:dias.includes(hoje)?hoje:dias.find(d=>d>hoje)||dias.at(-1)||'';
-  telaColaborador();
+  telaColaborador();guiaNaPrimeiraVez('colab');
  }catch(e){if(e.status===401)guardar(K.colab,'');papel='colab';erroTela=e.status===401?'Entre de novo.':e.message;telaEntrada()}
 }
 function telaSenha(){
@@ -108,6 +109,8 @@ function telaSenha(){
 const hojeLocal=()=>{const d=new Date();return iso(new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12)))};
 const NOME_FOLGA={X:'Folga',D:'Folga',FF:'Folga feriado',FFA:'Folga feriado',FE:'Férias',FA:'Falta',AB:'Abono'};
 const meu=v=>!v?'Sem escala':v.includes(':')?v.replace('-',' às '):NOME_FOLGA[v]||'Folga';
+/* primeiro dia do "mês" da empresa em que a data cai */
+const cicloDe=d=>{const c=visao.escala.corte||1;return noCorte(d,c,dt(d).getUTCDate()>=c?0:-1)};
 function telaColaborador(){
  cabecalho('Colaborador',true);
  const p=visao.escala,eu=visao.voce,nome=p?.pessoas.find(x=>x.id===eu)?.nome||'';
@@ -118,10 +121,10 @@ function telaColaborador(){
  const rotulo=d=>(d===hoje?'Hoje, ':'')+WD[dow(d)]+' '+br(d);
  const rodape=`<p class="mut">Somente consulta. Feita por ${esc(p.feita||'—')} · liberada por ${esc(p.liberada||'—')}. <button data-atualizar>Atualizar</button></p>`;
  if(modoColab==='mes'){
-  const mes=diaColab.slice(0,7),doMes=dias.filter(d=>d.startsWith(mes)),meses=[...new Set(dias.map(d=>d.slice(0,7)))],k=meses.indexOf(mes);
+  const mes=cicloDe(diaColab),doMes=dias.filter(d=>cicloDe(d)===mes),meses=[...new Set(dias.map(cicloDe))],k=meses.indexOf(mes),fimDoMes=add(noCorte(mes,p.corte||1,1),-1);
   const linhas=[...p.pessoas].sort((a,b)=>(b.id===eu)-(a.id===eu)||'MITN'.indexOf(a.g)-'MITN'.indexOf(b.g)).filter(x=>doMes.some(d=>p.dias[d][x.id]));
   const cel=v=>!v?'<span class="mut">–</span>':v.includes(':')?`<span class="chip M">${v.slice(0,2)}h</span>`:`<span class="chip ${v==='FE'?'FE':'X'}">${esc(v)}</span>`;
-  $('#app').innerHTML=`<div class="card"><div class="row months"><button data-mes="${meses[k-1]||''}" ${k<=0?'disabled':''} aria-label="Mês anterior">‹</button><b>${MES[+mes.slice(5)-1]}/${mes.slice(0,4)}</b><button data-mes="${meses[k+1]||''}" ${k>=meses.length-1?'disabled':''} aria-label="Próximo mês">›</button></div>
+  $('#app').innerHTML=`<div class="card"><div class="row months"><button data-mes="${meses[k-1]||''}" ${k<=0?'disabled':''} aria-label="Mês anterior">‹</button><b>${br(mes)} a ${br(fimDoMes)}/${fimDoMes.slice(0,4)}</b><button data-mes="${meses[k+1]||''}" ${k>=meses.length-1?'disabled':''} aria-label="Próximo mês">›</button></div>
   <div class="scroll"><table><tr><th class="n">Nome</th>${head(doMes)}</tr>${linhas.map(x=>`<tr class="${x.id===eu?'eu':''}"><td class="n">${x.id===eu?'<span class="tag">Você</span><br>':''}${esc(x.nome)}</td>${doMes.map(d=>`<td class="${dow(d)===0?'eow':''}">${cel(p.dias[d][x.id])}</td>`).join('')}</tr>`).join('')}</table></div>
   <p class="mut">O número é a hora de entrada. Seu dia de folga aparece marcado; dos colegas aparece só quem trabalha.</p>${rodape}</div>`;
   return;
@@ -134,16 +137,41 @@ function telaColaborador(){
  <div class="card"><h2>Quem trabalha ${diaColab===hoje?'hoje':'neste dia'} · ${trabalham.length}</h2>${trabalham.map(x=>`<div class="linha ${x.id===eu?'eu':''}"><span>${esc(x.nome)} ${x.id===eu?'<span class="tag">Você</span>':''}</span><span>${esc(meu(linha[x.id]))}</span></div>`).join('')||'<p class="mut">Ninguém escalado.</p>'}</div>${rodape}`;
 }
 
+/* ---------- guia de primeiro acesso ---------- */
+const GUIA={
+ coord:[
+  ['Sua equipe','Em <b>Importar</b>, apague o exemplo e cole a escala atual da sua equipe. Quem preferir cadastra um por um em <b>Equipe</b>.'],
+  ['O mês e as regras','Em <b>Regras</b>, escolha de que dia a que dia vai o mês da sua empresa (ex.: do dia 16 ao dia 15), as folgas, o descanso e o mínimo por turno.'],
+  ['Confira a escala','Em <b>Escala</b>, toque num dia para ver o motivo ou ajustar. Em <b>Alertas</b> aparecem os problemas.'],
+  ['Libere para a equipe','No fim da aba <b>Escala</b>, preencha quem fez e quem libera e toque em <b>Liberar para a equipe</b>. Mudou algo? Libere de novo.'],
+  ['Crie os acessos','Em <b>Equipe</b>, toque em <b>Criar acesso</b> e mande o link, o usuário e a senha pelo WhatsApp.']],
+ colab:[
+  ['Você','O primeiro cartão mostra o seu horário do dia e os seus próximos dias.'],
+  ['Quem trabalha','Role para baixo para ver quem trabalha no mesmo dia. As setas no alto trocam o dia.'],
+  ['O mês inteiro','Toque em <b>Mês</b> para ver a escala toda; a sua linha vem primeiro, marcada com <b>Você</b>.']]};
+const visto=quem=>ler('escala.guia.'+quem);
+function guia(quem,i=0){
+ const passos=GUIA[quem],[titulo,texto]=passos[i],ultimo=i===passos.length-1,d=$('#dlg');
+ d.innerHTML=`<div class="guia"><p class="mut">Como usar · ${i+1} de ${passos.length}</p><h2>${titulo}</h2><p>${texto}</p>
+  <div class="pontos" aria-hidden="true">${passos.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+  <div class="row"><button type="button" data-g="fim">${ultimo?'Fechar':'Pular'}</button>${i?'<button type="button" data-g="antes">Voltar</button>':''}<button type="button" class="pri" data-g="depois">${ultimo?'Começar':'Próximo'}</button></div></div>`;
+ d.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g;if(g==='antes')guia(quem,i-1);else if(g==='depois'&&!ultimo)guia(quem,i+1);else d.close()});
+ guardar('escala.guia.'+quem,'1');
+ if(!d.open)d.showModal();
+}
+function guiaNaPrimeiraVez(quem){if(!visto(quem)&&!$('#dlg').open)guia(quem)}
+
 /* ---------- toques e formulários ---------- */
 document.addEventListener('click',ev=>{
  const b=ev.target.closest('button');if(!b||b.closest('dialog'))return;const x=b.dataset;
  if(b.id==='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'}
  else if(b.id==='b-vid')loginVetorial();
  else if(b.id==='sair')sair();
+ else if(b.id==='ajuda')guia(MODO==='coord'?'coord':'colab');
  else if(x.papel){papel=x.papel;erroTela='';telaEntrada()}
  else if(x.modo){modoColab=x.modo;telaColaborador()}
  else if(x.dia){diaColab=x.dia;telaColaborador()}
- else if(x.mes){const h=hojeLocal();diaColab=h.startsWith(x.mes)&&visao.escala.dias[h]?h:Object.keys(visao.escala.dias).sort().find(d=>d.startsWith(x.mes));telaColaborador()}
+ else if(x.mes){const h=hojeLocal();diaColab=cicloDe(h)===x.mes&&visao.escala.dias[h]?h:Object.keys(visao.escala.dias).sort().find(d=>cicloDe(d)===x.mes);telaColaborador()}
  else if('atualizar'in x)abrirColaborador();
 });
 async function sair(){

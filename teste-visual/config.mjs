@@ -5,20 +5,20 @@ const ESPERA = (p) => p.waitForTimeout(350);
 const pagina = (nome, arq) => [nome, arq, async (p) => { await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("on", "in", "visivel"))); }];
 
 // Escala Inteligente: o servidor é simulado.
-async function escalaCom(p, chave, respostas) {
+async function escalaCom(p, chave, respostas, comGuia) {
   await p.route("**/escala-api/**", (rota) => rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(respostas[new URL(rota.request().url()).pathname] || { versao: 1, ok: true }) }));
-  await p.evaluate((k) => localStorage.setItem(k, "token-de-teste"), chave);
+  await p.evaluate(([k, guia]) => { localStorage.setItem(k, "token-de-teste"); if (!guia) { localStorage.setItem("escala.guia.coord", "1"); localStorage.setItem("escala.guia.colab", "1"); } }, [chave, comGuia]);
   await p.reload();
 }
-async function escalaComoCoordenador(p) {
-  await escalaCom(p, "escala.coord", { "/escala-api/coordenador": { codigo: "abc123", nome: "Coordenadora de nome bem comprido", versao: 0, dados: null, acessos: [{ emp: "e0", login: "ana.com.um.login.comprido", provisoria: 1 }] } });
+async function escalaComoCoordenador(p, comGuia) {
+  await escalaCom(p, "escala.coord", { "/escala-api/coordenador": { codigo: "abc123", nome: "Coordenadora de nome bem comprido", versao: 0, dados: null, acessos: [{ emp: "e0", login: "ana.com.um.login.comprido", provisoria: 1 }] } }, comGuia);
   await p.locator('nav [data-tab="Escala"]').waitFor();
 }
-async function escalaComoColaborador(p) {
+async function escalaComoColaborador(p, comGuia) {
   const hoje = new Date(), dia = (n) => { const d = new Date(hoje); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const pessoas = ["Ana Maria de Souza Albuquerque", "Bruno", "Carla", "Diego"].map((nome, i) => ({ id: `e${i}`, nome, g: "M" }));
   const dias = Object.fromEntries(Array.from({ length: 20 }, (_, k) => [dia(k), { e0: k % 6 ? "07:00-16:24" : "X", e1: "15:00-00:24", e2: "23:00-07:40" }]));
-  await escalaCom(p, "escala.colab", { "/escala-api/minha": { voce: "e0", escala: { feita: "Chefe", liberada: "Chefe", pessoas, dias } } });
+  await escalaCom(p, "escala.colab", { "/escala-api/minha": { voce: "e0", escala: { feita: "Chefe", liberada: "Chefe", corte: 16, pessoas, dias } } }, comGuia);
   await p.locator('nav [data-modo="dia"]').waitFor();
 }
 // Criador de sites: o servidor é simulado (a internet de verdade fica bloqueada no teste visual).
@@ -532,6 +532,38 @@ export default {
       await p.locator('[data-papel="coord"]').click();
       if (!(await p.locator("#b-vid").isVisible())) throw new Error("falta entrar com o Vetorial ID");
     }],
+    ...[["coordenador", escalaComoCoordenador, 5], ["colaborador", escalaComoColaborador, 3]].map(([quem, entrar, passos]) => [`escala-guia-${quem}`, "escala/", async (p) => {
+      await entrar(p, true);
+      await p.locator(".guia").waitFor();
+      for (let i = 1; i < passos; i++) await p.locator('[data-g="depois"]').click();
+      if (!(await p.getByText(`${passos} de ${passos}`).isVisible())) throw new Error("o guia deveria chegar ao último passo");
+      await p.locator('[data-g="depois"]').click();
+      if (await p.locator(".guia").isVisible()) throw new Error("o guia deveria fechar");
+      await p.locator("#ajuda").click();
+      await p.locator(".guia").waitFor();
+    }]),
+    ["escala-ciclo-16-a-15", "escala/", async (p) => {
+      await escalaComoCoordenador(p);
+      const dias = []; for (const d = new Date(Date.UTC(2026, 10, 16)); d <= new Date(Date.UTC(2026, 11, 15)); d.setUTCDate(d.getUTCDate() + 1)) dias.push(`${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}`);
+      await p.locator('nav [data-tab="Importar"]').click();
+      await p.fill("#csv", [["Nome", "Turno", ...dias].join(";"), ...["Ana;M", "Bia;M", "Caio;T", "Davi;T", "Edu;N", "Fia;N"].map((n) => n + ";".repeat(dias.length))].join("\n"));
+      await p.locator('[data-act="read"]').click();
+      if (!(await p.getByText("16/12 a 15/01").isVisible())) throw new Error("a importação deveria seguir o mesmo ciclo (16 a 15)");
+      await p.locator('[data-act="use"]').click();
+      await p.locator('#dlg button.pri').click();
+      const titulo = () => p.locator(".months b").innerText();
+      if (!/^16\/12 a 15\/01\//.test(await titulo())) throw new Error("mês errado: " + (await titulo()));
+      await p.locator('[data-month="1"]').click();
+      if (!/^16\/01 a 15\/02\//.test(await titulo())) throw new Error("mês seguinte errado: " + (await titulo()));
+      await p.locator('[data-now]').click();
+      await p.locator('nav [data-tab="Regras"]').click();
+      await p.selectOption("[data-corte]", "21");
+      await p.locator('#dlg button.pri').click();
+      await p.locator('nav [data-tab="Escala"]').click();
+      if (!/^16\/12 a 20\/01\//.test(await titulo())) throw new Error("depois de mudar o dia: " + (await titulo()));
+      await p.locator('[data-month="1"]').click();
+      if (!/^21\/01 a 20\/02\//.test(await titulo())) throw new Error("mês seguinte ao mudar o dia: " + (await titulo()));
+    }],
     ["escala-link-da-equipe", "escala/?e=abc123", async (p) => {
       if (await p.locator('[name="codigo"]').isVisible()) throw new Error("pelo link da equipe o código não precisa aparecer");
       if (!(await p.locator('#f-entrar button').isVisible())) throw new Error("falta o botão Entrar");
@@ -630,6 +662,7 @@ export default {
     ...["dia", "mes"].map((modo) => [`escala-colaborador-${modo}`, "escala/", async (p) => {
       await escalaComoColaborador(p);
       await p.locator(`nav [data-modo="${modo}"]`).click();
+      if (modo === "mes" && !(await p.getByText(/^16\/\d\d a 15\/\d\d\//).isVisible())) throw new Error("o mês do colaborador deveria ir do dia 16 ao dia 15");
       if ((await p.getByText("Você").count()) < 1) throw new Error("o colaborador precisa se achar na escala");
     }]),,
     ["vindex-faixa-pdf", "vindexial.html", async (p) => {

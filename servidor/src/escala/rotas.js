@@ -37,7 +37,8 @@ export function limparPublicado(p) {
     for (const [id, v] of Object.entries(p.dias[d] || {})) if (ids.has(id) && typeof v === "string" && VALOR.test(v)) linha[id] = v;
     dias[d] = linha;
   }
-  return { feita: texto(p.feita, 60), liberada: texto(p.liberada, 60), pessoas, dias };
+  const corte = Number.isInteger(p.corte) && p.corte >= 1 && p.corte <= 28 ? p.corte : 1; // dia em que o "mês" da empresa começa
+  return { feita: texto(p.feita, 60), liberada: texto(p.liberada, 60), corte, pessoas, dias };
 }
 
 /** O que um colaborador pode ver: o próprio dia inteiro (folga, férias…) e, dos colegas, só o horário de quem trabalha. */
