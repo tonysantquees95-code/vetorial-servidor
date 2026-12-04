@@ -2,7 +2,7 @@ let P0,P1,month=0,OLD=[];
 const iso=d=>d.toISOString().slice(0,10),dt=s=>new Date(s+'T12:00:00Z'),add=(s,n)=>{const d=dt(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)};
 const range=(a,b)=>{const r=[];for(let d=a;d<=b;d=add(d,1))r.push(d);return r};
 const dow=s=>dt(s).getUTCDay(),WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],br=s=>s.slice(8)+'/'+s.slice(5,7),wk=s=>add(s,-((dow(s)+6)%7));
-const SN={M:'Manhã',I:'Intermediário',T:'Tarde',N:'Noite'},OFF=['X','D','FF','FFA','FE','JE','AB','CB','AT'];
+const SN={M:'Manhã',I:'Intermediário',T:'Tarde',N:'Noite'},OFF=['X','D','FF','FFA','FE','FN','FAN','JE','AB','CB','AT'];
 const hm=t=>{const[h,m]=t.split(':').map(Number);return h*60+m},fm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const $=s=>document.querySelector(s);
@@ -15,7 +15,7 @@ function periodo(){OLD=range(...S.old)}
 /* conta nova começa vazia: a pessoa importa a escala antiga ou cadastra a equipe */
 function vazio(){
  const h=new Date(),ontem=add(iso(new Date(Date.UTC(h.getFullYear(),h.getMonth(),1,12))),-1);
- return{old:[ontem,ontem],months:{},emps:[],hist:{},plan:{},lock:add(ontem,1),manual:[],made:'',released:'',pub:null,n:1,rascunho:[],
+ return{v:2,aus:[],old:[ontem,ontem],months:{},emps:[],hist:{},plan:{},lock:add(ontem,1),manual:[],made:'',released:'',pub:null,n:1,rascunho:[],
  cfg:{off:2,rest:11,min:{M:2,I:0,T:2,N:2},max:5,corte:1,time:{M:['07:00',564],I:['11:00',564],T:['15:00',564],N:['23:00',520]}}};
 }
 /* a antiga equipe de mentira, para quem abriu a versão de teste antes */
@@ -27,8 +27,6 @@ const save=()=>{if(month>=0&&S.months)S.months[P0]={plan:S.plan,lock:S.lock,chan
 const active=(e,d)=>e.start&&d>=e.start&&(!e.end||d<e.end);
 const training=(e,d)=>e.train&&d<=e.train.until;
 const isOff=c=>!c||OFF.includes(c.c)||c.c==='FA';
-/* horário que vale: o do dia, o do turno coberto ou o da própria pessoa */
-const horario=(e,c)=>c?.t||(c?.s&&c.s!==e.g?S.cfg.time[c.s]:e.t||S.cfg.time[e.g]);
 const turnoDe=(e,c)=>c.s||e.g;
 /* turno trabalhado em um dia: [início, duração] em minutos, ou null */
 function worked(e,d,plan){
@@ -36,12 +34,12 @@ function worked(e,d,plan){
  if(saved)plan=saved.plan;
  if(d>=P0||saved){const c=plan[e.id]?.[d];if(!c||isOff(c))return null;const[t,du]=horario(e,c);return[hm(t),du]}
  const h=S.hist[e.name],i=OLD.indexOf(d);if(!h||i<0)return null;const v=h.c[i];
- if(v&&isNaN(v))return null;const[t,du]=e.t||S.cfg.time[h.g];return[v?v*60:hm(t),du];
+ if(v&&isNaN(v))return null;return[v?v*60:hm(entrada(e,h.g)),S.cfg.time[h.g][1]];
 }
 const rest=(a,b)=>1440+b[0]-(a[0]+a[1]);
 function tail(e,before){let n=0,d=add(before,-1);while(n<14&&worked(e,d,S.plan)){n++;d=add(d,-1)}return n}
 function need(e,days){ /* folgas exigidas na semana */
- const av=days.filter(d=>active(e,d)&&S.plan0?.[e.id]?.[d]?.c!=='FE').length;
+ const av=days.filter(d=>{const a=ausenciaEm(e.id,d);return active(e,d)&&(!a||a.c==='X')}).length;
  const known=d=>(S.hist[e.name]&&OLD.includes(d))||Object.values(S.months||{}).some(m=>m.plan[e.id]?.[d]);
  const w=wk(days[0]),before=w<days[0]?range(w,add(days[0],-1)).filter(d=>d<P0&&known(d)&&!worked(e,d,{})).length:0;
  if(days[0]===P0&&before)return Math.max(0,Math.min(av,S.cfg.off-before));
@@ -80,16 +78,17 @@ function optimize(plan,ids,from,prev){
   if(delta<=0||rnd()<Math.exp(-delta/(temp+.5))){pc[u.e.id]=p;dc[a]=x;dc[b]=y}else{r[a].c='X';r[b].c='W'}
  }
 }
-/* intermediário cobre turno abaixo do mínimo, respeitando 11h */
+/* quem tem mais de um horário cobre o turno abaixo do mínimo: só nos horários dele e com 11h de descanso */
 function cover(plan,from){
- for(const d of range(from,P1)){
-  const here=S.emps.filter(e=>active(e,d)&&plan[e.id]?.[d]&&!isOff(plan[e.id][d])&&!training(e,d));
-  here.forEach(e=>{if(!plan[e.id][d].man)delete plan[e.id][d].s});
-  for(const g of['N','M','T']){
-   const count=()=>here.filter(e=>(plan[e.id][d].s||e.g)===g).length;
-   if(!S.emps.some(e=>e.g===g&&active(e,d)))continue;
-   for(const e of here.filter(e=>e.g==='I'&&!plan[e.id][d].s)){
-    if(count()>=S.cfg.min[g])break;
+ const dias=range(from,P1),presentes=d=>S.emps.filter(e=>active(e,d)&&plan[e.id]?.[d]&&!isOff(plan[e.id][d])&&!training(e,d));
+ for(const d of dias)for(const e of presentes(d))if(!plan[e.id][d].man)delete plan[e.id][d].s;
+ for(const d of dias){
+  const here=presentes(d),count=g=>here.filter(e=>(plan[e.id][d].s||e.g)===g).length;
+  for(const g of['N','M','T','I']){
+   const quem=here.filter(e=>e.g!==g&&pode(e,g)&&!plan[e.id][d].man&&!plan[e.id][d].s).sort((a,b)=>(a.g!=='I')-(b.g!=='I'));
+   for(const e of quem){
+    if(count(g)>=S.cfg.min[g])break;
+    if(e.g!=='I'&&count(e.g)<=S.cfg.min[e.g])continue; /* não desfalca o turno de casa */
     plan[e.id][d].s=g;
     const t=worked(e,d,plan),p=worked(e,add(d,-1),plan),n=worked(e,add(d,1),plan);
     if((p&&rest(p,t)<S.cfg.rest*60)||(n&&rest(t,n)<S.cfg.rest*60))delete plan[e.id][d].s;
@@ -111,7 +110,8 @@ function build(from){
    const old=prev?.[e.id]?.[d];
    if(d<from){if(old)plan[e.id][d]={...old};continue}
    if(!active(e,d))continue;
-   plan[e.id][d]=old?.man?{...old,fix:true}:{c:'W'};
+   const a=ausenciaEm(e.id,d);
+   plan[e.id][d]=a?{...celaDeAusencia(a),fix:true}:old?.man&&!old.aus?{...old,fix:true}:{c:'W'};
   }}
  const tr=S.emps.filter(e=>e.start&&e.train),rest_=S.emps.filter(e=>e.start&&!e.train).map(e=>e.id);
  seed=semente;S.plan=plan;
@@ -150,14 +150,15 @@ function go(n){
  day=P0;msg='';save();
 }
 /* mudou um mês: os seguintes ainda não liberados são refeitos ao abrir */
-const temAjuste=m=>Object.values(m.plan).some(r=>Object.values(r).some(x=>x.man));
+const temAjuste=m=>Object.values(m.plan).some(r=>Object.values(r).some(x=>x.man&&!x.aus));
 function dropLater(){for(const k of Object.keys(S.months))if(k>P0){const m=S.months[k];if(m.pub)m.pub.stale=true;else if(!temAjuste(m))delete S.months[k]}}
 /* quem entrou depois ganha os dias dele sem mexer no que já está pronto */
 function incluir(ids,desde){
  const novos=S.emps.filter(e=>ids.includes(e.id)&&e.start);
  for(const e of S.emps.filter(e=>e.start))S.plan[e.id]??={};
- for(const e of novos){for(const d of range(P0,P1))if(d>=desde&&active(e,d))S.plan[e.id][d]??={c:'W'}}
- S.plan0=null;optimize(S.plan,novos.map(e=>e.id),desde,null);delete S.plan0;
+ for(const e of novos){for(const d of range(P0,P1))if(d>=desde&&active(e,d)){const a=ausenciaEm(e.id,d);S.plan[e.id][d]??=a?{...celaDeAusencia(a),fix:true}:{c:'W'}}}
+ optimize(S.plan,novos.map(e=>e.id),desde,null);
+ for(const e of novos)for(const x of Object.values(S.plan[e.id]))delete x.fix;
 }
 const completar=()=>{const faltam=S.emps.filter(e=>e.start&&!e.end&&!Object.keys(S.plan[e.id]||{}).length&&e.start<=P1).map(e=>e.id);if(faltam.length)incluir(faltam,P0)};
 function alerts(){
@@ -212,10 +213,10 @@ const TABS=['Escala','Equipe','Regras','Importar','Alertas'];
 function modal(html,ok){const d=$('#dlg');d.innerHTML=`<form>${html}<div class="row" style="justify-content:flex-end">${ok?'<button type="button" value="no">Cancelar</button><button class="pri">Confirmar</button>':'<button class="pri">Fechar</button>'}</div></form>`;
  d.querySelector('[value=no]')?.addEventListener('click',()=>d.close());
  d.querySelector('form').onsubmit=ev=>{ev.preventDefault();if(!ok||ok(new FormData(ev.target))!==false)d.close()};d.showModal()}
-const label=(e,c)=>!c?'':c.c==='W'?(c.t||(c.s&&c.s!==e.g)?horario(e,c)[0].slice(0,2):e.g):c.c;
+const label=(e,c)=>!c?'':c.c==='W'?(c.h||c.x||(c.s&&c.s!==e.g)?horario(e,c)[0].slice(0,2):e.g)+(c.x?'+':''):c.c;
 const klass=(e,c)=>!c?'':c.c==='W'?(c.s||e.g):c.c==='FE'?'FE':'X';
 const faixa=([t,du])=>`${t}–${fm(hm(t)+du)}`;
-const times=g=>faixa(S.cfg.time[g]);
+const times=g=>faixaDe(S.cfg.time[g][0],g);
 const opts=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(t)}</option>`).join('');
 const sorted=()=>S.emps.filter(e=>e.start).sort((a,b)=>'MITN'.indexOf(a.g)-'MITN'.indexOf(b.g));
 
@@ -234,46 +235,25 @@ function vEscala(){
   ['M','I','T','N','off'].map(g=>{const l=on.filter(e=>{const c=S.plan[e.id][day];return g==='off'?isOff(c):!isOff(c)&&(c.s||e.g)===g});
    return`<h2 class="turno"><span>${g==='off'?'De folga':SN[g]} · ${l.length}</span>${g==='off'?'':'<span class="mut">'+times(g)+'</span>'}</h2><div class="row">${l.map(e=>{const c=S.plan[e.id][day],h=g!=='off'&&faixa(horario(e,c));return`<button class="${klass(e,c)}" data-cell="${e.id}|${day}">${esc(e.name)}${training(e,day)?' (treino)':''}${g==='off'?(c.c==='X'?'':' · '+c.c):h===times(g)?'':' · '+h}</button>`}).join('')||'<span class="mut">ninguém</span>'}</div>`}).join('')}
  return`<div class="card">${monthBar()}<h2>Escala ${7-S.cfg.off}x${S.cfg.off}</h2>
- <div class="row"><button class="pri" data-act="ausencia">Folga, falta ou atestado</button><button data-act="exportar">Imprimir ou exportar</button></div>
+ <div class="row"><button class="pri" data-act="ausencia">Marcar folga, férias ou atestado</button><button data-act="exportar">Imprimir ou exportar</button></div>
  <div class="row"><button class="${view==='dia'?'on':''}" data-view="dia">Por dia</button><button class="${view==='grade'?'on':''}" data-view="grade">Grade do mês</button><button data-tab="Alertas" class="${bad?'bad':''}">${bad} problema(s) · ${al.length-bad} aviso(s)</button></div>
  ${msg?`<p class="warn">${esc(msg)}</p>`:''}${body}
- <p class="mut">M/I/T/N = turno de casa · número = hora de entrada diferente · X = folga · borda escura = ajuste manual. Toque em um nome ou casa para mudar o turno, o horário, a folga ou trocar duas pessoas.</p></div>
+ <p class="mut">M/I/T/N = turno de casa · número = hora de entrada diferente · X = folga · borda escura = ajuste manual. O sinal + = hora extra. Toque em um nome ou casa para marcar folga, falta, atestado ou férias, mudar o horário ou trocar duas pessoas.</p></div>
+ ${vAusencias()}
  <div class="card"><h2>Liberar para a equipe</h2><p class="mut">A escala é montada sozinha só na primeira vez. Depois, o que você mudar fica como você deixou.</p><div class="row"><label>Sugerir de novo a partir de<input type="date" id="from" min="${P0}" max="${P1}" value="${S.lock}"></label><button data-act="gen">Gerar de novo</button></div>
  <div class="row"><label>Quem fez a escala<input id="made" value="${esc(S.made)}"></label><label>Quem libera<input id="rel" value="${esc(S.released)}"></label><button class="pri" data-act="pub">Liberar para a equipe</button></div>
  <p class="mut">${S.pub?`Liberada por ${esc(S.pub.released)} · feita por ${esc(S.pub.made)}${S.pub.stale?' · <b class="warn">há alterações ainda não liberadas</b>':''}`:'Ainda não liberada.'}</p></div>`;
 }
 function vEquipe(){
- return`<div class="card"><h2>Equipe</h2><div class="list">${S.emps.map(e=>`<div><span><b>${esc(e.name)}</b><br><span class="mut">${SN[e.g]} ${faixa(horario(e))} · ${!e.start?'início a definir':e.end?'desligado a partir de '+br(e.end):'desde '+br(e.start)}${e.train?' · treino até '+br(e.train.until):''}${AC[e.id]?' · login: '+esc(AC[e.id].login)+(AC[e.id].provisoria?' (ainda não entrou)':''):''}</span></span><span class="row">${!e.start?`<button data-start="${e.id}">Definir início</button>`:''}${!e.end?`<button data-edit="${e.id}">Editar</button><button data-access="${e.id}">${AC[e.id]?'Redefinir senha':'Criar acesso'}</button><button data-fire="${e.id}">Desligar</button>`:''}</span></div>`).join('')}</div>
+ return`<div class="card"><h2>Equipe</h2><div class="list">${S.emps.map(e=>`<div><span><b>${esc(e.name)}</b><br><span class="mut">${hsDe(e).map(h=>SN[h.g]+' '+faixaDe(h.t,h.g)).join(' ou ')} · ${!e.start?'início a definir':e.end?'desligado a partir de '+br(e.end):'desde '+br(e.start)}${e.train?' · treino até '+br(e.train.until):''}${AC[e.id]?' · login: '+esc(AC[e.id].login)+(AC[e.id].provisoria?' (ainda não entrou)':''):''}</span></span><span class="row">${!e.start?`<button data-start="${e.id}">Definir início</button>`:''}${!e.end?`<button data-edit="${e.id}">Editar</button><button data-access="${e.id}">${AC[e.id]?'Redefinir senha':'Criar acesso'}</button><button data-fire="${e.id}">Desligar</button>`:''}</span></div>`).join('')}</div>
  <div class="row"><button class="pri" data-start="new">Adicionar funcionário</button></div></div>`;
-}
-function personForm(id){
- const e=S.emps.find(x=>x.id===id);
- modal(`<h2>${e?'Definir início':'Novo funcionário'}</h2><div class="row"><label>Nome<input name="name" required maxlength="40" value="${esc(e&&!e.name.startsWith('Nova ')?e.name:'')}"></label><label>Turno<select name="g">${opts(SN,e?.g||'M')}</select></label><label>Data de início<input type="date" name="start" required min="${P0}" max="${P1}" value="${P0}"></label><label>Modo<select name="mode"><option value="t">Titular (conta na cobertura)</option><option value="tr">Treinamento (acompanha alguém)</option></select></label><label>Acompanha<select name="mentor">${opts(Object.fromEntries(S.emps.filter(x=>x.start&&!x.end&&x.id!==id).map(x=>[x.id,x.name])))}</select></label><label>Treino até<input type="date" name="until" value="${add(P0,15)}"></label></div><p class="mut">A escala dos outros não muda.</p>`,f=>{
-  const name=f.get('name').trim(),start=f.get('start');
-  if(!name||S.emps.some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase())){alertBox('Já existe alguém com esse nome. Use nome e sobrenome.');return false}
-  const n=e||{id:'p'+S.n++,end:null};Object.assign(n,{name,g:f.get('g'),start,train:f.get('mode')==='tr'?{mentor:f.get('mentor'),until:f.get('until')}:null});
-  if(!e)S.emps.push(n);
-  delete S.plan[n.id];dropLater();incluir([n.id],start);if(S.pub)S.pub.stale=true;save();msg=`${name} entra em ${br(start)}. A escala dos outros não mudou.`;tab='Escala';render();
- });
 }
 /* entrada e saída digitadas viram [entrada, duração em minutos] */
 const deHoras=(a,b)=>[a,(hm(b)-hm(a)+1440)%1440||1440];
 const igual=(a,b)=>a[0]===b[0]&&a[1]===b[1];
 const nomeRepetido=(nome,id)=>S.emps.some(x=>x.id!==id&&x.name.toLowerCase()===nome.toLowerCase());
-const camposDeTurno=(g,h)=>`<label>Turno<select name="g">${opts(SN,g)}</select></label><label>Entrada<input type="time" name="de" required value="${h[0]}"></label><label>Saída<input type="time" name="ate" required value="${fm(hm(h[0])+h[1])}"></label>`;
-/* trocou o turno no formulário: o horário acompanha */
-function ligarTurno(f,horaDe){const g=f.querySelector('[name=g]');g.onchange=()=>{const h=horaDe(g.value);f.querySelector('[name=de]').value=h[0];f.querySelector('[name=ate]').value=fm(hm(h[0])+h[1])}}
-function editarPessoa(id){
- const e=S.emps.find(x=>x.id===id);
- modal(`<h2>Editar ${esc(e.name)}</h2><div class="row"><label>Nome<input name="name" required maxlength="40" value="${esc(e.name)}"></label>${camposDeTurno(e.g,horario(e))}</div><p class="mut">Vale para os dias normais. Ajustes feitos em um dia específico continuam.</p>`,f=>{
-  const name=f.get('name').trim(),g=f.get('g'),h=deHoras(f.get('de'),f.get('ate'));
-  if(!name||nomeRepetido(name,id)){alertBox('Já existe alguém com esse nome. Use nome e sobrenome.');return false}
-  if(name!==e.name&&S.hist[e.name]){S.hist[name]=S.hist[e.name];delete S.hist[e.name]}
-  if(g!==e.g)for(const m of[S,...Object.values(S.months)])for(const c of Object.values(m.plan[id]||{}))if(!c.man)delete c.s;
-  e.name=name;e.g=g;if(igual(h,S.cfg.time[g]))delete e.t;else e.t=h;
-  if(S.pub)S.pub.stale=true;csv=null;save();render()});
- ligarTurno($('#dlg form'),g=>g===e.g&&e.t?e.t:S.cfg.time[g]);
-}
+const camposDeTurno=(g,t)=>`<label>Turno<select name="g">${opts(SN,g)}</select></label><label>Entrada<input type="time" name="de" required value="${t}"></label>`;
+const horaDoRascunho=p=>Array.isArray(p.t)?p.t[0]:p.t;
 function alertBox(t){const d=document.createElement('p');d.className='bad';d.textContent=t;$('#dlg form').prepend(d)}
 function vImportar(){
  csv??=Object.keys(S.hist).length?toCSV(S.hist):'';
@@ -294,8 +274,9 @@ function vComeco(){
  if(comeco!=='cadastrar')return`<div class="card entrada"><h2>Vamos montar a sua escala</h2><p class="mut">Como você quer começar?</p><div class="col"><button class="pri" data-comeco="importar">Importar a escala antiga</button><button data-comeco="cadastrar">Cadastrar os funcionários</button></div></div>`;
  const R=S.rascunho??=[],[ini,fim]=primeira(),erro=erroDoPeriodo(ini,fim);
  return voltar+`<div class="card"><h2>Quando começa e termina a escala</h2><div class="row"><label>Começa em<input type="date" data-inicio value="${ini}"></label><label>Termina em<input type="date" data-fim value="${fim}"></label></div>${erro?`<p class="bad">${erro}</p>`:`<p class="mut">A seguinte vai de ${br(periodos(add(ini,-1),diaDeCorte(add(fim,1)),1)[0])} a ${br(periodos(add(ini,-1),diaDeCorte(add(fim,1)),1)[1])}, e assim por diante.</p>`}</div>
- <div class="card"><h2>Funcionários e horários</h2><form id="f-novo" class="row">${'<label>Nome<input name="name" required maxlength="40" autocomplete="off"></label>'}${camposDeTurno('M',S.cfg.time.M)}<button>Adicionar</button></form>
- <div class="list">${R.map((p,i)=>`<div><span><b>${esc(p.name)}</b><br><span class="mut">${SN[p.g]} · ${faixa(p.t)}</span></span><button data-tirar="${i}">Tirar</button></div>`).join('')||'<p class="mut">Ninguém ainda.</p>'}</div>
+ <div class="card"><h2>Funcionários e horários</h2><form id="f-novo" class="row">${'<label>Nome<input name="name" required maxlength="40" autocomplete="off"></label>'}${camposDeTurno('M',S.cfg.time.M[0])}<button>Adicionar</button></form>
+ <p class="mut">A saída é calculada sozinha. Quem faz mais de um horário: depois, em Equipe › Editar.</p>
+ <div class="list">${R.map((p,i)=>`<div><span><b>${esc(p.name)}</b><br><span class="mut">${SN[p.g]} · entra ${esc(horaDoRascunho(p))}</span></span><button data-tirar="${i}">Tirar</button></div>`).join('')||'<p class="mut">Ninguém ainda.</p>'}</div>
  <div class="row"><button class="pri" data-act="criar" ${R.length&&!erro?'':'disabled'}>Gerar a primeira escala</button></div></div>`;
 }
 /* datas da primeira escala quando não há anterior */
@@ -311,7 +292,8 @@ function erroDoPeriodo(ini,fim){
 function criarEquipe(){
  const[ini,fim]=primeira(),antes=add(ini,-1);if(erroDoPeriodo(ini,fim))return;
  S.cfg.corte=diaDeCorte(add(fim,1));delete S.fim;S.old=[antes,antes];periodo();S.hist={};
- S.emps=S.rascunho.map((p,i)=>{const e={id:'p'+i,name:p.name,g:p.g,start:ini,end:null};if(!igual(p.t,S.cfg.time[p.g]))e.t=p.t;return e});
+ S.emps=S.rascunho.map((p,i)=>{return{id:'p'+i,name:p.name,g:p.g,hs:[{g:p.g,t:horaDoRascunho(p)}],start:ini,end:null}});
+ S.aus=[];
  S.n=S.emps.length+1;S.rascunho=[];delete S.inicio;refazerPeriodos();save();tab='Escala';msg='';render();
 }
 function vAlertas(){
@@ -321,18 +303,20 @@ function vAlertas(){
 `;
 }
 function vRegras(){
- const saida=g=>fm(hm(S.cfg.time[g][0])+S.cfg.time[g][1]);
+ const lei=jornadaDaLei(P0),tempo=q=>S.cfg.jornada?.[q]?emHoras(S.cfg.jornada[q]):'';
  return`<div class="card"><h2>Regras da sua equipe</h2><p class="mut">Ajuste ao seu local de trabalho. A escala só muda se você tocar em Gerar de novo.</p>
- <div class="row"><label>O mês da escala vai<select data-corte>${opcoesDeCorte(corte())}</select></label><label>Escala<select data-off>${opts({1:'6x1 (1 folga por semana)',2:'5x2 (2 folgas por semana)'},String(S.cfg.off))}</select></label><label>Máx. dias seguidos<input type="number" min="1" max="6" data-max value="${S.cfg.max}"></label><label>Descanso entre turnos (horas)<input type="number" min="8" max="24" data-rest value="${S.cfg.rest}"></label></div></div>
- ${Object.keys(SN).map(g=>`<div class="card"><h2>${SN[g]}</h2><div class="row"><label>Entrada<input type="time" data-time="${g}" value="${S.cfg.time[g][0]}"></label><label>Saída<input type="time" data-end="${g}" value="${saida(g)}"></label>${g==='I'?'':`<label>Mínimo de pessoas<input type="number" min="0" max="9" data-min="${g}" value="${S.cfg.min[g]}"></label>`}</div></div>`).join('')}
+ <div class="row"><label>O mês da escala vai<select data-corte>${opcoesDeCorte(corte())}</select></label>${P1>=VIRADA_42?'':`<label>Escala<select data-off>${opts({1:'6x1 (1 folga por semana)',2:'5x2 (2 folgas por semana)'},String(S.cfg.off))}</select></label>`}<label>Máx. dias seguidos<input type="number" min="1" max="6" data-max value="${S.cfg.max}"></label><label>Descanso entre turnos (horas)<input type="number" min="8" max="24" data-rest value="${S.cfg.rest}"></label></div></div>
+ <div class="card"><h2>Jornada</h2><p class="mut">${lei?`5x2 automática (EC 141/2026): ${P0>=VIRADA_40?'40':'42'}h por semana, com 1h de intervalo. `:''}Você informa só a entrada. Confirme com o RH; se a empresa dividir as horas de outro jeito, digite o tempo no local (horas:minutos). Em branco = automático.</p>
+ <div class="row">${[['dia','De dia'],['noite','À noite (entrada a partir das 21h)']].map(([q,t])=>`<label>${t}<input data-jornada="${q}" inputmode="numeric" maxlength="5" placeholder="${emHoras(duracao(q==='dia'?'07:00':'23:00'))}" value="${tempo(q)}"></label>`).join('')}</div></div>
+ ${Object.keys(SN).map(g=>`<div class="card"><h2>${SN[g]}</h2><div class="row"><label>Entrada<input type="time" data-time="${g}" value="${S.cfg.time[g][0]}"></label><span class="mut">sai ${fm(hm(S.cfg.time[g][0])+duracao(S.cfg.time[g][0],P0,g))}</span>${g==='I'?'':`<label>Mínimo de pessoas<input type="number" min="0" max="9" data-min="${g}" value="${S.cfg.min[g]}"></label>`}</div></div>`).join('')}
  <div class="card"><div class="row"><button class="pri" data-act="rules">Gerar de novo com estas regras</button><button data-act="reset">Apagar tudo e começar de novo</button></div></div>`;
 }
-const SITUACAO={W:'Trabalha',X:'Folga',FF:'Folga feriado',FE:'Férias',FA:'Falta',AT:'Atestado',AB:'Abono'};
+const SITUACAO={W:'Trabalha',X:'Folga',FA:'Falta',AT:'Atestado',FE:'Férias',FN:'Folga de Natal',FAN:'Folga de Ano Novo',FF:'Folga feriado',AB:'Abono',JE:'Justiça Eleitoral',CB:'Compensa banco'};
 const quantos=(g,d)=>S.emps.filter(x=>{const c=S.plan[x.id]?.[d];return c&&active(x,d)&&!training(x,d)&&!isOff(c)&&turnoDe(x,c)===g}).length;
 /* monta a casa guardando só o que é diferente do normal da pessoa */
-function casa(e,cod,g,h,man){
+function casa(e,cod,g,h,x,man){
  if(cod!=='W')return{c:cod,man};
- const c={c:'W',man};if(g!==e.g)c.s=g;if(h&&!igual(h,horario(e,c)))c.t=h;return c;
+ const c={c:'W',man};if(g!==e.g)c.s=g;if(h&&h!==entrada(e,g))c.h=h;if(x)c.x=x;return c;
 }
 const mudou=()=>{dropLater();S.changed=[];if(S.pub)S.pub.stale=true;save()};
 /* o que a troca quebraria: null = descanso insuficiente; número = dias seguidos que a pessoa faria */
@@ -349,8 +333,8 @@ function sugestoes(fora,d,g){
  const limite=n=>n!==null&&n<=6;
  const alerta=n=>n>S.cfg.max?` (atenção: ${n} dias seguidos)`:'';
  for(const x of S.emps){
-  const c=S.plan[x.id]?.[d];if(x===fora||!c||!active(x,d)||training(x,d))continue;
-  const nova=casa(x,'W',g,null,man);
+  const c=S.plan[x.id]?.[d];if(x===fora||!c||!active(x,d)||training(x,d)||!pode(x,g))continue;
+  const nova=casa(x,'W',g,null,0,man);
   if(!isOff(c)){const de=turnoDe(x,c),n=seguidosCom(x,d,nova);
    if(de!==g&&quantos(de,d)>S.cfg.min[de]&&limite(n))out.push({nota:1+(n>S.cfg.max?5:0),t:`${x.name} passa de ${SN[de]} para ${SN[g]} neste dia${alerta(n)}`,muda:[[x.id,d,nova]]});continue}
   if(!['X','D'].includes(c.c)||c.man)continue;
@@ -365,44 +349,15 @@ function sugestoes(fora,d,g){
  return out.sort((a,b)=>a.nota-b.nota).slice(0,3);
 }
 /* uma janela por dia que ficou com gente de menos */
-function sugerir(fora,faltas){
+function sugerir(faltas){
  const f=faltas.shift();if(!f){render();return}
- const[d,g]=f;if(quantos(g,d)>=S.cfg.min[g])return sugerir(fora,faltas);
+ const[d,g,fora]=f;if(quantos(g,d)>=S.cfg.min[g])return sugerir(faltas);
  const op=sugestoes(fora,d,g),titulo=`<h2>${SN[g]} · ${WD[dow(d)]} ${br(d)}</h2><p>Sem ${esc(fora.name)}, o turno fica com <b>${quantos(g,d)}</b> (mínimo ${S.cfg.min[g]}).</p>`;
- const seguir=()=>setTimeout(()=>sugerir(fora,faltas),0);
- if(!op.length){modal(titulo+'<p class="warn">Não achei ninguém que possa cobrir sem quebrar o descanso entre turnos ou passar de 6 dias seguidos. Ajuste à mão.</p>');$('#dlg').addEventListener('close',seguir,{once:true});return}
+ const seguir=()=>setTimeout(()=>sugerir(faltas),0);
+ if(!op.length){modal(titulo+'<p class="warn">Não achei ninguém com esse horário que possa cobrir sem quebrar o descanso entre turnos ou passar de 6 dias seguidos. Ajuste à mão.</p>');$('#dlg').addEventListener('close',seguir,{once:true});return}
  modal(titulo+`<p><b>Sugiro ajustar assim:</b></p>${op.map((o,i)=>`<label class="opcao"><input type="radio" name="o" value="${i}" ${i?'':'checked'}><span>${esc(o.t)}</span></label>`).join('')}<p class="mut">Confirmar aplica a escolhida. Cancelar deixa como está.</p>`,fd=>{
   for(const[id,dia,c]of op[+fd.get('o')].muda)S.plan[id][dia]=c;mudou()});
  $('#dlg').addEventListener('close',()=>{render();seguir()},{once:true});
-}
-/* tira a pessoa dos dias pedidos e depois sugere a cobertura */
-function ausentar(e,dias,cod,motivo){
- const faltas=[];
- for(const d of dias){const c=S.plan[e.id]?.[d];if(!c)continue;if(!isOff(c))faltas.push([d,turnoDe(e,c)]);S.plan[e.id][d]={c:cod,man:motivo||SITUACAO[cod]}}
- mudou();render();setTimeout(()=>sugerir(e,faltas),0);
-}
-function ausencia(){
- const gente=S.emps.filter(e=>S.plan[e.id]);
- modal(`<h2>Folga, falta ou atestado</h2><div class="row"><label>Quem<select name="e">${opts(Object.fromEntries(gente.map(e=>[e.id,e.name])))}</select></label><label>O quê<select name="c">${opts(Object.fromEntries(Object.entries(SITUACAO).filter(([k])=>k!=='W')),'X')}</select></label><label>De<input type="date" name="de" required min="${P0}" max="${P1}" value="${day}"></label><label>Até<input type="date" name="ate" required min="${P0}" max="${P1}" value="${day}"></label><label>Motivo (opcional)<input name="m" maxlength="60" placeholder="ex.: pediu a folga"></label></div>`,f=>{
-  const de=f.get('de'),ate=f.get('ate');if(ate<de){alertBox('A data final vem antes da inicial.');return false}
-  const e=gente.find(x=>x.id===f.get('e'));setTimeout(()=>ausentar(e,range(de,ate),f.get('c'),f.get('m').trim()),0)});
-}
-function cellModal(id,d){
- const e=S.emps.find(x=>x.id===id),c=S.plan[id][d],g=isOff(c)?e.g:turnoDe(e,c),h=isOff(c)?horario(e):horario(e,c);
- let run=0;for(let x=add(d,-1);worked(e,x,S.plan)&&run<14;x=add(x,-1))run++;
- const same=S.emps.filter(x=>x.g===e.g&&x.id!==id&&S.plan[x.id]?.[d]&&!isOff(S.plan[x.id][d])).map(x=>x.name);
- const why=c.man?'Ajuste manual: '+c.man:training(e,d)?'Em treinamento: segue quem acompanha.':isOff(c)?`Folga após ${run} dia(s) seguido(s). No turno ficam: ${same.join(', ')||'ninguém'}.`:c.s&&c.s!==e.g?`Cobre ${SN[c.s]}, que ficaria abaixo do mínimo.`:`Trabalho: ${run+1}º dia seguido.`;
- const outros=S.emps.filter(x=>x.id!==id&&S.plan[x.id]?.[d]);
- const resumo=(x,y)=>isOff(y)?SITUACAO[y.c]||'Folga':faixa(horario(x,y));
- modal(`<h2>${esc(e.name)} · ${WD[dow(d)]} ${br(d)}</h2><p><b>Por que?</b> ${esc(why)}</p><div class="row"><label>Neste dia<select name="c">${opts(SITUACAO[c.c]?SITUACAO:{...SITUACAO,[c.c]:c.c},c.c)}</select></label>${camposDeTurno(g,h)}<label>Motivo (opcional)<input name="m" maxlength="60" placeholder="ex.: trocou o horário"></label></div>
- <div class="row"><label>Ou trocar de lugar com<select name="com">${opts({'':'ninguém',...Object.fromEntries(outros.map(x=>[x.id,`${x.name} (${resumo(x,S.plan[x.id][d])})`]))},'')}</select></label></div>`,f=>{
-  const cod=f.get('c'),m=f.get('m').trim(),com=f.get('com');
-  if(com){const o=outros.find(x=>x.id===com),a=S.plan[id][d],b=S.plan[com][d];
-   const leva=(quem,dono,y)=>isOff(y)?{c:y.c,man:m||'trocou com '+dono.name}:casa(quem,'W',turnoDe(dono,y),horario(dono,y),m||'trocou com '+dono.name);
-   S.plan[id][d]=leva(e,o,b);S.plan[com][d]=leva(o,e,a);mudou();render();return}
-  if(cod!=='W'){if(!isOff(c))setTimeout(()=>ausentar(e,[d],cod,m),0);else{S.plan[id][d]={c:cod,man:m||SITUACAO[cod]};mudou();render()}return}
-  S.plan[id][d]=casa(e,'W',f.get('g'),deHoras(f.get('de'),f.get('ate')),m||'ajuste');mudou();render()});
- ligarTurno($('#dlg form'),v=>v===e.g?horario(e):S.cfg.time[v]);
 }
 function render(){
  if(MODO!=='coord')return;
@@ -422,11 +377,12 @@ document.addEventListener('click',ev=>{
  else if(x.tirar){S.rascunho.splice(+x.tirar,1);save();render()}
  else if(x.act==='criar')criarEquipe();
  else if(x.edit)editarPessoa(x.edit);
+ else if(x.tiraus)removerAusencia(+x.tiraus);
  else if(x.act==='ausencia')ausencia();
  else if(x.act==='exportar')exportar();
  else if(x.start)personForm(x.start);
  else if(x.fire){const e=S.emps.find(a=>a.id===x.fire);modal(`<h2>Desligar ${esc(e.name)}</h2><label>A partir de<input type="date" name="d" required min="${P0}" max="${P1}" value="${S.lock}"></label><p class="mut">O acesso é cortado agora. O histórico fica.</p>`,f=>{
-   const d=f.get('d');cortarAcesso(e.id);if(!e.start)S.emps=S.emps.filter(a=>a!==e);else{e.end=d>e.start?d:e.start;for(const m of[S,...Object.values(S.months)])for(const dd of Object.keys(m.plan[e.id]||{}))if(dd>=e.end)delete m.plan[e.id][dd]}mudou();msg=`${e.name} desligado. Veja em Alertas se algum turno ficou com gente de menos.`;render()})}
+   const d=f.get('d');cortarAcesso(e.id);S.aus=S.aus.filter(a=>a.e!==e.id);if(!e.start)S.emps=S.emps.filter(a=>a!==e);else{e.end=d>e.start?d:e.start;for(const m of[S,...Object.values(S.months)])for(const dd of Object.keys(m.plan[e.id]||{}))if(dd>=e.end)delete m.plan[e.id][dd]}mudou();msg=`${e.name} desligado. Veja em Alertas se algum turno ficou com gente de menos.`;render()})}
  else if(x.access)criarAcesso(S.emps.find(a=>a.id===x.access));
  else if(x.act==='gen'){const f=$('#from').value||P0;S.lock=f;msg=`Recalculado a partir de ${br(f)}: ${generate(f)} casa(s) mudaram.`;render()}
  else if(x.act==='rules')modal('<p>Gerar a escala deste mês de novo com as regras atuais? Os ajustes feitos à mão são mantidos.</p>',()=>{S.lock=P0;msg=`${generate(P0)} casa(s) mudaram.`;tab='Escala';render()});
@@ -435,11 +391,13 @@ document.addEventListener('click',ev=>{
  else if(x.act==='read'){csv=$('#csv').value;try{imported=parseCSV(csv);corteImportado=0;msg=''}catch(e){imported=null;msg=String(e)}render()}
  else if(x.act==='use'){const usar=()=>{
     const dd=imported.dates;cortarTodos();Object.assign(S.cfg.time,imported.turnos||{});S.old=[dd[0],dd.at(-1)];periodo();const ini=add(dd.at(-1),1);S.cfg.corte=corteImportado||corteDaAnterior(dd);S.hist={};
-    S.emps=imported.people.map((p,i)=>{S.hist[p.name]={g:p.g,c:p.c};const e={id:'p'+i,name:p.name,g:p.g,start:ini,end:null},freq={};
+    S.emps=imported.people.map((p,i)=>{S.hist[p.name]={g:p.g,c:p.c};const freq={};
      p.c.forEach(v=>{if(v&&!isNaN(v))freq[v]=(freq[v]||0)+1});const usual=Object.entries(freq).sort((a,b)=>b[1]-a[1])[0];
-     if(usual&&usual[1]*2>p.c.filter(v=>!v||v==='I'||!isNaN(v)).length){const h=[fm(usual[0]*60),S.cfg.time[p.g][1]];if(!igual(h,S.cfg.time[p.g]))e.t=h}
-     return e});S.n=S.emps.length+1;
-    refazerPeriodos();save();tab='Escala';msg='';comeco='';limparFoto();render()};
+     const t=usual&&usual[1]*2>p.c.filter(v=>!v||v==='I'||!isNaN(v)).length?fm(usual[0]*60):imported.entradas?.[p.name]||S.cfg.time[p.g][0];
+     return{id:'p'+i,name:p.name,g:p.g,hs:[{g:p.g,t}],start:ini,end:null}});S.n=S.emps.length+1;
+    S.aus=[];const ferias=feriasDoHistorico();
+    refazerPeriodos();if(S.cfg.off!==2&&P1>=VIRADA_42){S.cfg.off=2;refazerPeriodos()}
+    save();tab='Escala';msg=ferias;comeco='';limparFoto();render()};
   S.emps.length?modal('<p>A equipe e a escala atuais serão substituídas pelas que você importou.</p>',usar):usar()}
  else if(x.act==='reset')modal('<p>Apagar a equipe, a escala e os acessos dos colaboradores?</p>',()=>{cortarTodos();month=0;S=vazio();periodo();[P0,P1]=bounds(0);day=P0;imported=csv=null;limparFoto();comeco='';save();render()});
 });
@@ -447,13 +405,15 @@ document.addEventListener('submit',ev=>{
  const f=ev.target;if(f.id!=='f-novo'||MODO!=='coord')return;ev.preventDefault();
  const d=new FormData(f),name=d.get('name').trim(),R=S.rascunho;
  if(!name||R.some(p=>p.name.toLowerCase()===name.toLowerCase()))return modal('<p>Já existe alguém com esse nome. Use nome e sobrenome.</p>');
- R.push({name,g:d.get('g'),t:deHoras(d.get('de'),d.get('ate'))});save();render();$('#f-novo [name=name]').focus();
+ R.push({name,g:d.get('g'),t:d.get('de')});save();render();$('#f-novo [name=name]').focus();
 });
 document.addEventListener('change',ev=>{
  if(MODO!=='coord')return;
  const t=ev.target,x=t.dataset;
  if(t.closest('dialog'))return;
- if(t.name==='g'&&t.form?.id==='f-novo'){const h=S.cfg.time[t.value];t.form.de.value=h[0];t.form.ate.value=fm(hm(h[0])+h[1])}
+ if(t.name==='g'&&t.form?.id==='f-novo')t.form.de.value=S.cfg.time[t.value][0];
+ else if('jornada'in x){const q=x.jornada,m=t.value.trim().match(/^(\d{1,2})(?:[:h](\d{2}))?$/),v=m?+m[1]*60+ +(m[2]||0):0;
+  S.cfg.jornada??={};if(v>=240&&v<=840)S.cfg.jornada[q]=v;else delete S.cfg.jornada[q];save();render()}
  else if('inicio'in x&&t.value){S.inicio=t.value;delete S.fim;save();render()}
  else if('fim'in x&&t.value){S.inicio=primeira()[0];S.fim=t.value;save();render()}
  else if(t.id==='day'){day=t.value;render()}
@@ -465,16 +425,25 @@ document.addEventListener('change',ev=>{
   $('#dlg').addEventListener('close',()=>{if(!sim)t.value=String(corte());else render()},{once:true})}
  else if(x.min){S.cfg.min[x.min]=Math.max(0,+t.value);save()}
  else if('max'in x){S.cfg.max=Math.min(6,Math.max(1,+t.value));save()}
- else if(x.time&&t.value){const c=S.cfg.time[x.time],fim=hm(c[0])+c[1];c[0]=t.value;c[1]=(fim-hm(t.value)+2880)%1440||1440;save()}
- else if(x.end&&t.value){const c=S.cfg.time[x.end];c[1]=(hm(t.value)-hm(c[0])+1440)%1440||1440;save()}
+ else if(x.time&&t.value){const antes=S.cfg.time[x.time][0];S.cfg.time[x.time][0]=t.value;for(const e of S.emps)for(const h of e.hs||[])if(h.g===x.time&&h.t===antes)h.t=t.value;save();render()}
  else if('off'in x){S.cfg.off=+t.value===1?1:2;S.cfg.max=Math.min(6,S.cfg.off===1?6:S.cfg.max);save();render()}
  else if('rest'in x){S.cfg.rest=Math.min(24,Math.max(8,+t.value||11));save()}
 });
+/* escala guardada por uma versão anterior: refaz o mês com as regras novas, sem apagar ajustes feitos à mão */
+function atualizarAntiga(){
+ const ferias=feriasDoHistorico();
+ for(const k of Object.keys(S.months))if(k!==P0&&!temAjuste(S.months[k])&&!S.months[k].pub)delete S.months[k];
+ for(const r of Object.values(S.plan))for(const d of Object.keys(r))if(!r[d].man)r[d]={c:'W'};
+ generate(P0);S.changed=[];save();
+ msg=['A escala foi refeita com as regras novas (5x2, saída calculada e só os horários de cada pessoa). Confira os horários em Equipe › Editar.',ferias].filter(Boolean).join(' ');
+}
 function iniciarCoordenador(dados){
  S=dados;month=0;comeco='';
  if(S?.hist&&Object.keys(S.hist).join()===NOMES_DE_EXEMPLO&&!Object.keys(AC).length)S=null; /* era só o exemplo */
  if(!S?.old){S=vazio();periodo();[P0,P1]=bounds(0);day=P0}
  else{delete S.users;periodo();[P0,P1]=bounds(0);day=P0;const m=S.months[P0];if(m)Object.assign(S,{plan:m.plan,lock:m.lock,changed:m.changed,pub:m.pub})}
- tab='Escala';msg='';csv=imported=null;limparFoto();const h=iso(new Date());if(h>=P0&&h<=P1)day=h;
+ tab='Escala';msg='';
+ if(normalizar()&&S.emps.length)atualizarAntiga();
+ csv=imported=null;limparFoto();const h=iso(new Date());if(h>=P0&&h<=P1)day=h;
  render();
 }

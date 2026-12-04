@@ -32,6 +32,7 @@ img.ph{max-width:100%;border-radius:12px}
 a{color:inherit}[hidden]{display:none!important}.entrada{max-width:420px;margin:18px auto}.entrada form,.entrada .col{display:flex;flex-direction:column;gap:12px}.entrada button{min-height:46px}
 .papel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.papel button[aria-pressed=true]{background:var(--ac);color:var(--act);border-color:var(--ac);font-weight:700}.papel button[aria-pressed=true]::before{content:"✓ "}
 .voce{border:2px solid var(--ac)}.voce .hora{font-size:30px;font-weight:800;line-height:1.2}.tag{background:var(--ac);color:var(--act);border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700}.linha{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--ln);padding:9px 0}.linha.eu{font-weight:700}tr.eu td.n{box-shadow:inset 4px 0 0 var(--ac);font-weight:700}.list>div{border-top:1px solid var(--ln);padding:8px 0;display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.tipos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}dialog .tipos label.opcao{margin:0;min-height:44px;font-size:14px;padding:8px}.tipos input{flex:none}.horario{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0}dialog summary{cursor:pointer;margin:10px 0}dialog{max-height:90vh;overflow:auto}
 .guia h2{font-size:20px}.guia .row{justify-content:flex-end}.guia button{min-height:44px}.pontos{display:flex;gap:6px;justify-content:center;margin:12px 0}.pontos i{width:8px;height:8px;border-radius:99px;background:var(--ln)}.pontos i.on{width:22px;background:var(--ac)}
 .entrada .col{margin-top:10px}label.opcao{flex-direction:row;align-items:center;gap:10px;font-size:15px;color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:10px;margin:8px 0}label.opcao:has(:checked){border-color:var(--ac);border-width:2px;font-weight:600}
 .botao{display:block;text-align:center;text-decoration:none;background:var(--ac);color:var(--act);border-radius:12px;padding:11px;font-weight:700}dialog p>button{width:100%}
@@ -45,6 +46,7 @@ header>div{min-width:0}.topo{display:flex;flex-wrap:wrap;gap:6px;justify-content
 <div style="flex:1"><b>Vetorial Escala Inteligente</b><small id="quem">Vetorial Tech · versão de teste</small></div><div class="topo"><button id="instalar" class="pri">Instalar</button><button id="ajuda" hidden>Ajuda</button><button id="sair" hidden>Sair</button><button id="theme" aria-label="Claro ou escuro">◐</button></div></header>
 <nav id="nav"></nav><main id="app"></main><footer style="max-width:1280px;margin:0 auto;padding:0 12px 14px" class="mut"><span id="salvo" role="status"></span> Versão de teste. Os nomes e horários ficam no servidor da Vetorial Tech e só o coordenador e a equipe dele acessam. <a href="../privacidade.html">Privacidade</a></footer><dialog id="dlg"></dialog>
 <script src="app.js"></script>
+<script src="ajustes.js"></script>
 <script src="foto.js"></script>
 <script src="imprimir.js"></script>
 <script src="conta.js"></script>

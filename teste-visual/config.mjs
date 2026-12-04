@@ -613,25 +613,70 @@ export default {
       }
       await p.locator('[data-act="criar"]').click();
       await p.locator('nav [data-tab="Equipe"]').click();
+      // Ana ganha um segundo horário (tarde); a saída é calculada sozinha
       await p.locator("[data-edit]").first().click();
-      await p.fill("#dlg [name=de]", "08:00"); await p.fill("#dlg [name=ate]", "17:24"); await p.locator("#dlg button.pri").click();
-      if (!(await p.getByText("08:00–17:24").count())) throw new Error("o horário da pessoa não mudou");
+      await p.fill("#dlg [name=t0]", "08:00"); await p.selectOption("#dlg [name=g1]", "T");
+      if (!(await p.locator('#dlg [data-sai="0"]').innerText()).includes("17:24")) throw new Error("a saída de 08:00 deveria ser 17:24 (42h em 5x2)");
+      await p.locator("#dlg button.pri").click();
+      if (!(await p.getByText("Manhã 08:00–17:24 ou Tarde 15:00–00:24").count())) throw new Error("os horários da pessoa não mudaram");
       await p.locator('nav [data-tab="Escala"]').click();
-      await p.locator('[data-view="dia"]').click();
+      await p.locator('[data-view="grade"]').click();
       const casas = () => p.locator("#app [data-cell]").allInnerTexts();
       await p.locator("#app [data-cell]").first().click();
-      await p.selectOption("#dlg [name=c]", "W"); await p.selectOption("#dlg [name=g]", "T"); await p.locator("#dlg button.pri").click();
+      await p.locator('#dlg [name=c][value="W"]').check(); await p.locator('#dlg [name=hh][value="T|15:00"]').check(); await p.locator('#dlg [name=x][value="60"]').check();
+      if (!(await p.locator("#dlg [data-saida]").innerText()).includes("01:24")) throw new Error("a hora extra não entrou na saída");
+      await p.locator("#dlg button.pri").click();
       const depois = await casas();
+      if (depois[0] !== "15+") throw new Error("a casa deveria mostrar 15+, veio " + depois[0]);
       await p.locator('nav [data-tab="Equipe"]').click(); await p.locator('nav [data-tab="Escala"]').click();
       if ((await casas()).join() !== depois.join()) throw new Error("o ajuste à mão não ficou");
-      // atestado deixando o turno com gente de menos: tem de sugerir cobertura
+      // atestado de 5 dias tocando na casa
+      await p.locator("#app [data-cell]").nth(1).click();
+      await p.locator('#dlg [name=c][value="AT"]').check(); await p.fill("#dlg [name=ate]", "2026-12-21"); await p.locator("#dlg button.pri").click();
+      for (let i = 0; i < 8; i++) { await p.waitForTimeout(250); if (!(await p.locator("#dlg[open]").count())) break; await p.locator('#dlg [value="no"], #dlg button.pri').first().click(); }
+      if ((await casas()).slice(1, 6).join() !== "AT,AT,AT,AT,AT") throw new Error("o atestado de 5 dias não entrou: " + (await casas()).slice(0, 7));
+      // férias de 30 dias continuam na escala seguinte
       await p.locator('[data-act="ausencia"]').click();
-      await p.selectOption("#dlg [name=c]", "AT");
-      const ate = await p.locator("#dlg [name=de]").getAttribute("max");
-      await p.fill("#dlg [name=ate]", ate);
+      await p.locator("#dlg label.opcao", { hasText: "Davi" }).click();
+      await p.locator('#dlg [name=c][value="FE"]').check();
+      await p.fill("#dlg [name=de]", "2027-01-04"); await p.locator("#dlg [name=de]").press("Tab");
+      await p.fill("#dlg [name=ate]", "2027-02-02");
+      await p.locator("#dlg button.pri").click();
+      await p.locator('[data-month="1"]').click();
+      const davi = await p.locator("#app tr", { hasText: "Davi" }).locator("[data-cell]").allInnerTexts();
+      if (davi.slice(0, 18).some((v) => v !== "FE") || davi[18] === "FE") throw new Error("as férias deveriam ir até 02/02: " + davi.slice(0, 20));
+      // atestado deixando o turno com gente de menos: tem de sugerir cobertura
+      await p.locator("[data-now]").click();
+      await p.locator('[data-act="ausencia"]').click();
+      for (const nome of ["Eva", "Fia"]) await p.locator("#dlg label.opcao", { hasText: nome }).click();
+      await p.locator('#dlg [name=c][value="FN"]').check();
+      await p.fill("#dlg [name=de]", "2026-12-23"); await p.locator("#dlg [name=de]").press("Tab");
+      if ((await p.inputValue("#dlg [name=ate]")) !== "2026-12-26") throw new Error("folga de Natal deveria sugerir 4 dias");
       await p.locator("#dlg button.pri").click();
       await p.locator("#dlg[open] h2").filter({ hasText: "·" }).waitFor();
       if (!(await p.locator("#dlg").innerText()).includes("mínimo")) throw new Error("deveria avisar que o turno ficou abaixo do mínimo");
+    }],
+    // janela do dia aberta, para a foto das telas
+    ["escala-janela-do-dia", "escala/", async (p) => {
+      await escalaComoCoordenador(p);
+      await p.locator('[data-view="grade"]').click();
+      await p.locator("#app [data-cell]").first().click();
+      await p.locator('#dlg [name=c][value="W"]').check();
+    }],
+    // escala guardada na versão anterior: refeita, com as férias continuando e ninguém em turno que não é dele
+    ["escala-versao-antiga", "escala/", async (p) => {
+      const dados = await p.evaluate(() => {
+        const nomes = [["Ana", "M"], ["Bia", "M"], ["Lia", "I"], ["Nei", "N"], ["Oto", "N"]], dias = [], hist = {};
+        for (let d = new Date("2026-11-16T12:00:00Z"); d <= new Date("2026-12-15T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 1)) dias.push(d.toISOString().slice(0, 10));
+        for (const [n, g] of nomes) hist[n] = { g, c: dias.map((d) => (n === "Lia" && d >= "2026-11-24" ? "FE" : "")) };
+        return { old: [dias[0], dias.at(-1)], months: {}, hist, plan: {}, lock: "2026-12-16", manual: [], made: "", released: "", pub: null, n: 6, rascunho: [], emps: nomes.map(([name, g], i) => ({ id: "p" + i, name, g, start: "2026-12-16", end: null })), cfg: { off: 1, rest: 11, min: { M: 2, I: 0, T: 0, N: 2 }, max: 6, corte: 16, time: { M: ["07:00", 500], I: ["11:00", 500], T: ["15:00", 500], N: ["23:00", 500] } } };
+      });
+      await escalaCom(p, "escala.coord", { "/escala-api/coordenador": { codigo: "abc123", nome: "Chefe", versao: 3, dados, acessos: [] } });
+      await p.locator('[data-view="grade"]').click();
+      const lia = await p.locator("#app tr", { hasText: "Lia" }).locator("[data-cell]").allInnerTexts();
+      if (lia.slice(0, 8).some((v) => v !== "FE") || lia[8] === "FE") throw new Error("as férias deveriam ir até 23/12: " + lia.slice(0, 10));
+      if (lia.slice(8).some((v) => !["I", "X"].includes(v))) throw new Error("quem só tem um horário não pode cobrir outro turno: " + lia);
+      if (!(await p.getByText("Lia: férias até 23/12").count())) throw new Error("deveria avisar das férias que continuam");
     }],
     ["escala-acesso-do-colaborador", "escala/", async (p) => {
       await escalaComoCoordenador(p);

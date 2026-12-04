@@ -69,9 +69,9 @@ function paraPublicar(){
  const hora=(ini,du)=>fm(ini)+'-'+fm(ini+du);
  for(const e of S.emps){
   const h=S.hist[e.name];
-  if(h)range(...S.old).forEach((d,i)=>{const v=h.c[i];if(v===undefined)return;const[t,du]=e.t||S.cfg.time[h.g];
+  if(h)range(...S.old).forEach((d,i)=>{const v=h.c[i];if(v===undefined)return;const t=entrada(e,h.g),du=S.cfg.time[h.g][1];
    (dias[d]??={})[e.id]=v&&isNaN(v)?(v==='I'?hora(hm(t),du):v):hora(v?v*60:hm(t),du)});
-  for(const m of Object.values(S.months))for(const[d,c]of Object.entries(m.pub?.plan[e.id]||{})){const[t,du]=horario(e,c);(dias[d]??={})[e.id]=c.c==='W'?hora(hm(t),du):c.c}
+  for(const m of Object.values(S.months))for(const[d,c]of Object.entries(m.pub?.plan[e.id]||{})){const[t,du]=horario(e,c,d);(dias[d]??={})[e.id]=c.c==='W'?hora(hm(t),du):c.c}
  }
  return{feita:S.made,liberada:S.released,corte:corte(),pessoas,dias};
 }
@@ -108,7 +108,7 @@ function telaSenha(){
  $('#app').innerHTML=`<div class="card entrada"><h2>Crie a sua senha</h2><form id="f-senha"><label>Nova senha (mínimo 6)<input type="password" name="a" minlength="6" required autocomplete="new-password"></label><label>Repita<input type="password" name="b" minlength="6" required autocomplete="new-password"></label>${erroTela?`<p class="bad" role="alert">${esc(erroTela)}</p>`:''}<button class="pri">Salvar e ver a escala</button></form></div>`;
 }
 const hojeLocal=()=>{const d=new Date();return iso(new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12)))};
-const NOME_FOLGA={X:'Folga',D:'Folga',FF:'Folga feriado',FFA:'Folga feriado',FE:'Férias',FA:'Falta',AB:'Abono',AT:'Atestado'};
+const NOME_FOLGA={X:'Folga',D:'Folga',FF:'Folga feriado',FFA:'Folga feriado',FE:'Férias',FN:'Folga de Natal',FAN:'Folga de Ano Novo',FA:'Falta',AB:'Abono',AT:'Atestado',JE:'Justiça Eleitoral',CB:'Compensa banco'};
 const meu=v=>!v?'Sem escala':v.includes(':')?v.replace('-',' às '):NOME_FOLGA[v]||'Folga';
 /* primeiro dia do "mês" da empresa em que a data cai */
 const cicloDe=d=>{const c=visao.escala.corte||1;return noCorte(d,c,dt(d).getUTCDate()>=c?0:-1)};
@@ -144,7 +144,7 @@ const GUIA={
   ['Sua equipe','Comece importando a escala antiga ou cadastrando cada funcionário com o turno e o horário. A primeira escala é montada sozinha.'],
   ['O mês e as regras','Em <b>Regras</b>, escolha de que dia a que dia vai o mês da sua empresa (ex.: do dia 16 ao dia 15), as folgas, o descanso e o mínimo por turno.'],
   ['Ajuste à vontade','Em <b>Escala</b>, toque num nome para mudar o turno ou o horário do dia, dar folga ou trocar duas pessoas. Em <b>Equipe</b> › <b>Editar</b> muda o turno de sempre.'],
-  ['Folga, falta, atestado','Use o botão <b>Folga, falta ou atestado</b>. Se o turno ficar com gente de menos, a escala sugere quem pode cobrir.'],
+  ['Folga, falta, atestado','Toque no dia da pessoa ou use <b>Marcar folga, férias ou atestado</b>, de um dia até outro. Se o turno ficar com gente de menos, a escala sugere quem pode cobrir.'],
   ['Libere para a equipe','No fim da aba <b>Escala</b>, preencha quem fez e quem libera e toque em <b>Liberar para a equipe</b>. Mudou algo? Libere de novo.'],
   ['Crie os acessos','Em <b>Equipe</b>, toque em <b>Criar acesso</b> e mande o link, o usuário e a senha pelo WhatsApp. Esqueceram a senha? <b>Redefinir senha</b> no mesmo lugar.']],
  colab:[

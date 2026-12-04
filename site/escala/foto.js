@@ -10,7 +10,7 @@ function vFoto(){
  return`<div class="card"><h2>Ler foto ou PDF da escala</h2>
  <p class="mut">Tire a foto de frente, sem sombra, com o período e todos os dias aparecendo. A imagem, com os nomes da equipe, é enviada ao Google Gemini para ser lida e não fica guardada aqui. São 5 leituras por dia<span id="restam">${textoRestam()}</span>.</p>
  <div class="row"><label>Foto ou PDF<input type="file" id="arq-foto" accept="image/*,application/pdf" ${lendo?'disabled':''}></label></div>
- ${lendo?'<p role="status"><b>Lendo a escala…</b> pode levar até um minuto.</p>':''}${erroFoto?`<p class="bad" role="alert">${esc(erroFoto)}</p>`:''}
+ ${lendo?'<p role="status"><b>Lendo a escala…</b> <span id="tempo-lendo"></span><br><span class="mut">Pode levar até um minuto. Não feche a página.</span></p>':''}${erroFoto?`<p class="bad" role="alert">${esc(erroFoto)}</p>`:''}
  ${fotoURL?`<div class="scroll"><img class="ph" src="${fotoURL}" alt="Escala enviada"></div>`:''}${lido?vRevisao():''}</div>`;
 }
 function vRevisao(){
@@ -37,20 +37,29 @@ async function lerEscala(f){
  lendo=true;erroFoto='';lido=null;imported=null;fotoURL='';msg='';render();
  try{
   const a=await prepararArquivo(f);fotoURL=a.url||'';render();
+  contarTempo();
   const r=await coord('/escala-api/ler-foto',{metodo:'POST',corpo:{arquivo:{mime:a.mime,dados:a.dados}}});
   lido=r;restam=r.restantes;
  }catch(e){erroFoto=e.message}
- lendo=false;render();
+ clearInterval(relogio);lendo=false;render();
+}
+let relogio=0;
+function contarTempo(){
+ const ini=Date.now();clearInterval(relogio);
+ relogio=setInterval(()=>{const e=$('#tempo-lendo');if(e)e.textContent=Math.round((Date.now()-ini)/1000)+' s'},1000);
 }
 /* a grade conferida vira a mesma planilha que se cola à mão */
 function usarLeitura(){
- const horas={};for(const p of lido.pessoas)if(p.entrada&&p.saida)horas[p.g]??=deHoras(p.entrada,p.saida);
+ /* horário de cada turno = o mais comum entre as pessoas dele; o de cada pessoa vai junto */
+ const horas={},entradas={},vezes=p=>lido.pessoas.filter(x=>x.g===p.g&&x.entrada===p.entrada).length;
+ for(const p of[...lido.pessoas].sort((a,b)=>vezes(b)-vezes(a)))if(p.entrada&&p.saida)horas[p.g]??=deHoras(p.entrada,p.saida);
+ for(const p of lido.pessoas)if(p.entrada)entradas[p.nome.replace(/[;,\t]/g,' ').trim()]=p.entrada;
  const linha=p=>[p.nome.replace(/[;,\t]/g,' '),p.g,...p.c].join(';');
  try{
   if(duvidas())throw'Ainda há casas com ? para preencher.';
   if(new Set(lido.pessoas.map(p=>p.nome.trim().toLowerCase())).size<lido.pessoas.length)throw'Há dois nomes iguais. Use nome e sobrenome.';
   csv=['Nome;Turno;'+datasLidas().map(br).join(';'),...lido.pessoas.map(linha)].join('\n');
-  imported=parseCSV(csv);imported.turnos=horas;corteImportado=0;erroFoto='';msg='';
+  imported=parseCSV(csv);imported.turnos=horas;imported.entradas=entradas;corteImportado=0;erroFoto='';msg='';
  }catch(e){imported=null;erroFoto=String(e)}
  render();
  if(imported)$('[data-act="use"]').scrollIntoView({block:'center'});

@@ -1,6 +1,6 @@
 /* Escala para o mural: folha A4 deitada, no formato de planilha. Imprimir, PDF ou imagem (JPEG).
    Tudo é desenhado no aparelho; nada é enviado. */
-const NOMES_DE_CODIGO={X:'Folga',D:'Descanso',FF:'Folga feriado',FFA:'Folga feriado abono',FE:'Férias',FA:'Falta',AT:'Atestado',AB:'Abono chefia',JE:'Justiça Eleitoral',CB:'Compensa banco'};
+const NOMES_DE_CODIGO={X:'Folga',D:'Descanso',FF:'Folga feriado',FFA:'Folga feriado abono',FE:'Férias',FN:'Folga de Natal',FAN:'Folga de Ano Novo',FA:'Falta',AT:'Atestado',AB:'Abono chefia',JE:'Justiça Eleitoral',CB:'Compensa banco'};
 
 /* feriados nacionais do ano; os da cidade o coordenador digita (dd/mm) */
 function feriadosDoAno(ano){
@@ -55,7 +55,7 @@ function desenharFolha(dias,gente,feriados,pagina,total){
  /* legenda */
  const usados=new Set(gente.flatMap(e=>dias.map(d=>S.plan[e.id]?.[d]?.c).filter(Boolean)));
  const itens=[...Object.keys(SN).map(g=>[g,`${SN[g]} (${times(g)})`,COR[g]]),
-  ...['X','D','FF','FFA','FE','FA','AT','AB','JE','CB'].filter(k=>k==='X'||k==='FF'||k==='FE'||usados.has(k)).map(k=>[k,S.legenda?.[k]||NOMES_DE_CODIGO[k]||'(sem descrição)',k==='FE'?COR.FE:COR.X]),
+  ...['X','D','FF','FFA','FE','FN','FAN','FA','AT','AB','JE','CB'].filter(k=>k==='X'||k==='FF'||k==='FE'||usados.has(k)).map(k=>[k,S.legenda?.[k]||NOMES_DE_CODIGO[k]||'(sem descrição)',k==='FE'?COR.FE:COR.X]),
   ['07','Número = hora de entrada diferente','#fff'],['','Sábado e domingo',COR.fds],['FER','Feriado',COR.fer]];
  let ly=Math.max(fim+50,1420);texto('Legenda',M,ly,34,{peso:700});ly+=34;
  const LI=(FOLHA.w-2*M)/4;

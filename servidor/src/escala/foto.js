@@ -80,7 +80,7 @@ export async function lerFoto(req, envIA, usuario, { agora = Date.now(), ler = n
 
   let resposta;
   try {
-    resposta = ler ? await ler(arquivo) : await executar(envIA, ["gemini"], { tarefa: "escala", sistema: SISTEMA, mensagens: [{ papel: "user", texto: "Transcreva esta escala." }], anexos: [arquivo], temperatura: 0, maxTokens: 24000, tempo: 60_000, json: true });
+    resposta = ler ? await ler(arquivo) : await executar(envIA, ["gemini"], { tarefa: "escala", sistema: SISTEMA, mensagens: [{ papel: "user", texto: "Transcreva esta escala." }], anexos: [arquivo], temperatura: 0, maxTokens: 24000, tempo: 60_000, json: true, pensar: "low" });
   } catch (e) {
     await devolver();
     console.error("escala/ler-foto", e?.message);

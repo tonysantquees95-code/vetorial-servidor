@@ -72,6 +72,8 @@ test("ataques: sem login, outra conta, colaborador tentando ser coordenador, for
 test("publicado: o dia de corte do mês é guardado e valor estranho vira 1", () => {
   const base = { pessoas: [], dias: {} };
   assert.equal(limparPublicado({ ...base, corte: 16 }).corte, 16);
+  const festas = limparPublicado({ pessoas: [{ id: "a", nome: "A", g: "M" }, { id: "b", nome: "B", g: "M" }], dias: { "2026-12-24": { a: "FN", b: "FAN" } } });
+  assert.deepEqual(festas.dias["2026-12-24"], { a: "FN", b: "FAN" });
   for (const corte of [undefined, 0, 29, 3.5, "16", "<img>"]) assert.equal(limparPublicado({ ...base, corte }).corte, 1);
 });
 
