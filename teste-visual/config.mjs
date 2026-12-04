@@ -169,7 +169,8 @@ export default {
     ["home-link-antigo", "#gratis", async (p) => { await p.waitForURL(/suite\.html#gratis/, { timeout: 4000 }); }],
     ["home-baixar", "", async (p) => {
       await p.locator(".fim [data-abrir-baixar]").scrollIntoViewIfNeeded(); await p.locator(".fim [data-abrir-baixar]").click(); await p.waitForTimeout(300);
-      for (const id of ["dl-android", "dl-windows", "dl-mac", "dl-web"]) if (!/^https:/.test((await p.locator("#" + id).getAttribute("href")) || "")) throw new Error("falta o endereço de " + id);
+      for (const id of ["dl-windows", "dl-mac", "dl-web"]) if (!/^https:/.test((await p.locator("#" + id).getAttribute("href")) || "")) throw new Error("falta o endereço de " + id);
+      if (await p.locator("#dl-android").count()) throw new Error("o APK Android da Valeny AI não é mais oferecido");
       await p.locator("#play-protect summary").click();
     }],
     ["home-baixar-fecha", "", async (p) => {
