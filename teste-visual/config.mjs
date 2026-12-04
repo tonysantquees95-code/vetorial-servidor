@@ -676,6 +676,27 @@ export default {
       for (let i = 0; i < 8; i++) { await p.waitForTimeout(250); if (!(await p.locator("#dlg[open]").count())) break; await p.locator('#dlg [value="no"], #dlg button.pri').first().click(); }
       if (!(await p.locator("#app [data-cell]", { hasText: "X" }).count())) throw new Error("o ajuste não entrou");
     }],
+    ["escala-duas-e-excluir", "escala/", async (p) => {
+      await escalaComoCoordenador(p, false, true);
+      const h = new Date(), mes = (k) => diasSeguidos(new Date(Date.UTC(h.getFullYear(), h.getMonth() + k, 1)), new Date(Date.UTC(h.getFullYear(), h.getMonth() + k + 1, 0)));
+      const csv = (dias) => ["Nome;Turno;" + dias.join(";"), ...["Ana;M", "Bia;M", "Caio;T", "Davi;T"].map((l) => l + ";".repeat(dias.length))].join("\n");
+      await p.locator('[data-comeco="importar"]').click();
+      await p.fill("#csv", csv(mes(0)));
+      await p.locator('[data-act="read"]').click();
+      await p.locator('[data-act="outra"]').click();
+      await p.fill("#csv", csv(mes(1)));
+      await p.locator('[data-act="read"]').click();
+      if (!(await p.getByText("Duas escalas juntas").isVisible())) throw new Error("as duas deveriam juntar");
+      await p.locator('[data-act="use"]').click();
+      if (!(await p.getByText("Também carreguei").isVisible())) throw new Error("a próxima deveria vir junto");
+      await p.locator('[data-act="excluir"]').click();
+      await p.locator("#dlg button.pri").click();
+      if (!(await p.getByText("Escala excluída").isVisible())) throw new Error("deveria ficar vazia");
+      await p.locator('[data-month="1"]').click();
+      if (!(await p.locator("#app [data-view]").count())) throw new Error("a próxima não deveria sumir");
+      await p.locator("[data-now]").click();
+      if (!(await p.locator('[data-act="nova"]').isVisible())) throw new Error("não pode gerar sozinha");
+    }],
     // janela do dia aberta, para a foto das telas
     ["escala-janela-do-dia", "escala/", async (p) => {
       await escalaComoCoordenador(p);

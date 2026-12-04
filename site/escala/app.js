@@ -100,7 +100,9 @@ function cover(plan,from){
  }
 }
 function falta(plan,from){let f=0;for(const d of range(from,P1))for(const g of['M','T','N']){const tem=S.emps.filter(e=>e.g===g&&active(e,d)).length;if(!tem)continue;const on=S.emps.filter(e=>active(e,d)&&!training(e,d)&&plan[e.id]?.[d]&&!isOff(plan[e.id][d])&&(plan[e.id][d].s||e.g)===g).length,k=Math.max(0,S.cfg.min[g]-on);f+=k+(k&&on<2?2:0)+(k&&!on?5:0)}return f}
+const excluida=()=>!!S.excluidas?.includes(P0);
 function generate(from){
+ if(excluida())return 0;
  const base=S.plan;let melhor=null;
  for(const n of[7,101,5003,90001]){S.plan=base;semente=n;const q=build(from),f=falta(S.plan,from);if(!melhor||f<melhor.f)melhor={f,q,plan:S.plan,changed:S.changed};if(!f)break}
  S.plan=melhor.plan;S.changed=melhor.changed;dropLater();if(S.pub)S.pub.stale=true;save();return melhor.q;
@@ -141,7 +143,7 @@ const bounds=n=>periodos(S.old[1],corte(),n);
 /* a próxima segue a anterior: começa no mesmo dia (arquivo com mais de um mês: dia seguinte ao último) */
 const corteDaAnterior=dd=>diaDeCorte(dd.length<=31?dd[0]:add(dd.at(-1),1));
 const opcoesDeCorte=c=>opts(Object.fromEntries(Array.from({length:28},(_,i)=>[i+1,i?`Do dia ${i+1} ao dia ${i}`:'Do dia 1 ao fim do mês'])),String(c));
-function refazerPeriodos(){delete S.importada;month=0;[P0,P1]=bounds(0);day=P0;S.months={};S.plan={};S.lock=P0;S.pub=null;S.changed=[];generate(P0);S.changed=[]}
+function refazerPeriodos(){delete S.importada;delete S.importados;delete S.excluidas;month=0;[P0,P1]=bounds(0);day=P0;S.months={};S.plan={};S.lock=P0;S.pub=null;S.changed=[];generate(P0);S.changed=[]}
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const title=n=>{const[a,b]=bounds(n);return`${br(a)} a ${br(b)}/${b.slice(0,4)}`};
 function stash(){if(month>=0)S.months[P0]={plan:S.plan,lock:S.lock,changed:S.changed,pub:S.pub}}
@@ -155,9 +157,10 @@ function go(n){
 }
 /* mudou um mês: os seguintes ainda não liberados são refeitos ao abrir */
 const temAjuste=m=>Object.values(m.plan).some(r=>Object.values(r).some(x=>x.man&&!x.aus));
-function dropLater(){for(const k of Object.keys(S.months))if(k>P0){const m=S.months[k];if(m.pub)m.pub.stale=true;else if(!temAjuste(m))delete S.months[k]}}
+function dropLater(){for(const k of Object.keys(S.months))if(k>P0){const m=S.months[k];if(m.pub)m.pub.stale=true;else if(!temAjuste(m)&&!S.importados?.includes(k))delete S.months[k]}}
 /* quem entrou depois ganha os dias dele sem mexer no que já está pronto */
 function incluir(ids,desde){
+ if(excluida())return;
  const novos=S.emps.filter(e=>ids.includes(e.id)&&e.start);
  for(const e of S.emps.filter(e=>e.start))S.plan[e.id]??={};
  for(const e of novos){for(const d of range(P0,P1))if(d>=desde&&active(e,d)){const a=ausenciaEm(e.id,d);S.plan[e.id][d]??=a?{...celaDeAusencia(a),fix:true}:{c:'W'}}}
@@ -167,6 +170,7 @@ function incluir(ids,desde){
 }
 const completar=()=>{const faltam=S.emps.filter(e=>e.start&&!e.end&&!Object.keys(S.plan[e.id]||{}).length&&e.start<=P1).map(e=>e.id);if(faltam.length)incluir(faltam,P0)};
 function alerts(){
+ if(excluida())return[];
  const out=[],cov={};
  for(const d of range(P0,P1))for(const g of['M','T','N']){
   const on=S.emps.filter(e=>active(e,d)&&!training(e,d)&&S.plan[e.id]?.[d]&&!isOff(S.plan[e.id][d])&&(S.plan[e.id][d].s||e.g)===g).length;
@@ -190,6 +194,7 @@ function alerts(){
 /* onde estão os problemas, para pintar na grade: casas (pessoa+dia) e dias com turno abaixo do mínimo */
 function marcasDeErro(){
  const casas=new Set(),dias=new Set();
+ if(excluida())return{casas,dias};
  for(const d of range(P0,P1))for(const g of['M','T','N']){
   if(!S.emps.some(e=>e.g===g&&active(e,d)))continue;
   if(S.emps.filter(e=>active(e,d)&&!training(e,d)&&S.plan[e.id]?.[d]&&!isOff(S.plan[e.id][d])&&(S.plan[e.id][d].s||e.g)===g).length<S.cfg.min[g])dias.add(d);
@@ -209,10 +214,11 @@ function usarVigente(dd,pessoas,hoje){
  S.old=n?[dd[0],antes]:[antes,antes];periodo();S.hist={};
  if(n)for(const p of pessoas)S.hist[p.name]={g:p.g,c:p.c.slice(0,n)};
  month=0;[P0,P1]=bounds(0);S.months={};S.pub=null;S.changed=[];S.aus=[];
- const plan={},avisos=[];
+ const avisos=[],fim=dd.at(-1);
+ delete S.excluidas;S.importados=[];
  S.emps.forEach((e,k)=>{
   const v=pessoas[k].c,primeiro=v.findIndex(x=>x!=='-');
-  e.start=primeiro>0&&dd[primeiro]>ini?dd[primeiro]:ini;plan[e.id]={};
+  e.start=primeiro>0&&dd[primeiro]>ini?dd[primeiro]:ini;
   /* férias, atestado etc. viram ausência por período, para continuar valendo na escala seguinte */
   for(let i=0,j;i<dd.length;i=j){
    for(j=i+1;j<dd.length&&v[j]===v[i];)j++;
@@ -221,20 +227,30 @@ function usarVigente(dd,pessoas,hoje){
    if(cod==='FE'&&j===dd.length&&i&&add(dd[i],29)>ate){ate=add(dd[i],29);avisos.push(`${e.name}: férias até ${br(ate)}`)}
    S.aus.push({e:e.id,c:cod,de:dd[i],ate,m:''});
   }
-  for(const d of range(P0,P1)){
-   const x=v[dd.indexOf(d)];if(x===undefined||x==='-'||!active(e,d))continue;
-   if(!trabalhou(x)){const a=ausenciaEm(e.id,d);plan[e.id][d]=a?celaDeAusencia(a):{c:x};continue}
-   if(!x||x==='I'||+x===Math.floor(hm(entrada(e))/60)){plan[e.id][d]={c:'W'};continue}
-   const t=fm(x*60),g=turnoDaHora(t);plan[e.id][d]=casa(e,'W',g,t,0,g===e.g?'':'escala importada');
-  }
  });
- S.plan=plan;
- const fim=dd.at(-1);
+ const preencher=()=>{const plan={};
+  S.emps.forEach((e,k)=>{plan[e.id]={};
+   for(const d of range(P0,P1)){
+    const x=pessoas[k].c[dd.indexOf(d)];if(x===undefined||x==='-'||!active(e,d))continue;
+    if(!trabalhou(x)){const a=ausenciaEm(e.id,d);plan[e.id][d]=a?celaDeAusencia(a):{c:x};continue}
+    if(!x||x==='I'||+x===Math.floor(hm(entrada(e))/60)){plan[e.id][d]={c:'W'};continue}
+    const t=fm(x*60),g=turnoDaHora(t);plan[e.id][d]=casa(e,'W',g,t,0,g===e.g?'':'escala importada');
+   }});
+  S.plan=plan;
+ };
+ preencher();
  if(P1>=VIRADA_42)S.cfg.off=2;
  if(fim<P1){S.lock=add(fim,1);generate(S.lock);S.changed=[]}
+ const atual={plan:S.plan,lock:P0,changed:[],pub:null},ini0=P0;let ultimo=P1;S.months[P0]=atual;
+ for(let k=1;fim>ultimo&&k<=11;k++){
+  month=k;[P0,P1]=bounds(k);Object.assign(S,{lock:P0,changed:[],pub:null});preencher();
+  if(fim<P1)generate(add(fim,1));
+  S.months[P0]={plan:S.plan,lock:P0,changed:[],pub:null};S.importados.push(P0);ultimo=P1;
+ }
+ month=0;[P0,P1]=bounds(0);Object.assign(S,atual);
+ if(ultimo>P1)avisos.push(`Também carreguei de ${br(add(P1,1))} a ${br(ultimo)}: use a seta › para ver.`);
+ if(fim<ultimo)avisos.push(`os dias depois de ${br(fim)} foram sugeridos pelo app`);
  S.lock=hoje>P0&&hoje<=P1?hoje:P0;S.importada=P0;day=S.lock;
- if(fim>P1)avisos.push(`os dias depois de ${br(P1)} ficaram de fora`);
- if(fim<P1)avisos.push(`os dias depois de ${br(fim)} foram sugeridos pelo app`);
  const ruins=alerts().filter(a=>a.bad).length;
  return[`Escala de ${br(P0)} a ${br(P1)} importada. ${ruins?`Encontrei ${ruins} problema(s): estão em vermelho na grade e na aba Alertas.`:'Não encontrei problemas.'} Toque em qualquer casa para ajustar.`,...avisos].join(' ');
 }
@@ -246,6 +262,8 @@ function parseCSV(text){
  let ano=new Date().getFullYear(),ant=0;
  let dates=head.slice(2).map(h=>{const m=h.trim().match(/^(\d{1,2})\/(\d{1,2})/);if(!m||+m[2]<1||+m[2]>12||+m[1]<1||+m[1]>31)throw'Data inválida no cabeçalho: '+h;if(+m[2]<ant)ano++;ant=+m[2];return`${ano}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`});
  if(dates.length&&dt(dates.at(-1))-new Date()>200*864e5)dates=dates.map(d=>(+d.slice(0,4)-1)+d.slice(4));
+ /* em dezembro, uma escala que começa em janeiro é do ano que vem */
+ else if(dates.length&&new Date()-dt(dates.at(-1))>200*864e5)dates=dates.map(d=>(+d.slice(0,4)+1)+d.slice(4));
  if(dates.length<7||dates.length>62||dates.some((d,i)=>i&&d!==add(dates[i-1],1)))throw'Use de 7 a 62 dias seguidos no cabeçalho.';
  const people=L.slice(1).map(l=>{const f=l.split(sep).map(x=>x.trim()),g=(f[1]||'').toUpperCase();
   if(!f[0]||!SN[g])throw`Linha "${f[0]}": o turno deve ser M, I, T ou N.`;
@@ -285,6 +303,7 @@ function vOld(){
 }
 function vEscala(){
  if(month<0)return vOld();
+ if(excluida())return`<div class="card">${monthBar()}<h2>Escala excluída</h2><p class="mut">A equipe, as regras, as ausências e os acessos continuam. Nada é criado até você escolher.</p>${msg?`<p class="warn">${esc(msg)}</p>`:''}<div class="row"><button class="pri" data-act="nova">Gerar uma escala nova</button><button data-tab="Importar">Importar uma escala pronta</button></div></div>`;
  const days=range(P0,P1),al=alerts(),bad=al.filter(a=>a.bad).length,erros=marcasDeErro();
  let body;
  if(view==='grade')body=`<div class="scroll"><table><tr><th class="n">Nome</th>${head(days,erros.dias)}<th>Dom</th><th>Sáb</th></tr>${sorted().map(e=>`<tr><td class="n">${esc(e.name)}<br><span class="mut">${SN[e.g]}</span></td>${days.map(d=>{const c=S.plan[e.id]?.[d];return`<td class="${dow(d)===0?'eow':''}">${c?`<button class="${klass(e,c)} ${c.man?'man':''} ${S.changed?.includes(e.id+d)?'chg':''} ${erros.casas.has(e.id+d)?'erro':''}" data-cell="${e.id}|${d}" aria-label="${esc(e.name)} ${br(d)}">${label(e,c)}</button>`:'–'}</td>`}).join('')}${[0,6].map(w=>`<td>${days.filter(d=>dow(d)===w&&S.plan[e.id]?.[d]&&isOff(S.plan[e.id][d])).length}</td>`).join('')}</tr>`).join('')}</table></div>`;
@@ -298,9 +317,15 @@ function vEscala(){
  ${msg?`<p class="warn">${esc(msg)}</p>`:''}${body}
  <p class="mut">Casa colorida em branco = horário principal da pessoa · número = outro horário · + = hora extra · * = saída ajustada · X = folga · borda escura = ajuste manual · borda vermelha = problema. Toque em um nome ou casa para marcar folga, falta, atestado ou férias, mudar o horário ou trocar duas pessoas.</p></div>
  ${vAusencias()}
- <div class="card"><h2>Liberar para a equipe</h2><p class="mut">A escala é montada sozinha só na primeira vez. Depois, o que você mudar fica como você deixou.</p><div class="row"><label>Sugerir de novo a partir de<input type="date" id="from" min="${P0}" max="${P1}" value="${S.lock}"></label><button data-act="gen">Gerar de novo</button></div>
+ <div class="card"><h2>Liberar para a equipe</h2><p class="mut">A escala é montada sozinha só na primeira vez. Depois, o que você mudar fica como você deixou.</p><div class="row"><label>Sugerir de novo a partir de<input type="date" id="from" min="${P0}" max="${P1}" value="${S.lock}"></label><button data-act="gen">Gerar de novo</button><button data-act="excluir">Excluir esta escala</button></div>
  <div class="row"><label>Quem fez a escala<input id="made" value="${esc(S.made)}"></label><label>Quem libera<input id="rel" value="${esc(S.released)}"></label><button class="pri" data-act="pub">Liberar para a equipe</button></div>
  <p class="mut">${S.pub?`Liberada por ${esc(S.pub.released)} · feita por ${esc(S.pub.made)}${S.pub.stale?' · <b class="warn">há alterações ainda não liberadas</b>':''}`:'Ainda não liberada.'}</p></div>`;
+}
+function excluirEscala(){
+ const publicada=S.pub;
+ (S.excluidas??=[]).push(P0);S.importados=S.importados?.filter(k=>k!==P0);if(S.importada===P0)delete S.importada;
+ Object.assign(S,{plan:{},lock:P0,changed:[],pub:null});msg='';save();render();
+ if(publicada)coord('/escala-api/publicar',{metodo:'POST',corpo:{publicado:paraPublicar()}}).catch(e=>aviso('A equipe ainda vê a escala antiga: '+e.message));
 }
 function vEquipe(){
  return`<div class="card"><h2>Equipe</h2><div class="list">${S.emps.map(e=>`<div><span><b>${esc(e.name)}</b><br><span class="mut">${hsDe(e).map(h=>SN[h.g]+' '+faixaDe(h.t,h.g,h.f)).join(' ou ')} · ${!e.start?'início a definir':e.end?'desligado a partir de '+br(e.end):'desde '+br(e.start)}${e.train?' · treino até '+br(e.train.until):''}${AC[e.id]?' · login: '+esc(AC[e.id].login)+(AC[e.id].provisoria?' (ainda não entrou)':''):''}</span></span><span class="row">${!e.start?`<button data-start="${e.id}">Definir início</button>`:''}${!e.end?`<button data-edit="${e.id}">Editar</button><button data-access="${e.id}">${AC[e.id]?'Redefinir senha':'Criar acesso'}</button><button data-fire="${e.id}">Desligar</button>`:''}</span></div>`).join('')}</div>
@@ -315,12 +340,28 @@ const horaDoRascunho=p=>Array.isArray(p.t)?p.t[0]:p.t;
 function alertBox(t){const d=document.createElement('p');d.className='bad';d.textContent=t;$('#dlg form').prepend(d)}
 function vImportar(){
  csv??=Object.keys(S.hist).length?toCSV(S.hist):'';
- return`${vFoto()}<div class="card"><h2>Importar uma escala pronta</h2><p class="mut">Cole da planilha ou envie um CSV. A primeira linha tem Nome, Turno e as datas; cada linha seguinte é uma pessoa. Turno: M, I, T ou N. Em branco = trabalhou; X = folga; número = hora de entrada; - = ainda não estava na equipe.</p>
+ return`${vPrimeira()}${vFoto()}<div class="card"><h2>Importar uma escala pronta</h2><p class="mut">Cole da planilha ou envie um CSV. A primeira linha tem Nome, Turno e as datas; cada linha seguinte é uma pessoa. Turno: M, I, T ou N. Em branco = trabalhou; X = folga; número = hora de entrada; - = ainda não estava na equipe.</p>
  <div class="row"><label>Arquivo CSV<input type="file" id="file" accept=".csv,.txt"></label></div>
  <textarea id="csv" aria-label="Escala em CSV" placeholder="Nome;Turno;16/11;17/11;18/11&#10;Maria;M;;;X&#10;Paulo;T;X;;">${esc(csv)}</textarea><div class="row"><button class="pri" data-act="read">Analisar</button></div>${msg?`<p class="bad">${esc(msg)}</p>`:''}
- ${imported?`<div class="scroll"><table><tr><th class="n">Nome</th><th>Último turno</th><th>Dias seguidos no fim</th><th>Entrada habitual</th><th>Último domingo folgado</th></tr>${imported.people.map(p=>{const x=extract(p,imported.dates);return`<tr><td class="n">${esc(p.name)}</td><td>${x.last}</td><td>${x.run}</td><td>${x.usual}</td><td>${x.sun}</td></tr>`}).join('')}</table></div>${vCorteDaImportacao()}<div class="row"><button class="pri" data-act="use">${usoDaImportacao()==='vigente'?'Está certo, abrir para ajustar':'Está certo, usar e gerar'}</button></div>`:''}</div>`;
+ ${imported?`<div class="scroll"><table><tr><th class="n">Nome</th><th>Último turno</th><th>Dias seguidos no fim</th><th>Entrada habitual</th><th>Último domingo folgado</th></tr>${imported.people.map(p=>{const x=extract(p,imported.dates);return`<tr><td class="n">${esc(p.name)}</td><td>${x.last}</td><td>${x.run}</td><td>${x.usual}</td><td>${x.sun}</td></tr>`}).join('')}</table></div>${imported.partes?`<p>Duas escalas juntas: ${imported.partes.map(([a,b])=>`<b>${br(a)} a ${br(b)}</b>`).join(' e ')}.</p>${imported.so.length?`<p class="warn">Só aparecem em uma delas: ${esc(imported.so.join(', '))}. Se for a mesma pessoa com nome escrito diferente, corrija o nome.</p>`:''}<div class="row"><button data-act="descartar">Descartar as duas</button></div>`:'<div class="row"><button data-act="outra">Adicionar outra escala (anterior ou seguinte)</button></div>'}${vCorteDaImportacao()}<div class="row"><button class="pri" data-act="use">${usoDaImportacao()==='vigente'?'Está certo, abrir para ajustar':'Está certo, usar e gerar'}</button></div>`:''}</div>`;
 }
-let corteImportado=0,usoImportado='';
+let corteImportado=0,usoImportado='',primeira2=null;
+/* duas escalas (anterior e atual, ou atual e próxima) viram uma só, na ordem das datas */
+function juntar(a,b){
+ if(a.dates[0]>b.dates[0])[a,b]=[b,a];
+ const fimA=a.dates.at(-1);
+ if(fimA>=b.dates[0])throw'As duas escalas têm dias repetidos. Envie uma que comece logo depois da outra.';
+ if(add(fimA,1)!==b.dates[0])throw`Faltam dias entre ${br(fimA)} e ${br(b.dates[0])}. Envie a escala que vem logo depois (ou antes).`;
+ const chave=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+ const antes=new Map(a.people.map(p=>[chave(p.name),p])),fora=p=>Array(p.dates.length).fill('-'),saiu={},entradas={...a.entradas},so=[];
+ const people=b.people.map(p=>{const q=antes.get(chave(p.name));antes.delete(chave(p.name));
+  if(!q)so.push(p.name);else if(entradas[q.name]&&q.name!==p.name)entradas[p.name]=entradas[q.name];
+  return{name:p.name,g:p.g,c:[...(q?q.c:fora(a)),...p.c]}});
+ for(const p of antes.values()){so.push(p.name);saiu[p.name]=b.dates[0];people.push({name:p.name,g:p.g,c:[...p.c,...fora(b)]})}
+ return{dates:[...a.dates,...b.dates],people,turnos:{...a.turnos,...b.turnos},entradas:{...entradas,...b.entradas},saiu,so,partes:[[a.dates[0],fimA],[b.dates[0],b.dates.at(-1)]]};
+}
+const receberImportada=p=>primeira2?juntar(primeira2,p):p;
+const vPrimeira=()=>primeira2&&!imported?`<div class="card"><p><b>1ª escala guardada: ${br(primeira2.dates[0])} a ${br(primeira2.dates.at(-1))}.</b> Agora envie a outra (foto, PDF ou planilha).</p><div class="row"><button data-act="descartar">Descartar a 1ª</button></div></div>`:'';
 const usoDaImportacao=()=>usoImportado||(imported.dates.at(-1)>=hojeLocal()?'vigente':'anterior');
 function vCorteDaImportacao(){
  const fim=imported.dates.at(-1),c=corteImportado||corteDaAnterior(imported.dates),[a,b]=periodos(fim,c,0),[x,y]=periodos(fim,c,1);
@@ -435,7 +476,7 @@ document.addEventListener('click',ev=>{
  else if(x.view){view=x.view;render()}
  else if(x.day){const n=add(day,+x.day);if(n>=P0&&n<=P1)day=n;render()}
  else if(x.cell)cellModal(...x.cell.split('|'));
- else if('comeco'in x){comeco=x.comeco;msg='';imported=null;render()}
+ else if('comeco'in x){comeco=x.comeco;msg='';imported=primeira2=null;render()}
  else if(x.tirar){S.rascunho.splice(+x.tirar,1);save();render()}
  else if(x.act==='criar')criarEquipe();
  else if(x.edit)editarPessoa(x.edit);
@@ -453,24 +494,28 @@ document.addEventListener('click',ev=>{
  else if(x.fire){const e=S.emps.find(a=>a.id===x.fire);modal(`<h2>Desligar ${esc(e.name)}</h2><label>A partir de<input type="date" name="d" required min="${P0}" max="${P1}" value="${S.lock}"></label><p class="mut">O acesso é cortado agora. O histórico fica.</p>`,f=>{
    const d=f.get('d');cortarAcesso(e.id);S.aus=S.aus.filter(a=>a.e!==e.id);if(!e.start)S.emps=S.emps.filter(a=>a!==e);else{e.end=d>e.start?d:e.start;for(const m of[S,...Object.values(S.months)])for(const dd of Object.keys(m.plan[e.id]||{}))if(dd>=e.end)delete m.plan[e.id][dd]}mudou();msg=`${e.name} desligado. Veja em Alertas se algum turno ficou com gente de menos.`;render()})}
  else if(x.access)criarAcesso(S.emps.find(a=>a.id===x.access));
+ else if(x.act==='outra'){primeira2=imported;imported=null;csv='';msg='';limparFoto();render();scrollTo(0,0)}
+ else if(x.act==='descartar'){imported=primeira2=null;csv='';msg='';limparFoto();render()}
+ else if(x.act==='excluir')modal(`<h2>Excluir a escala de ${br(P0)} a ${br(P1)}?</h2><p>Os dias e ajustes deste mês são apagados${S.pub?' e a equipe deixa de ver':''}. A equipe, as regras e os acessos continuam.</p>`,excluirEscala);
+ else if(x.act==='nova'){S.excluidas=S.excluidas.filter(k=>k!==P0);S.lock=P0;generate(P0);S.changed=[];msg='';save();render()}
  else if(x.act==='gen'){const f=$('#from').value||P0;S.lock=f;msg=`Recalculado a partir de ${br(f)}: ${generate(f)} casa(s) mudaram.`;render()}
  else if(x.act==='rules')modal('<p>Gerar a escala deste mês de novo com as regras atuais? Os ajustes feitos à mão são mantidos.</p>',()=>{S.lock=P0;msg=`${generate(P0)} casa(s) mudaram.`;tab='Escala';render()});
  else if(x.act==='pub'){const made=$('#made').value.trim(),rel=$('#rel').value.trim();if(!made||!rel)return modal('<p>Preencha quem fez e quem libera.</p>');
    const bad=alerts().filter(a=>a.bad).length;modal(`<h2>Liberar escala?</h2><p class="${bad?'bad':''}">${bad?bad+' problema(s) em aberto. Veja a aba Alertas.':'Sem problemas em aberto.'}</p>`,()=>{S.made=made;S.released=rel;S.pub={made,released:rel,plan:JSON.parse(JSON.stringify(S.plan))};save();render();liberar()})}
- else if(x.act==='read'){csv=$('#csv').value;try{imported=parseCSV(csv);corteImportado=0;usoImportado='';msg=''}catch(e){imported=null;msg=String(e)}render()}
+ else if(x.act==='read'){csv=$('#csv').value;try{imported=receberImportada(parseCSV(csv));corteImportado=0;usoImportado='';msg=''}catch(e){imported=null;msg=String(e)}render()}
  else if(x.act==='use'){const usar=()=>{
     const dd=imported.dates,uso=usoDaImportacao();cortarTodos();Object.assign(S.cfg.time,imported.turnos||{});S.old=[dd[0],dd.at(-1)];periodo();const ini=add(dd.at(-1),1);S.cfg.corte=corteImportado||corteDaAnterior(dd);S.hist={};
     S.emps=imported.people.map((p,i)=>{S.hist[p.name]={g:p.g,c:p.c};const freq={};
      p.c.forEach(v=>{if(v&&!isNaN(v))freq[v]=(freq[v]||0)+1});const usual=Object.entries(freq).sort((a,b)=>b[1]-a[1])[0];
      const t=usual&&usual[1]*2>p.c.filter(v=>!v||v==='I'||!isNaN(v)).length?fm(usual[0]*60):imported.entradas?.[p.name]||S.cfg.time[p.g][0];
-     return{id:'p'+i,name:p.name,g:p.g,hs:[{g:p.g,t}],start:ini,end:null}});S.n=S.emps.length+1;
+     return{id:'p'+i,name:p.name,g:p.g,hs:[{g:p.g,t}],start:ini,end:imported.saiu?.[p.name]||null}});S.n=S.emps.length+1;
     let aviso;
     if(uso==='vigente'){aviso=usarVigente(dd,imported.people,hojeLocal());view='grade'}
     else{S.aus=[];aviso=feriasDoHistorico();
      refazerPeriodos();if(S.cfg.off!==2&&P1>=VIRADA_42){S.cfg.off=2;refazerPeriodos()}}
-    save();tab='Escala';msg=aviso;comeco='';limparFoto();render();setTimeout(tourNaPrimeiraVez,0)};
+    save();tab='Escala';msg=aviso;comeco='';primeira2=null;limparFoto();render();setTimeout(tourNaPrimeiraVez,0)};
   S.emps.length?modal('<p>A equipe e a escala atuais serão substituídas pelas que você importou.</p>',usar):usar()}
- else if(x.act==='reset')modal('<p>Apagar a equipe, a escala e os acessos dos colaboradores?</p>',()=>{cortarTodos();month=0;S=vazio();periodo();[P0,P1]=bounds(0);day=P0;imported=csv=null;limparFoto();comeco='';save();render()});
+ else if(x.act==='reset')modal('<p>Apagar a equipe, a escala e os acessos dos colaboradores?</p>',()=>{cortarTodos();month=0;S=vazio();periodo();[P0,P1]=bounds(0);day=P0;imported=csv=primeira2=null;limparFoto();comeco='';save();render()});
 });
 document.addEventListener('submit',ev=>{
  const f=ev.target;if(f.id!=='f-novo'||MODO!=='coord')return;ev.preventDefault();
@@ -504,7 +549,7 @@ document.addEventListener('change',ev=>{
 /* escala guardada por uma versão anterior: refaz o mês com as regras novas, sem apagar ajustes feitos à mão */
 function atualizarAntiga(){
  const ferias=feriasDoHistorico();
- for(const k of Object.keys(S.months))if(k!==P0&&!temAjuste(S.months[k])&&!S.months[k].pub)delete S.months[k];
+ for(const k of Object.keys(S.months))if(k!==P0&&!temAjuste(S.months[k])&&!S.months[k].pub&&!S.importados?.includes(k))delete S.months[k];
  for(const r of Object.values(S.plan))for(const d of Object.keys(r))if(!r[d].man)r[d]={c:'W'};
  generate(P0);S.changed=[];save();
  msg=['A escala foi refeita com as regras novas (5x2, saída calculada e só os horários de cada pessoa). Confira os horários em Equipe › Editar.',ferias].filter(Boolean).join(' ');
@@ -516,6 +561,6 @@ function iniciarCoordenador(dados){
  else{delete S.users;periodo();[P0,P1]=bounds(0);day=P0;const m=S.months[P0];if(m)Object.assign(S,{plan:m.plan,lock:m.lock,changed:m.changed,pub:m.pub})}
  tab='Escala';msg='';
  if(normalizar()&&S.emps.length)atualizarAntiga();
- csv=imported=null;limparFoto();const h=iso(new Date());if(h>=P0&&h<=P1)day=h;
+ csv=imported=primeira2=null;limparFoto();const h=iso(new Date());if(h>=P0&&h<=P1)day=h;
  render();
 }

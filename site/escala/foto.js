@@ -61,7 +61,7 @@ function usarLeitura(){
   if(duvidas())throw'Ainda há casas com ? para preencher.';
   if(new Set(lido.pessoas.map(p=>p.nome.trim().toLowerCase())).size<lido.pessoas.length)throw'Há dois nomes iguais. Use nome e sobrenome.';
   csv=['Nome;Turno;'+datasLidas().map(br).join(';'),...lido.pessoas.map(linha)].join('\n');
-  imported=parseCSV(csv);imported.turnos=horas;imported.entradas=entradas;corteImportado=0;usoImportado='';erroFoto='';msg='';
+  imported=parseCSV(csv);imported.turnos=horas;imported.entradas=entradas;imported=receberImportada(imported);corteImportado=0;usoImportado='';erroFoto='';msg='';
  }catch(e){imported=null;erroFoto=String(e)}
  render();
  if(imported)$('[data-act="use"]').scrollIntoView({block:'center'});
