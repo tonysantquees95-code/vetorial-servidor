@@ -44,6 +44,8 @@ async function apagarItem(db, id) {
 export async function limparEntrada(env, agora = Date.now()) {
   const r = await env.DB.prepare("SELECT id FROM entrada_itens WHERE criado < ? OR (pronto = 0 AND criado < ?)").bind(agora - VALIDADE_MS, agora - PELA_METADE_MS).all();
   for (const x of r.results) await apagarItem(env.DB, x.id);
+  // parte que chegou depois de o item ser apagado não pode ficar guardada
+  await env.DB.prepare("DELETE FROM entrada_pedacos WHERE item NOT IN (SELECT id FROM entrada_itens)").run();
 }
 
 export async function tratarEntrada(req, env, url, caminho, agora = Date.now()) {
