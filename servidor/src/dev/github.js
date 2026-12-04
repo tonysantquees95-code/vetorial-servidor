@@ -11,6 +11,7 @@ export const REPO_VYNTEM = "tonysantquees95-code/Vyntem";
 export const REPO_VYNX = "tonysantquees95-code/vynx";
 export const REPO_VSPACE = "tonysantquees95-code/v-space";
 export const REPO_VETOGOSHI = "tonysantquees95-code/vetogoshi";
+export const REPO_AETHERIS = "tonysantquees95-code/aetheris";
 export const REPO_VEXPERYON = "tonysantquees95-code/vexperyon";
 export const REPO_DEV_CENTER = "tonysantquees95-code/vetorial-dev-center";
 export const REPO_SERVIDOR = "tonysantquees95-code/vetorial-servidor";
@@ -57,6 +58,9 @@ export const PROJETOS = [
     ] },
   { id: "vspace", nome: "V-Space Launcher · antigo", repo: REPO_VSPACE, descricao: "Launcher encerrado. Fica listado só como histórico: não conta nos builds nem gera aviso.", arquivado: true, apks: [
       { app: "vspace-android", rotulo: "V-Space (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^V-Space\.apk$/i.test(n) },
+    ] },
+  { id: "aetheris", nome: "Aetheris · RPG de criaturas", repo: REPO_AETHERIS, descricao: "RPG 3D de exploração, captura e batalha por turnos (Godot, Android).", apks: [
+      { app: "aetheris-android", rotulo: "Aetheris (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Aetheris\.apk$/i.test(n) },
     ] },
   { id: "vetogoshi", nome: "Vetogoshi · Bichinho virtual", repo: REPO_VETOGOSHI, descricao: "Jogo de bichinho virtual com minijogos, casa para decorar e avisos de cuidados (Android).", apks: [
       { app: "vetogoshi-android", rotulo: "Vetogoshi (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Vetogoshi\.apk$/i.test(n) },
