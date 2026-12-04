@@ -25,6 +25,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-12-04 | Painel Dev: falha do Dependabot não marca mais o app como "Build falhou" nem gera aviso | `servidor/src/dev/github.js` (`ehDoDependabot`) |
 | 2026-12-04 | Escala: botão Sugerir ajustes na aba Alertas (aplica só o que for aprovado, com desfazer) | `site/escala/sugerir.js` |
 | 2026-12-04 | Escala: domingo de folga por pessoa (1 por mês ou intercalado, como folga a mais ou não) e tour de configuração em 5 passos | `site/escala/ajustes.js`, `site/escala/tour.js` |
 | 2026-12-03 | Escala Inteligente: 2 folgas em toda semana (segunda a domingo), inclusive na primeira semana que começa no meio e depois de remover uma ausência; as folgas podem ser separadas | site/escala/app.js, site/escala/ajustes.js |
