@@ -50,7 +50,7 @@ async function abrirCoordenador(){
   iniciarCoordenador(dados||null);
   if(!S.made&&r.nome){S.made=S.released=r.nome;render()}
   if(!r.dados)save();
-  guiaNaPrimeiraVez('coord');
+  if(visto('coord'))tourNaPrimeiraVez();else guiaNaPrimeiraVez('coord');
  }catch(e){if(e.status===401)guardar(K.coord,'');MODO='';papel='coord';erroTela=e.message;telaEntrada()}
 }
 function salvarNoServidor(){if(MODO!=='coord')return;pendente=true;$('#salvo').textContent='Salvando…';clearTimeout(espera);espera=setTimeout(enviar,700)}
@@ -157,6 +157,7 @@ function guia(quem,i=0){
  d.innerHTML=`<div class="guia"><p class="mut">Como usar · ${i+1} de ${passos.length}</p><h2>${titulo}</h2><p>${texto}</p>
   <div class="pontos" aria-hidden="true">${passos.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
   <div class="row"><button type="button" data-g="fim">${ultimo?'Fechar':'Pular'}</button>${i?'<button type="button" data-g="antes">Voltar</button>':''}<button type="button" class="pri" data-g="depois">${ultimo?'Começar':'Próximo'}</button></div></div>`;
+ if(quem==='coord'&&S?.emps.length){const t=document.createElement('button');t.type='button';t.textContent='Fazer o tour de configuração';t.onclick=()=>{d.close();tour()};d.querySelector('.guia').append(t)}
  d.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g;if(g==='antes')guia(quem,i-1);else if(g==='depois'&&!ultimo)guia(quem,i+1);else d.close()});
  guardar('escala.guia.'+quem,'1');
  if(!d.open)d.showModal();
@@ -194,7 +195,7 @@ async function sair(){
  if(MODO==='coord'){clearTimeout(espera);await enviar();if((pendente||enviando)&&!confirm('Há alterações que ainda não foram salvas. Sair mesmo assim?'))return;
   await coord('/id/sair',{metodo:'POST'}).catch(()=>{});guardar(K.coord,'');pendente=false;papel='coord'}
  else{await colab('/escala-api/sair',{metodo:'POST'}).catch(()=>{});guardar(K.colab,'');papel='colab'}
- AC={};CONTA=null;S=null;erroTela='';$('#dlg').close();telaEntrada();
+ AC={};CONTA=null;S=null;erroTela='';fecharTour();$('#dlg').close();telaEntrada();
 }
 document.addEventListener('submit',async ev=>{
  const t=ev.target;if(t.id!=='f-entrar'&&t.id!=='f-senha')return;

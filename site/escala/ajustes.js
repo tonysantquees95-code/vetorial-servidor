@@ -57,14 +57,82 @@ function marcar(ids,cod,de,ate,motivo){
  const vistos=new Set();
  return cod==='W'?[]:antes.filter(([d,g])=>{const k=d+g;if(vistos.has(k)||g==='I'||quantos(g,d)>=S.cfg.min[g])return false;vistos.add(k);return true});
 }
+/* ---------- domingo de folga: 1 por mês, ou domingo sim, domingo não ---------- */
+const domingoDe=e=>e.dom==='alt'?'alt':'mes';
+const domingoExtra=()=>S.cfg.domExtra!==false;
+const folgaDeDomingo=x=>!!x&&isOff(x)&&x.c!=='FA';
+/* o que a pessoa fez num domingo: true = folgou, false = trabalhou, null = não dá para saber */
+function folgouNoDomingo(e,d,plan){
+ if(d<P0){
+  const m=Object.values(S.months||{}).find(m=>m.plan[e.id]?.[d]);if(m)return folgaDeDomingo(m.plan[e.id][d]);
+  const v=S.hist[e.name]?.c[OLD.indexOf(d)];if(v===undefined||v==='-')return null;
+  return!!v&&isNaN(v)&&v!=='I'&&v!=='FA';
+ }
+ const x=plan[e.id]?.[d];return x?folgaDeDomingo(x):null;
+}
+const domingosDe=(a,b)=>range(a,b).filter(d=>dow(d)===0);
+const deFolgaEm=(plan,g,d)=>S.emps.filter(x=>x.g===g&&plan[x.id]?.[d]?.c==='X').length;
+/* decide os domingos que ainda estão livres (livre(d)); o que é manual ou ausência fica como está */
+function domingos(plan,e,livre){
+ const r=plan[e.id];if(!r)return;
+ const dias=domingosDe(P0,P1).filter(d=>r[d]),solto=d=>livre(d)&&!training(e,d);
+ const por=(d,folga)=>{r[d]=folga?{c:'X',rd:true,fix:true}:{c:'W',fix:true}};
+ if(domingoDe(e)==='alt'){
+  for(const d of dias){
+   if(!solto(d))continue;
+   let ant=folgouNoDomingo(e,add(d,-7),plan);
+   por(d,ant===null?deFolgaEm(plan,e.g,d)<=deFolgaEm(plan,e.g,add(d,7)):!ant);
+  }
+  return;
+ }
+ const livres=dias.filter(solto);if(!livres.length)return;
+ let escolhido='';
+ if(!dias.some(d=>!solto(d)&&folgaDeDomingo(r[d]))){
+  const todos=d=>S.emps.filter(x=>plan[x.id]?.[d]?.c==='X').length;
+  escolhido=[...livres].sort((a,b)=>deFolgaEm(plan,e.g,a)-deFolgaEm(plan,e.g,b)||todos(a)-todos(b))[0];
+ }
+ for(const d of livres)por(d,d===escolhido);
+}
+/* intercalado primeiro: quem é de 1 por mês se encaixa em volta */
+const ordemDeDomingo=l=>[...l].sort((a,b)=>(domingoDe(a)!=='alt')-(domingoDe(b)!=='alt'));
+/* folgas da semana, sem contar o domingo quando ele é folga a mais */
+const folgaDaSemana=x=>!!x&&['X','D','FF'].includes(x.c)&&!(x.rd&&domingoExtra());
+function alertasDeDomingo(e){
+ const out=[],dias=domingosDe(P0,P1).filter(d=>active(e,d)&&S.plan[e.id]?.[d]&&!training(e,d));
+ if(domingoDe(e)==='alt'){
+  const pares=dias.filter(d=>folgouNoDomingo(e,d,S.plan)===false&&folgouNoDomingo(e,add(d,-7),S.plan)===false).map(d=>`${br(add(d,-7))} e ${br(d)}`);
+  if(pares.length)out.push({bad:true,t:`${e.name}: domingo intercalado quebrado, trabalha ${pares.join('; ')}`});
+ }else if(dias.length>2&&!dias.some(d=>folgaDeDomingo(S.plan[e.id][d])))out.push({bad:true,t:`${e.name}: sem o domingo de folga do mês`});
+ return out;
+}
+function proximoDomingo(e){
+ const hoje=iso(new Date()),de=hoje>P0&&hoje<=P1?hoje:P0;
+ return domingosDe(de,P1).find(d=>folgaDeDomingo(S.plan[e.id]?.[d]))||'';
+}
+const resumoDeDomingo=e=>{const p=proximoDomingo(e);return(domingoDe(e)==='alt'?'Domingo intercalado':'1 domingo por mês')+(p?' · próximo de folga '+br(p):'')};
+const OPCOES_DE_DOMINGO={mes:'1 por mês',alt:'Domingo sim, domingo não'};
+const campoDeDomingo=e=>`<label>Domingo de folga<select name="dom">${opts(OPCOES_DE_DOMINGO,e?domingoDe(e):'mes')}</select></label>`;
+function vDomingos(){
+ const gente=sorted().filter(e=>!e.end);if(!gente.length)return'';
+ return`<div class="card" id="domingos"><h2>Domingo de folga</h2><p class="mut">Escolha o de cada pessoa. Depois toque em Gerar de novo, na aba Escala.</p>
+ <div class="list">${gente.map(e=>`<div><span><b>${esc(e.name)}</b><br><span class="mut">${resumoDeDomingo(e)}</span></span><span class="escolha" role="group" aria-label="Domingo de ${esc(e.name)}">${Object.entries(OPCOES_DE_DOMINGO).map(([v,t])=>`<button data-dom="${e.id}|${v}" aria-pressed="${domingoDe(e)===v}">${t}</button>`).join('')}</span></div>`).join('')}</div>
+ <details><summary>Por quê?</summary><p class="mut">Em geral, a convenção coletiva garante pelo menos 1 domingo por mês. Para mulheres, a CLT (art. 386) prevê revezamento a cada 15 dias, ou seja, domingo sim, domingo não. Confira a convenção da sua categoria com o RH.</p></details></div>`;
+}
+function mudarDomingo(id,v){
+ const e=S.emps.find(x=>x.id===id);if(!e||domingoDe(e)===v)return;
+ e.dom=v;mudou();msg=`O domingo de ${e.name} mudou. Toque em Gerar de novo para aplicar.`;render();
+}
+
 /* quem voltou de uma ausência recebe as folgas das semanas devolvidas, nos dias com mais gente */
 function reporFolgas(ids,de,ate){
- for(const e of S.emps.filter(e=>ids.includes(e.id))){const r=S.plan[e.id];if(!r)continue;
+ for(const e of ordemDeDomingo(S.emps.filter(e=>ids.includes(e.id)))){const r=S.plan[e.id];if(!r)continue;
+  domingos(S.plan,e,d=>d>=de&&d<=ate&&r[d]?.c==='W'&&!r[d].man);
+  for(const d of Object.keys(r))delete r[d].fix;
   for(const w of weeks()){
    if(w.at(-1)<de||w[0]>ate)continue;
-   let faltam=need(e,w)-w.filter(d=>r[d]&&['X','D','FF'].includes(r[d].c)).length;
+   let faltam=need(e,w)-w.filter(d=>folgaDaSemana(r[d])).length;
    const sobra=d=>quantos(e.g,d)-S.cfg.min[e.g];
-   const livres=w.filter(d=>r[d]?.c==='W'&&!r[d].man).sort((a,b)=>sobra(b)-sobra(a));
+   const livres=w.filter(d=>dow(d)&&r[d]?.c==='W'&&!r[d].man).sort((a,b)=>sobra(b)-sobra(a));
    for(const d of livres){if(faltam--<=0)break;r[d]={c:'X'}}
   }
  }
@@ -121,10 +189,10 @@ function lerHorarios(f){
 }
 function personForm(id){
  const e=S.emps.find(x=>x.id===id);
- modal(`<h2>${e?'Definir início':'Novo funcionário'}</h2><div class="row"><label>Nome<input name="name" required maxlength="40" value="${esc(e&&!e.name.startsWith('Nova ')?e.name:'')}"></label><label>Data de início<input type="date" name="start" required min="${P0}" max="${P1}" value="${P0}"></label></div>${camposDeHorarios(e?hsDe(e):[{g:'M',t:S.cfg.time.M[0]}])}<div class="row"><label>Modo<select name="mode"><option value="t">Titular (conta na cobertura)</option><option value="tr">Treinamento (acompanha alguém)</option></select></label><label>Acompanha<select name="mentor">${opts(Object.fromEntries(S.emps.filter(x=>x.start&&!x.end&&x.id!==id).map(x=>[x.id,x.name])))}</select></label><label>Treino até<input type="date" name="until" value="${add(P0,15)}"></label></div><p class="mut">A escala dos outros não muda.</p>`,f=>{
+ modal(`<h2>${e?'Definir início':'Novo funcionário'}</h2><div class="row"><label>Nome<input name="name" required maxlength="40" value="${esc(e&&!e.name.startsWith('Nova ')?e.name:'')}"></label><label>Data de início<input type="date" name="start" required min="${P0}" max="${P1}" value="${P0}"></label></div>${camposDeHorarios(e?hsDe(e):[{g:'M',t:S.cfg.time.M[0]}])}<div class="row">${campoDeDomingo(e)}<label>Modo<select name="mode"><option value="t">Titular (conta na cobertura)</option><option value="tr">Treinamento (acompanha alguém)</option></select></label><label>Acompanha<select name="mentor">${opts(Object.fromEntries(S.emps.filter(x=>x.start&&!x.end&&x.id!==id).map(x=>[x.id,x.name])))}</select></label><label>Treino até<input type="date" name="until" value="${add(P0,15)}"></label></div><p class="mut">A escala dos outros não muda.</p>`,f=>{
   const name=f.get('name').trim(),start=f.get('start'),hs=lerHorarios(f);
   if(!name||nomeRepetido(name,id)){alertBox('Já existe alguém com esse nome. Use nome e sobrenome.');return false}
-  const n=e||{id:'p'+S.n++,end:null};Object.assign(n,{name,g:hs[0].g,hs,start,train:f.get('mode')==='tr'?{mentor:f.get('mentor'),until:f.get('until')}:null});
+  const n=e||{id:'p'+S.n++,end:null};Object.assign(n,{name,g:hs[0].g,hs,dom:f.get('dom'),start,train:f.get('mode')==='tr'?{mentor:f.get('mentor'),until:f.get('until')}:null});
   if(!e)S.emps.push(n);
   delete S.plan[n.id];dropLater();incluir([n.id],start);if(S.pub)S.pub.stale=true;save();msg=`${name} entra em ${br(start)}. A escala dos outros não mudou.`;tab='Escala';render();
  });
@@ -132,13 +200,14 @@ function personForm(id){
 }
 function editarPessoa(id){
  const e=S.emps.find(x=>x.id===id);
- modal(`<h2>Editar ${esc(e.name)}</h2><div class="row"><label>Nome<input name="name" required maxlength="40" value="${esc(e.name)}"></label></div>${camposDeHorarios(hsDe(e))}<p class="mut">A escala só usa estes horários. A saída é calculada sozinha. Ajustes feitos em um dia específico continuam.</p>`,f=>{
+ modal(`<h2>Editar ${esc(e.name)}</h2><div class="row"><label>Nome<input name="name" required maxlength="40" value="${esc(e.name)}"></label></div>${camposDeHorarios(hsDe(e))}<div class="row">${campoDeDomingo(e)}</div><p class="mut">A escala só usa estes horários. A saída é calculada sozinha. Ajustes feitos em um dia específico continuam.</p>`,f=>{
   const name=f.get('name').trim(),hs=lerHorarios(f);
   if(!name||nomeRepetido(name,id)){alertBox('Já existe alguém com esse nome. Use nome e sobrenome.');return false}
   if(name!==e.name&&S.hist[e.name]){S.hist[name]=S.hist[e.name];delete S.hist[e.name]}
   for(const m of[S,...Object.values(S.months)])for(const c of Object.values(m.plan[id]||{}))if(!c.man)delete c.s;
-  Object.assign(e,{name,hs,g:hs[0].g});
-  mudou();cover(S.plan,P0);csv=null;save();render()});
+  const dom=f.get('dom'),mudouDom=dom!==domingoDe(e);
+  Object.assign(e,{name,hs,g:hs[0].g,dom});
+  mudou();cover(S.plan,P0);csv=null;save();if(mudouDom)msg=`O domingo de ${name} mudou. Toque em Gerar de novo para aplicar.`;render()});
  ligarHorarios($('#dlg form'));
 }
 
@@ -176,7 +245,7 @@ function cellModal(id,d){
  const g=trabalha?turnoDe(e,c):e.g,t=trabalha?horario(e,c)[0]:entrada(e);
  let run=0;for(let x=add(d,-1);worked(e,x,S.plan)&&run<14;x=add(x,-1))run++;
  const same=S.emps.filter(x=>x.g===e.g&&x.id!==id&&S.plan[x.id]?.[d]&&!isOff(S.plan[x.id][d])).map(x=>x.name);
- const why=c.man?'Ajuste manual: '+c.man:training(e,d)?'Em treinamento: segue quem acompanha.':isOff(c)?`Folga após ${run} dia(s) seguido(s). No turno ficam: ${same.join(', ')||'ninguém'}.`:c.s&&c.s!==e.g?`Cobre ${SN[c.s]}, que ficaria abaixo do mínimo.`:`Trabalho: ${run+1}º dia seguido.`;
+ const why=c.man?'Ajuste manual: '+c.man:c.rd?`Domingo de folga ${domingoDe(e)==='alt'?'intercalado':'do mês'}${domingoExtra()?', além das folgas da semana':''}.`:training(e,d)?'Em treinamento: segue quem acompanha.':isOff(c)?`Folga após ${run} dia(s) seguido(s). No turno ficam: ${same.join(', ')||'ninguém'}.`:c.s&&c.s!==e.g?`Cobre ${SN[c.s]}, que ficaria abaixo do mínimo.`:`Trabalho: ${run+1}º dia seguido.`;
  const outros=S.emps.filter(x=>x.id!==id&&S.plan[x.id]?.[d]);
  const resumo=(x,y)=>isOff(y)?SITUACAO[y.c]||'Folga':faixa(horario(x,y));
  const meus=hsDe(e).map(h=>[h.g+'|'+h.t,`${SN[h.g]} ${h.t}`]),atual=g+'|'+t,escolhido=meus.some(([v])=>v===atual)?atual:'outro';

@@ -7,7 +7,7 @@ const pagina = (nome, arq) => [nome, arq, async (p) => { await p.evaluate(() => 
 // Escala Inteligente: o servidor é simulado.
 async function escalaCom(p, chave, respostas, comGuia) {
   await p.route("**/escala-api/**", (rota) => rota.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(respostas[new URL(rota.request().url()).pathname] || { versao: 1, ok: true }) }));
-  await p.evaluate(([k, guia]) => { localStorage.setItem(k, "token-de-teste"); if (!guia) { localStorage.setItem("escala.guia.coord", "1"); localStorage.setItem("escala.guia.colab", "1"); } }, [chave, comGuia]);
+  await p.evaluate(([k, guia]) => { localStorage.setItem(k, "token-de-teste"); if (!guia) { localStorage.setItem("escala.tour", "1"); localStorage.setItem("escala.guia.coord", "1"); localStorage.setItem("escala.guia.colab", "1"); } }, [chave, comGuia]);
   await p.reload();
 }
 const diasSeguidos = (de, ate) => { const r = []; for (const d = new Date(de); d <= ate; d.setUTCDate(d.getUTCDate() + 1)) r.push(`${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}`); return r; };
@@ -642,6 +642,8 @@ export default {
       await p.fill("#dlg [name=de]", "2027-01-04"); await p.locator("#dlg [name=de]").press("Tab");
       await p.fill("#dlg [name=ate]", "2027-02-02");
       await p.locator("#dlg button.pri").click();
+      // se o turno ficar com gente de menos, aparecem sugestões de cobertura: recusa todas
+      for (let i = 0; i < 8; i++) { await p.waitForTimeout(250); if (!(await p.locator("#dlg[open]").count())) break; await p.locator('#dlg [value="no"], #dlg button.pri').first().click(); }
       await p.locator('[data-month="1"]').click();
       const davi = await p.locator("#app tr", { hasText: "Davi" }).locator("[data-cell]").allInnerTexts();
       if (davi.slice(0, 18).some((v) => v !== "FE") || davi[18] === "FE") throw new Error("as férias deveriam ir até 02/02: " + davi.slice(0, 20));
@@ -679,12 +681,42 @@ export default {
       if (!(await p.getByText("Lia: férias até 23/12").count())) throw new Error("deveria avisar das férias que continuam");
       // 16/12 é quarta: quem não folgou na segunda e na terça tem 2 folgas até domingo
       const folgasAte = async (nome, n) => (await p.locator("#app tr", { hasText: nome }).locator("[data-cell]").allInnerTexts()).slice(0, n).filter((v) => v === "X").length;
-      for (const nome of ["Ana", "Bia", "Nei", "Oto"]) if ((await folgasAte(nome, 5)) !== 2) throw new Error(nome + " deveria ter 2 folgas na 1a semana, tem " + (await folgasAte(nome, 5)));
+      for (const nome of ["Ana", "Bia", "Nei", "Oto"]) if ((await folgasAte(nome, 4)) !== 2) throw new Error(nome + " deveria ter 2 folgas de quarta a sábado, além do domingo; tem " + (await folgasAte(nome, 4)));
       // semanas cheias: 2 folgas cada
-      for (const nome of ["Ana", "Bia", "Nei", "Oto"]) { const l = await p.locator("#app tr", { hasText: nome }).locator("[data-cell]").allInnerTexts(); for (let i = 5; i + 7 <= l.length; i += 7) if (l.slice(i, i + 7).filter((v) => v === "X").length !== 2) throw new Error(nome + " sem 2 folgas na semana " + i + ": " + l.slice(i, i + 7)); }
+      for (const nome of ["Ana", "Bia", "Nei", "Oto"]) { const l = await p.locator("#app tr", { hasText: nome }).locator("[data-cell]").allInnerTexts(); for (let i = 5; i + 7 <= l.length; i += 7) if (l.slice(i, i + 6).filter((v) => v === "X").length !== 2) throw new Error(nome + " sem 2 folgas na semana " + i + ": " + l.slice(i, i + 7)); }
       // tirou as férias: as folgas da semana voltam
       await p.locator("[data-tiraus]").first().click(); await p.locator("#dlg button.pri").click();
-      for (const [ini, fim] of [[0, 5], [5, 12]]) { const l = await p.locator("#app tr", { hasText: "Lia" }).locator("[data-cell]").allInnerTexts(); if (l.slice(ini, fim).filter((v) => v === "X").length !== 2) throw new Error("Lia sem folgas depois de tirar as férias: " + l.slice(ini, fim)); }
+      for (const [ini, fim] of [[0, 4], [5, 11]]) { const l = await p.locator("#app tr", { hasText: "Lia" }).locator("[data-cell]").allInnerTexts(); if (l.slice(ini, fim).filter((v) => v === "X").length !== 2) throw new Error("Lia sem folgas depois de tirar as férias: " + l.slice(ini, fim)); }
+    }],
+    ["escala-tour-domingo", "escala/", async (p) => {
+      await escalaComoCoordenador(p, false, true);
+      await p.evaluate(() => localStorage.removeItem("escala.tour"));
+      await importarEquipe(p, mesPassado());
+      const tour = p.locator("#tour");
+      await tour.waitFor();
+      await tour.getByRole("button", { name: "Feito ✓" }).click();
+      await p.locator("#domingos.alvo").waitFor();
+      await p.locator('#domingos [data-dom="e1|alt"], #domingos [data-dom="p1|alt"]').click();
+      if ((await p.locator('#domingos [aria-pressed="true"]', { hasText: "domingo não" }).count()) !== 1) throw new Error("a escolha do domingo não ficou marcada");
+      await tour.getByRole("button", { name: "Feito ✓" }).click();
+      await p.locator("#regra-domingo.alvo").waitFor();
+      await p.locator('[data-domextra="0"]').click(); await p.locator('[data-domextra="1"]').click();
+      await p.locator("#regra-domingo.alvo").waitFor();
+      await tour.getByRole("button", { name: "Depois" }).click();
+      await p.locator('#app [data-act="ausencia"].alvo').waitFor();
+      // o botão destacado não pode ficar escondido atrás do tour
+      const alvo = await p.locator(".alvo").boundingBox(), caixa = await tour.boundingBox();
+      if (alvo.y + alvo.height > caixa.y) throw new Error("o tour cobre o botão destacado");
+      await tour.getByRole("button", { name: "Feito ✓" }).click();
+      await p.locator("#from.alvo").waitFor();
+      if ((await tour.locator(".passos .ok").count()) !== 3) throw new Error("deveriam ser 3 passos marcados");
+      await p.screenshot({ path: "/tmp/tour.png" });
+      await tour.getByRole("button", { name: "Concluir ✓" }).click();
+      if (await tour.count()) throw new Error("o tour deveria fechar");
+      await p.locator('nav [data-tab="Equipe"]').click();
+      await p.getByRole("button", { name: "Fazer o tour de configuração" }).click();
+      await p.locator("#tour").waitFor();
+      await p.screenshot({ path: "/tmp/tour2.png" });
     }],
     ["escala-acesso-do-colaborador", "escala/", async (p) => {
       await escalaComoCoordenador(p);

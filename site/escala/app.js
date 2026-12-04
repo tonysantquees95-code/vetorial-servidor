@@ -56,16 +56,16 @@ function optimize(plan,ids,from,prev){
  for(const e of emps)tails[e.id]=tail(e,P0);
  for(const e of emps.filter(e=>ids.includes(e.id)))for(const w of weeks()){
   const free=w.filter(d=>d>=from&&active(e,d)&&!plan[e.id][d].fix);
-  const have=w.filter(d=>plan[e.id][d]&&(plan[e.id][d].fix||d<from)&&['X','D','FF'].includes(plan[e.id][d].c)).length;
+  const have=w.filter(d=>plan[e.id][d]&&(plan[e.id][d].fix||d<from)&&folgaDaSemana(plan[e.id][d])).length;
   const k=Math.max(0,Math.min(free.length,need(e,w)-have));
   const pool=[...free].sort(()=>rnd()-.5);free.forEach(d=>plan[e.id][d].c='W');pool.slice(0,k).forEach(d=>plan[e.id][d].c='X');
   if(k&&k<free.length)units.push({e,free});
  }
- const personCost=e=>{let run=tails[e.id],c=0,su=0,sa=0,any=0;
+ const personCost=e=>{let run=tails[e.id],c=0,sa=0,any=0;
   for(const d of days){const x=plan[e.id][d];if(!x){run=0;continue}any++;
-   if(isOff(x)){run=0;if(dow(d)===0)su++;if(dow(d)===6)sa++}else{run++;if(run>S.cfg.max)c+=300*(run-S.cfg.max)}
+   if(isOff(x)){run=0;if(dow(d)===6)sa++}else{run++;if(run>S.cfg.max)c+=300*(run-S.cfg.max)}
    if(prev&&d>=from&&prev[e.id]?.[d]&&prev[e.id][d].c!==x.c)c+=20}
-  return c+su*su*14+sa*sa*14+(any>13&&!su?250:0)+(any>13&&!sa?250:0)};
+  return c+sa*sa*14+(any>13&&!sa?250:0)};
  const dayCost=d=>{let c=0,inter=0,def=0;const n={M:0,I:0,T:0,N:0},off={M:0,I:0,T:0,N:0},tot={M:0,I:0,T:0,N:0};
   for(const e of emps){const x=plan[e.id][d];if(!x||training(e,d))continue;tot[e.g]++;if(isOff(x))off[e.g]++;else n[e.g]++}
   for(const g in n){const m=S.cfg.min[g];if(m&&tot[g]){const k=Math.max(0,m-n[g]);def+=k;if(n[g]===0)c+=900}c+=12*off[g]*off[g]}
@@ -118,6 +118,7 @@ function build(from){
   }}
  const tr=S.emps.filter(e=>e.start&&e.train),rest_=S.emps.filter(e=>e.start&&!e.train).map(e=>e.id);
  seed=semente;S.plan=plan;
+ for(const e of ordemDeDomingo(S.emps.filter(e=>e.start)))domingos(plan,e,d=>d>=from&&!!plan[e.id][d]&&!plan[e.id][d].fix);
  optimize(plan,rest_,from,prev);
  for(const e of tr){for(const d of range(from,P1)){const x=plan[e.id][d],m=plan[e.train.mentor]?.[d];if(x&&!x.man&&training(e,d)){x.c=m&&!isOff(m)?'W':'X';x.fix=true}}}
  optimize(plan,tr.map(e=>e.id),from,prev);
@@ -160,6 +161,7 @@ function incluir(ids,desde){
  const novos=S.emps.filter(e=>ids.includes(e.id)&&e.start);
  for(const e of S.emps.filter(e=>e.start))S.plan[e.id]??={};
  for(const e of novos){for(const d of range(P0,P1))if(d>=desde&&active(e,d)){const a=ausenciaEm(e.id,d);S.plan[e.id][d]??=a?{...celaDeAusencia(a),fix:true}:{c:'W'}}}
+ for(const e of ordemDeDomingo(novos))domingos(S.plan,e,d=>d>=desde&&S.plan[e.id][d]?.c==='W'&&!S.plan[e.id][d].fix);
  optimize(S.plan,novos.map(e=>e.id),desde,null);
  for(const e of novos)for(const x of Object.values(S.plan[e.id]))delete x.fix;
 }
@@ -178,9 +180,9 @@ function alerts(){
    if(t){run++;if(run>S.cfg.max&&run>worst){worst=run;when=br(d)}const p=worked(e,add(d,-1),S.plan);if(p&&rest(p,t)<S.cfg.rest*60)short.push(br(d))}else run=0}
   if(worst)out.push({bad:worst>6,t:`${e.name}: ${worst} dias seguidos até ${when}`});
   if(short.length)out.push({bad:true,t:`${e.name}: menos de ${S.cfg.rest}h de descanso antes de ${short.join(', ')}`});
-  for(const w of weeks()){const av=w.filter(d=>active(e,d));if(av.length<7)continue;const off=av.filter(d=>isOff(S.plan[e.id]?.[d])).length;if(off<S.cfg.off)out.push({bad:true,t:`${e.name}: ${off} folga(s) na semana de ${br(w[0])}`})}
+  for(const w of weeks()){const av=w.filter(d=>active(e,d));if(av.length<7)continue;const off=av.filter(d=>{const x=S.plan[e.id]?.[d];return isOff(x)&&!(x?.rd&&domingoExtra())}).length;if(off<S.cfg.off)out.push({bad:true,t:`${e.name}: ${off} folga(s) na semana de ${br(w[0])}`})}
   const av=range(P0,P1).filter(d=>active(e,d));
-  if(av.filter(d=>dow(d)===0).length>1&&!av.some(d=>dow(d)===0&&isOff(S.plan[e.id]?.[d])))out.push({bad:false,t:`${e.name}: nenhum domingo de folga`});
+  out.push(...alertasDeDomingo(e));
   if(av.filter(d=>dow(d)===6).length>1&&!av.some(d=>dow(d)===6&&isOff(S.plan[e.id]?.[d])))out.push({bad:false,t:`${e.name}: nenhum sábado de folga`});
  }
  return out;
@@ -249,7 +251,7 @@ function vEscala(){
 }
 function vEquipe(){
  return`<div class="card"><h2>Equipe</h2><div class="list">${S.emps.map(e=>`<div><span><b>${esc(e.name)}</b><br><span class="mut">${hsDe(e).map(h=>SN[h.g]+' '+faixaDe(h.t,h.g)).join(' ou ')} · ${!e.start?'início a definir':e.end?'desligado a partir de '+br(e.end):'desde '+br(e.start)}${e.train?' · treino até '+br(e.train.until):''}${AC[e.id]?' · login: '+esc(AC[e.id].login)+(AC[e.id].provisoria?' (ainda não entrou)':''):''}</span></span><span class="row">${!e.start?`<button data-start="${e.id}">Definir início</button>`:''}${!e.end?`<button data-edit="${e.id}">Editar</button><button data-access="${e.id}">${AC[e.id]?'Redefinir senha':'Criar acesso'}</button><button data-fire="${e.id}">Desligar</button>`:''}</span></div>`).join('')}</div>
- <div class="row"><button class="pri" data-start="new">Adicionar funcionário</button></div></div>`;
+ <div class="row"><button class="pri" data-start="new">Adicionar funcionário</button><button data-act="tour">Fazer o tour de configuração</button></div></div>${msg?`<p class="warn">${esc(msg)}</p>`:''}${vDomingos()}`;
 }
 /* entrada e saída digitadas viram [entrada, duração em minutos] */
 const deHoras=(a,b)=>[a,(hm(b)-hm(a)+1440)%1440||1440];
@@ -297,7 +299,7 @@ function criarEquipe(){
  S.cfg.corte=diaDeCorte(add(fim,1));delete S.fim;S.old=[antes,antes];periodo();S.hist={};
  S.emps=S.rascunho.map((p,i)=>{return{id:'p'+i,name:p.name,g:p.g,hs:[{g:p.g,t:horaDoRascunho(p)}],start:ini,end:null}});
  S.aus=[];
- S.n=S.emps.length+1;S.rascunho=[];delete S.inicio;refazerPeriodos();save();tab='Escala';msg='';render();
+ S.n=S.emps.length+1;S.rascunho=[];delete S.inicio;refazerPeriodos();save();tab='Escala';msg='';render();tourNaPrimeiraVez();
 }
 function vAlertas(){
  const al=alerts(),pend=S.emps.filter(e=>!e.start);
@@ -311,6 +313,7 @@ function vRegras(){
  <div class="row"><label>O mês da escala vai<select data-corte>${opcoesDeCorte(corte())}</select></label>${P1>=VIRADA_42?'':`<label>Escala<select data-off>${opts({1:'6x1 (1 folga por semana)',2:'5x2 (2 folgas por semana)'},String(S.cfg.off))}</select></label>`}<label>Máx. dias seguidos<input type="number" min="1" max="6" data-max value="${S.cfg.max}"></label><label>Descanso entre turnos (horas)<input type="number" min="8" max="24" data-rest value="${S.cfg.rest}"></label></div></div>
  <div class="card"><h2>Jornada</h2><p class="mut">${lei?`5x2 automática (EC 141/2026): ${P0>=VIRADA_40?'40':'42'}h por semana, com 1h de intervalo. `:''}Você informa só a entrada. Confirme com o RH; se a empresa dividir as horas de outro jeito, digite o tempo no local (horas:minutos). Em branco = automático.</p>
  <div class="row">${[['dia','De dia'],['noite','À noite (entrada a partir das 21h)']].map(([q,t])=>`<label>${t}<input data-jornada="${q}" inputmode="numeric" maxlength="5" placeholder="${emHoras(duracao(q==='dia'?'07:00':'23:00'))}" value="${tempo(q)}"></label>`).join('')}</div></div>
+ <div class="card" id="regra-domingo"><h2>O domingo de folga conta como?</h2><div class="escolha" role="group">${[[true,'Folga a mais'],[false,'Uma das folgas da semana']].map(([v,t])=>`<button data-domextra="${v?1:0}" aria-pressed="${domingoExtra()===v}">${t}</button>`).join('')}</div><p class="mut">${domingoExtra()?`Na semana do domingo de folga a pessoa tem ${S.cfg.off+1} folgas.`:`Toda semana tem ${S.cfg.off} folga(s), com ou sem o domingo.`}</p></div>
  ${Object.keys(SN).map(g=>`<div class="card"><h2>${SN[g]}</h2><div class="row"><label>Entrada<input type="time" data-time="${g}" value="${S.cfg.time[g][0]}"></label><span class="mut">sai ${fm(hm(S.cfg.time[g][0])+duracao(S.cfg.time[g][0],P0,g))}</span>${g==='I'?'':`<label>Mínimo de pessoas<input type="number" min="0" max="9" data-min="${g}" value="${S.cfg.min[g]}"></label>`}</div></div>`).join('')}
  <div class="card"><div class="row"><button class="pri" data-act="rules">Gerar de novo com estas regras</button><button data-act="reset">Apagar tudo e começar de novo</button></div></div>`;
 }
@@ -340,7 +343,7 @@ function sugestoes(fora,d,g){
   const nova=casa(x,'W',g,null,0,man);
   if(!isOff(c)){const de=turnoDe(x,c),n=seguidosCom(x,d,nova);
    if(de!==g&&quantos(de,d)>S.cfg.min[de]&&limite(n))out.push({nota:1+(n>S.cfg.max?5:0),t:`${x.name} passa de ${SN[de]} para ${SN[g]} neste dia${alerta(n)}`,muda:[[x.id,d,nova]]});continue}
-  if(!['X','D'].includes(c.c)||c.man)continue;
+  if(!['X','D'].includes(c.c)||c.man||c.rd)continue; /* domingo de direito não é chamado */
   /* dia para devolver a folga: perto, ainda não passado e sem desfalcar o turno */
   const perto=range(add(d,-6),add(d,7)).filter(o=>{const y=S.plan[x.id]?.[o];return o!==d&&o>=P0&&o<=P1&&(o>d||o>=hoje)&&y&&!isOff(y)&&!y.man&&quantos(turnoDe(x,y),o)>S.cfg.min[turnoDe(x,y)]})
    .sort((a,b)=>(wk(a)!==wk(d))-(wk(b)!==wk(d))||(a<d)-(b<d));
@@ -367,6 +370,7 @@ function render(){
  if(!S.emps.length){$('#nav').innerHTML='';$('#app').innerHTML=vComeco();return}
  $('#nav').innerHTML=TABS.map(t=>`<button class="${t===tab?'on':''}" data-tab="${t}" aria-current="${t===tab}">${t}</button>`).join('');
  $('#app').innerHTML={Escala:vEscala,Equipe:vEquipe,Importar:vImportar,Alertas:vAlertas,Regras:vRegras}[tab]();
+ tourMarcar();
 }
 document.addEventListener('click',ev=>{
  const b=ev.target.closest('button');if(MODO!=='coord'||!b||b.closest('dialog')||b.closest('header'))return;const x=b.dataset;
@@ -380,6 +384,9 @@ document.addEventListener('click',ev=>{
  else if(x.tirar){S.rascunho.splice(+x.tirar,1);save();render()}
  else if(x.act==='criar')criarEquipe();
  else if(x.edit)editarPessoa(x.edit);
+ else if(x.dom)mudarDomingo(...x.dom.split('|'));
+ else if(x.domextra){S.cfg.domExtra=x.domextra==='1';mudou();render()}
+ else if(x.act==='tour')tour();
  else if(x.tiraus)removerAusencia(+x.tiraus);
  else if(x.act==='ausencia')ausencia();
  else if(x.act==='exportar')exportar();
@@ -400,7 +407,7 @@ document.addEventListener('click',ev=>{
      return{id:'p'+i,name:p.name,g:p.g,hs:[{g:p.g,t}],start:ini,end:null}});S.n=S.emps.length+1;
     S.aus=[];const ferias=feriasDoHistorico();
     refazerPeriodos();if(S.cfg.off!==2&&P1>=VIRADA_42){S.cfg.off=2;refazerPeriodos()}
-    save();tab='Escala';msg=ferias;comeco='';limparFoto();render()};
+    save();tab='Escala';msg=ferias;comeco='';limparFoto();render();setTimeout(tourNaPrimeiraVez,0)};
   S.emps.length?modal('<p>A equipe e a escala atuais serão substituídas pelas que você importou.</p>',usar):usar()}
  else if(x.act==='reset')modal('<p>Apagar a equipe, a escala e os acessos dos colaboradores?</p>',()=>{cortarTodos();month=0;S=vazio();periodo();[P0,P1]=bounds(0);day=P0;imported=csv=null;limparFoto();comeco='';save();render()});
 });
