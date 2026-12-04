@@ -561,6 +561,7 @@ export default {
       await p.locator('[data-comeco="importar"]').click();
       await p.fill("#csv", csvDe(dias, ["Ana;M", "Bia;M", "Caio;T", "Davi;T", "Edu;N", "Fia;N"]));
       await p.locator('[data-act="read"]').click();
+      await p.locator('[data-uso][value="anterior"]').check();
       if (!(await p.getByText("16/12 a 15/01").isVisible())) throw new Error("a importação deveria seguir o mesmo ciclo (16 a 15)");
       await p.locator('[data-act="use"]').click();
       const titulo = () => p.locator(".months b").innerText();
@@ -659,6 +660,19 @@ export default {
       await p.locator("#dlg[open] h2").filter({ hasText: "·" }).waitFor();
       if (!(await p.locator("#dlg").innerText()).includes("mínimo")) throw new Error("deveria avisar que o turno ficou abaixo do mínimo");
     }],
+    ["escala-importar-vigente", "escala/", async (p) => {
+      await escalaComoCoordenador(p, false, true);
+      const h = new Date(), dias = diasSeguidos(new Date(Date.UTC(h.getFullYear(), h.getMonth(), 1)), new Date(Date.UTC(h.getFullYear(), h.getMonth() + 1, 0)));
+      await importarEquipe(p, dias, ["Ana;M", "Bia;M", "Caio;T", "Davi;T"]);
+      if (!(await p.getByText("Toque em qualquer casa para ajustar").isVisible())) throw new Error("a escala vigente deveria abrir para ajuste");
+      if (!(await p.locator("#app td button.erro").count())) throw new Error("os erros deveriam estar marcados");
+      if ((await p.locator("#app [data-cell]").first().innerText()).trim() !== "") throw new Error("o horário principal deveria ficar em branco");
+      await p.locator("#app td button.erro").first().click();
+      await p.locator('#dlg [name=c][value="X"]').check();
+      await p.locator("#dlg button.pri").click();
+      for (let i = 0; i < 8; i++) { await p.waitForTimeout(250); if (!(await p.locator("#dlg[open]").count())) break; await p.locator('#dlg [value="no"], #dlg button.pri').first().click(); }
+      if (!(await p.locator("#app [data-cell]", { hasText: "X" }).count())) throw new Error("o ajuste não entrou");
+    }],
     // janela do dia aberta, para a foto das telas
     ["escala-janela-do-dia", "escala/", async (p) => {
       await escalaComoCoordenador(p);
@@ -688,7 +702,7 @@ export default {
       await p.locator('[data-view="grade"]').click();
       const lia = await p.locator("#app tr", { hasText: "Lia" }).locator("[data-cell]").allInnerTexts();
       if (lia.slice(0, 8).some((v) => v !== "FE") || lia[8] === "FE") throw new Error("as férias deveriam ir até 23/12: " + lia.slice(0, 10));
-      if (lia.slice(8).some((v) => !["I", "X"].includes(v))) throw new Error("quem só tem um horário não pode cobrir outro turno: " + lia);
+      if (lia.slice(8).some((v) => !["", "X"].includes(v.trim()))) throw new Error("quem só tem um horário não pode cobrir outro turno: " + lia);
       if (!(await p.getByText("Lia: férias até 23/12").count())) throw new Error("deveria avisar das férias que continuam");
       // 16/12 é quarta: quem não folgou na segunda e na terça tem 2 folgas até domingo
       const folgasAte = async (nome, n) => (await p.locator("#app tr", { hasText: nome }).locator("[data-cell]").allInnerTexts()).slice(0, n).filter((v) => v === "X").length;

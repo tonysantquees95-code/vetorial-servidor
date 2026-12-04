@@ -124,10 +124,12 @@ function telaColaborador(){
  if(modoColab==='mes'){
   const mes=cicloDe(diaColab),doMes=dias.filter(d=>cicloDe(d)===mes),meses=[...new Set(dias.map(cicloDe))],k=meses.indexOf(mes),fimDoMes=add(noCorte(mes,p.corte||1,1),-1);
   const linhas=[...p.pessoas].sort((a,b)=>(b.id===eu)-(a.id===eu)||'MITN'.indexOf(a.g)-'MITN'.indexOf(b.g)).filter(x=>doMes.some(d=>p.dias[d][x.id]));
-  const cel=v=>!v?'<span class="mut">–</span>':v.includes(':')?`<span class="chip M">${v.slice(0,2)}h</span>`:`<span class="chip ${v==='FE'?'FE':'X'}">${esc(v)}</span>`;
+  const x_g=Object.fromEntries(linhas.map(x=>[x.id,x.g]));
+  const principal=Object.fromEntries(linhas.map(x=>{const n={};for(const d of doMes){const v=p.dias[d][x.id];if(v?.includes(':'))n[v]=(n[v]||0)+1}return[x.id,Object.keys(n).sort((a,b)=>n[b]-n[a])[0]]}));
+  const cel=(v,id)=>!v?'<span class="mut">–</span>':v.includes(':')?`<span class="chip ${x_g[id]}" title="${v}">${v===principal[id]?'&nbsp;':v.slice(0,2)+'h'}</span>`:`<span class="chip ${v==='FE'?'FE':'X'}">${esc(v)}</span>`;
   $('#app').innerHTML=`<div class="card"><div class="row months"><button data-mes="${meses[k-1]||''}" ${k<=0?'disabled':''} aria-label="Mês anterior">‹</button><b>${br(mes)} a ${br(fimDoMes)}/${fimDoMes.slice(0,4)}</b><button data-mes="${meses[k+1]||''}" ${k>=meses.length-1?'disabled':''} aria-label="Próximo mês">›</button></div>
-  <div class="scroll"><table><tr><th class="n">Nome</th>${head(doMes)}</tr>${linhas.map(x=>`<tr class="${x.id===eu?'eu':''}"><td class="n">${x.id===eu?'<span class="tag">Você</span><br>':''}${esc(x.nome)}</td>${doMes.map(d=>`<td class="${dow(d)===0?'eow':''}">${cel(p.dias[d][x.id])}</td>`).join('')}</tr>`).join('')}</table></div>
-  <p class="mut">O número é a hora de entrada. Seu dia de folga aparece marcado; dos colegas aparece só quem trabalha.</p>${rodape}</div>`;
+  <div class="scroll"><table><tr><th class="n">Nome</th>${head(doMes)}</tr>${linhas.map(x=>`<tr class="${x.id===eu?'eu':''}"><td class="n">${x.id===eu?'<span class="tag">Você</span><br>':''}${esc(x.nome)}</td>${doMes.map(d=>`<td class="${dow(d)===0?'eow':''}">${cel(p.dias[d][x.id],x.id)}</td>`).join('')}</tr>`).join('')}</table></div>
+  <p class="mut">Casa colorida em branco = horário principal da pessoa; número = outra hora de entrada. Seu dia de folga aparece marcado; dos colegas aparece só quem trabalha.</p>${rodape}</div>`;
   return;
  }
  const linha=p.dias[diaColab],trabalham=p.pessoas.filter(x=>linha[x.id]?.includes(':')).sort((a,b)=>linha[a.id].localeCompare(linha[b.id])||a.nome.localeCompare(b.nome));
@@ -141,7 +143,7 @@ function telaColaborador(){
 /* ---------- guia de primeiro acesso ---------- */
 const GUIA={
  coord:[
-  ['Sua equipe','Comece importando a escala antiga ou cadastrando cada funcionário com o turno e o horário. A primeira escala é montada sozinha.'],
+  ['Sua equipe','Comece importando uma escala pronta ou cadastrando cada funcionário com o turno e o horário. A primeira escala é montada sozinha.'],
   ['O mês e as regras','Em <b>Regras</b>, escolha de que dia a que dia vai o mês da sua empresa (ex.: do dia 16 ao dia 15), as folgas, o descanso e o mínimo por turno.'],
   ['Ajuste à vontade','Em <b>Escala</b>, toque num nome para mudar o turno ou o horário do dia, dar folga ou trocar duas pessoas. Em <b>Equipe</b> › <b>Editar</b> muda o turno de sempre.'],
   ['Folga, falta, atestado','Toque no dia da pessoa ou use <b>Marcar folga, férias ou atestado</b>, de um dia até outro. Se o turno ficar com gente de menos, a escala sugere quem pode cobrir.'],

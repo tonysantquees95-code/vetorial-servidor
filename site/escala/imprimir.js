@@ -49,14 +49,14 @@ function desenharFolha(dias,gente,feriados,pagina,total){
   texto(`${SN[e.g]} · ${faixa(horario(e))}`,M+14,y+A*.74,Math.min(21,A*.34),{cor:'#555',max:NOME-24});
   dias.forEach((d,i)=>{const v=S.plan[e.id]?.[d],cod=label(e,v);
    caixa(xs[i],y,L,A,!v?fundoDoDia(d):v.c==='W'?(fundoDoDia(d)||COR[turnoDe(e,v)]):v.c==='FE'?COR.FE:COR.X);
-   texto(cod||'–',xs[i]+L/2,y+A/2,Math.min(30,A*.48,L*.55),{meio:true,peso:isOff(v)?700:400,max:L-6})});
+   texto(v?cod:'–',xs[i]+L/2,y+A/2,Math.min(30,A*.48,L*.55),{meio:true,peso:isOff(v)?700:400,max:L-6})});
   if(k&&gente[k-1].g!==e.g){c.fillStyle='#222';c.fillRect(M,y-3,NOME,6);dias.forEach((d,i)=>c.fillRect(xs[i],y-3,L,6))}
  });
  /* legenda */
  const usados=new Set(gente.flatMap(e=>dias.map(d=>S.plan[e.id]?.[d]?.c).filter(Boolean)));
- const itens=[...Object.keys(SN).map(g=>[g,`${SN[g]} (${times(g)})`,COR[g]]),
+ const itens=[...Object.keys(SN).map(g=>['',`${SN[g]} (${times(g)})`,COR[g]]),
   ...['X','D','FF','FFA','FE','FN','FAN','FA','AT','AB','JE','CB'].filter(k=>k==='X'||k==='FF'||k==='FE'||usados.has(k)).map(k=>[k,S.legenda?.[k]||NOMES_DE_CODIGO[k]||'(sem descrição)',k==='FE'?COR.FE:COR.X]),
-  ['07','Número = hora de entrada diferente','#fff'],['','Sábado e domingo',COR.fds],['FER','Feriado',COR.fer]];
+  ['07','Número = outro horário (em branco = o de sempre)','#fff'],...(gente.some(e=>dias.some(d=>S.plan[e.id]?.[d]?.f))?[['*','Saída ajustada','#fff']]:[]),['','Sábado e domingo',COR.fds],['FER','Feriado',COR.fer]];
  let ly=Math.max(fim+50,1420);texto('Legenda',M,ly,34,{peso:700});ly+=34;
  const LI=(FOLHA.w-2*M)/4;
  itens.forEach(([cod,nome,cor],i)=>{const px=M+(i%4)*LI,py=ly+Math.floor(i/4)*56;caixa(px,py,70,44,cor);texto(cod,px+35,py+22,24,{meio:true,peso:700});texto(nome,px+86,py+22,26,{max:LI-96})});

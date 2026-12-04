@@ -141,7 +141,7 @@ const bounds=n=>periodos(S.old[1],corte(),n);
 /* a próxima segue a anterior: começa no mesmo dia (arquivo com mais de um mês: dia seguinte ao último) */
 const corteDaAnterior=dd=>diaDeCorte(dd.length<=31?dd[0]:add(dd.at(-1),1));
 const opcoesDeCorte=c=>opts(Object.fromEntries(Array.from({length:28},(_,i)=>[i+1,i?`Do dia ${i+1} ao dia ${i}`:'Do dia 1 ao fim do mês'])),String(c));
-function refazerPeriodos(){month=0;[P0,P1]=bounds(0);day=P0;S.months={};S.plan={};S.lock=P0;S.pub=null;S.changed=[];generate(P0);S.changed=[]}
+function refazerPeriodos(){delete S.importada;month=0;[P0,P1]=bounds(0);day=P0;S.months={};S.plan={};S.lock=P0;S.pub=null;S.changed=[];generate(P0);S.changed=[]}
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const title=n=>{const[a,b]=bounds(n);return`${br(a)} a ${br(b)}/${b.slice(0,4)}`};
 function stash(){if(month>=0)S.months[P0]={plan:S.plan,lock:S.lock,changed:S.changed,pub:S.pub}}
@@ -187,6 +187,58 @@ function alerts(){
  }
  return out;
 }
+/* onde estão os problemas, para pintar na grade: casas (pessoa+dia) e dias com turno abaixo do mínimo */
+function marcasDeErro(){
+ const casas=new Set(),dias=new Set();
+ for(const d of range(P0,P1))for(const g of['M','T','N']){
+  if(!S.emps.some(e=>e.g===g&&active(e,d)))continue;
+  if(S.emps.filter(e=>active(e,d)&&!training(e,d)&&S.plan[e.id]?.[d]&&!isOff(S.plan[e.id][d])&&(S.plan[e.id][d].s||e.g)===g).length<S.cfg.min[g])dias.add(d);
+ }
+ for(const e of S.emps.filter(e=>e.start)){let run=tail(e,P0);
+  for(const d of range(P0,P1)){const t=worked(e,d,S.plan);if(!t){run=0;continue}
+   const p=worked(e,add(d,-1),S.plan);if(++run>6||(p&&rest(p,t)<S.cfg.rest*60))casas.add(e.id+d)}
+ }
+ return{casas,dias};
+}
+/* ---------- importação da escala que está valendo: entra como está, para ajustar aqui ---------- */
+const trabalhou=v=>!v||v==='I'||!isNaN(v);
+function usarVigente(dd,pessoas,hoje){
+ const c=S.cfg.corte,ref=hoje<dd.at(-1)?hoje:dd.at(-1);
+ let ini=noCorte(ref,c,dt(ref).getUTCDate()>=c?0:-1);if(ini<dd[0])ini=dd[0];
+ const antes=add(ini,-1),n=dd.filter(d=>d<ini).length;
+ S.old=n?[dd[0],antes]:[antes,antes];periodo();S.hist={};
+ if(n)for(const p of pessoas)S.hist[p.name]={g:p.g,c:p.c.slice(0,n)};
+ month=0;[P0,P1]=bounds(0);S.months={};S.pub=null;S.changed=[];S.aus=[];
+ const plan={},avisos=[];
+ S.emps.forEach((e,k)=>{
+  const v=pessoas[k].c,primeiro=v.findIndex(x=>x!=='-');
+  e.start=primeiro>0&&dd[primeiro]>ini?dd[primeiro]:ini;plan[e.id]={};
+  /* férias, atestado etc. viram ausência por período, para continuar valendo na escala seguinte */
+  for(let i=0,j;i<dd.length;i=j){
+   for(j=i+1;j<dd.length&&v[j]===v[i];)j++;
+   const cod=v[i];if(dd[j-1]<ini||cod==='X'||!TIPOS_DE_AUSENCIA.includes(cod))continue;
+   let ate=dd[j-1];
+   if(cod==='FE'&&j===dd.length&&i&&add(dd[i],29)>ate){ate=add(dd[i],29);avisos.push(`${e.name}: férias até ${br(ate)}`)}
+   S.aus.push({e:e.id,c:cod,de:dd[i],ate,m:''});
+  }
+  for(const d of range(P0,P1)){
+   const x=v[dd.indexOf(d)];if(x===undefined||x==='-'||!active(e,d))continue;
+   if(!trabalhou(x)){const a=ausenciaEm(e.id,d);plan[e.id][d]=a?celaDeAusencia(a):{c:x};continue}
+   if(!x||x==='I'||+x===Math.floor(hm(entrada(e))/60)){plan[e.id][d]={c:'W'};continue}
+   const t=fm(x*60),g=turnoDaHora(t);plan[e.id][d]=casa(e,'W',g,t,0,g===e.g?'':'escala importada');
+  }
+ });
+ S.plan=plan;
+ const fim=dd.at(-1);
+ if(P1>=VIRADA_42)S.cfg.off=2;
+ if(fim<P1){S.lock=add(fim,1);generate(S.lock);S.changed=[]}
+ S.lock=hoje>P0&&hoje<=P1?hoje:P0;S.importada=P0;day=S.lock;
+ if(fim>P1)avisos.push(`os dias depois de ${br(P1)} ficaram de fora`);
+ if(fim<P1)avisos.push(`os dias depois de ${br(fim)} foram sugeridos pelo app`);
+ const ruins=alerts().filter(a=>a.bad).length;
+ return[`Escala de ${br(P0)} a ${br(P1)} importada. ${ruins?`Encontrei ${ruins} problema(s): estão em vermelho na grade e na aba Alertas.`:'Não encontrei problemas.'} Toque em qualquer casa para ajustar.`,...avisos].join(' ');
+}
+
 /* ---------- importação ---------- */
 function parseCSV(text){
  const L=text.trim().split(/\r?\n/).filter(Boolean);if(L.length<2)throw'Cole o cabeçalho e pelo menos um funcionário.';
@@ -218,7 +270,8 @@ const TABS=['Escala','Equipe','Regras','Importar','Alertas'];
 function modal(html,ok){const d=$('#dlg');d.innerHTML=`<form>${html}<div class="row" style="justify-content:flex-end">${ok?'<button type="button" value="no">Cancelar</button><button class="pri">Confirmar</button>':'<button class="pri">Fechar</button>'}</div></form>`;
  d.querySelector('[value=no]')?.addEventListener('click',()=>d.close());
  d.querySelector('form').onsubmit=ev=>{ev.preventDefault();if(!ok||ok(new FormData(ev.target))!==false)d.close()};d.showModal()}
-const label=(e,c)=>!c?'':c.c==='W'?(c.h||c.x||(c.s&&c.s!==e.g)?horario(e,c)[0].slice(0,2):e.g)+(c.x?'+':''):c.c;
+/* no horário principal a casa fica em branco; só aparece o que foge dele */
+const label=(e,c)=>!c?'':c.c!=='W'?c.c:(turnoDe(e,c)!==e.g||(c.h&&c.h!==entrada(e,e.g))?horario(e,c)[0].slice(0,2):'')+(c.x?'+':'')+(c.f?'*':'');
 const klass=(e,c)=>!c?'':c.c==='W'?(c.s||e.g):c.c==='FE'?'FE':'X';
 const faixa=([t,du])=>`${t}–${fm(hm(t)+du)}`;
 const times=g=>faixaDe(S.cfg.time[g][0],g);
@@ -226,15 +279,15 @@ const opts=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${esc(k)}"${k==
 const sorted=()=>S.emps.filter(e=>e.start).sort((a,b)=>'MITN'.indexOf(a.g)-'MITN'.indexOf(b.g));
 
 const monthBar=()=>`<div class="row months"><button data-month="-1" ${month<0||(!month&&!Object.keys(S.hist).length)?'disabled':''} aria-label="Mês anterior">‹</button><b>${month<0?br(S.old[0])+' a '+br(S.old[1]):title(month)}</b><button data-month="1" ${month>=11?'disabled':''} aria-label="Próximo mês">›</button>${month!==0?'<button data-now>Voltar à atual</button>':''}</div>`;
-const head=days=>days.map(d=>`<th class="${[0,6].includes(dow(d))?'we':''} ${dow(d)===0?'eow':''}">${WD[dow(d)]}<br>${br(d)}</th>`).join('');
+const head=(days,ruins)=>days.map(d=>`<th class="${[0,6].includes(dow(d))?'we':''} ${dow(d)===0?'eow':''} ${ruins?.has(d)?'erro':''}">${WD[dow(d)]}<br>${br(d)}</th>`).join('');
 function vOld(){
  return`<div class="card">${monthBar()}<p class="mut">Escala anterior, somente consulta. Em branco = trabalhou.</p><div class="scroll"><table><tr><th class="n">Nome</th>${head(OLD)}</tr>${Object.entries(S.hist).map(([n,r])=>`<tr><td class="n">${esc(n)}<br><span class="mut">${SN[r.g]}</span></td>${r.c.map((v,i)=>`<td class="${dow(OLD[i])===0?'eow':''}"><span class="chip ${v==='FE'?'FE':v&&isNaN(v)?'X':r.g}">${esc(v)}</span></td>`).join('')}</tr>`).join('')}</table></div></div>`;
 }
 function vEscala(){
  if(month<0)return vOld();
- const days=range(P0,P1),al=alerts(),bad=al.filter(a=>a.bad).length;
+ const days=range(P0,P1),al=alerts(),bad=al.filter(a=>a.bad).length,erros=marcasDeErro();
  let body;
- if(view==='grade')body=`<div class="scroll"><table><tr><th class="n">Nome</th>${head(days)}<th>Dom</th><th>Sáb</th></tr>${sorted().map(e=>`<tr><td class="n">${esc(e.name)}<br><span class="mut">${SN[e.g]}</span></td>${days.map(d=>{const c=S.plan[e.id]?.[d];return`<td class="${dow(d)===0?'eow':''}">${c?`<button class="${klass(e,c)} ${c.man?'man':''} ${S.changed?.includes(e.id+d)?'chg':''}" data-cell="${e.id}|${d}" aria-label="${esc(e.name)} ${br(d)}">${label(e,c)}</button>`:'–'}</td>`}).join('')}${[0,6].map(w=>`<td>${days.filter(d=>dow(d)===w&&S.plan[e.id]?.[d]&&isOff(S.plan[e.id][d])).length}</td>`).join('')}</tr>`).join('')}</table></div>`;
+ if(view==='grade')body=`<div class="scroll"><table><tr><th class="n">Nome</th>${head(days,erros.dias)}<th>Dom</th><th>Sáb</th></tr>${sorted().map(e=>`<tr><td class="n">${esc(e.name)}<br><span class="mut">${SN[e.g]}</span></td>${days.map(d=>{const c=S.plan[e.id]?.[d];return`<td class="${dow(d)===0?'eow':''}">${c?`<button class="${klass(e,c)} ${c.man?'man':''} ${S.changed?.includes(e.id+d)?'chg':''} ${erros.casas.has(e.id+d)?'erro':''}" data-cell="${e.id}|${d}" aria-label="${esc(e.name)} ${br(d)}">${label(e,c)}</button>`:'–'}</td>`}).join('')}${[0,6].map(w=>`<td>${days.filter(d=>dow(d)===w&&S.plan[e.id]?.[d]&&isOff(S.plan[e.id][d])).length}</td>`).join('')}</tr>`).join('')}</table></div>`;
  else{const on=sorted().filter(e=>S.plan[e.id]?.[day]);
   body=`<div class="row"><button data-day="-1">‹ Anterior</button><select id="day">${opts(Object.fromEntries(days.map(d=>[d,WD[dow(d)]+' '+br(d)])),day)}</select><button data-day="1">Próximo ›</button></div>`+
   ['M','I','T','N','off'].map(g=>{const l=on.filter(e=>{const c=S.plan[e.id][day];return g==='off'?isOff(c):!isOff(c)&&(c.s||e.g)===g});
@@ -243,7 +296,7 @@ function vEscala(){
  <div class="row"><button class="pri" data-act="ausencia">Marcar folga, férias ou atestado</button><button data-act="exportar">Imprimir ou exportar</button></div>
  <div class="row"><button class="${view==='dia'?'on':''}" data-view="dia">Por dia</button><button class="${view==='grade'?'on':''}" data-view="grade">Grade do mês</button><button data-tab="Alertas" class="${bad?'bad':''}">${bad} problema(s) · ${al.length-bad} aviso(s)</button></div>
  ${msg?`<p class="warn">${esc(msg)}</p>`:''}${body}
- <p class="mut">M/I/T/N = turno de casa · número = hora de entrada diferente · X = folga · borda escura = ajuste manual. O sinal + = hora extra. Toque em um nome ou casa para marcar folga, falta, atestado ou férias, mudar o horário ou trocar duas pessoas.</p></div>
+ <p class="mut">Casa colorida em branco = horário principal da pessoa · número = outro horário · + = hora extra · * = saída ajustada · X = folga · borda escura = ajuste manual · borda vermelha = problema. Toque em um nome ou casa para marcar folga, falta, atestado ou férias, mudar o horário ou trocar duas pessoas.</p></div>
  ${vAusencias()}
  <div class="card"><h2>Liberar para a equipe</h2><p class="mut">A escala é montada sozinha só na primeira vez. Depois, o que você mudar fica como você deixou.</p><div class="row"><label>Sugerir de novo a partir de<input type="date" id="from" min="${P0}" max="${P1}" value="${S.lock}"></label><button data-act="gen">Gerar de novo</button></div>
  <div class="row"><label>Quem fez a escala<input id="made" value="${esc(S.made)}"></label><label>Quem libera<input id="rel" value="${esc(S.released)}"></label><button class="pri" data-act="pub">Liberar para a equipe</button></div>
@@ -262,21 +315,23 @@ const horaDoRascunho=p=>Array.isArray(p.t)?p.t[0]:p.t;
 function alertBox(t){const d=document.createElement('p');d.className='bad';d.textContent=t;$('#dlg form').prepend(d)}
 function vImportar(){
  csv??=Object.keys(S.hist).length?toCSV(S.hist):'';
- return`${vFoto()}<div class="card"><h2>Importar escala antiga</h2><p class="mut">Cole da planilha ou envie um CSV. A primeira linha tem Nome, Turno e as datas; cada linha seguinte é uma pessoa. Turno: M, I, T ou N. Em branco = trabalhou; X = folga; número = hora de entrada; - = ainda não estava na equipe.</p>
+ return`${vFoto()}<div class="card"><h2>Importar uma escala pronta</h2><p class="mut">Cole da planilha ou envie um CSV. A primeira linha tem Nome, Turno e as datas; cada linha seguinte é uma pessoa. Turno: M, I, T ou N. Em branco = trabalhou; X = folga; número = hora de entrada; - = ainda não estava na equipe.</p>
  <div class="row"><label>Arquivo CSV<input type="file" id="file" accept=".csv,.txt"></label></div>
  <textarea id="csv" aria-label="Escala em CSV" placeholder="Nome;Turno;16/11;17/11;18/11&#10;Maria;M;;;X&#10;Paulo;T;X;;">${esc(csv)}</textarea><div class="row"><button class="pri" data-act="read">Analisar</button></div>${msg?`<p class="bad">${esc(msg)}</p>`:''}
- ${imported?`<div class="scroll"><table><tr><th class="n">Nome</th><th>Último turno</th><th>Dias seguidos no fim</th><th>Entrada habitual</th><th>Último domingo folgado</th></tr>${imported.people.map(p=>{const x=extract(p,imported.dates);return`<tr><td class="n">${esc(p.name)}</td><td>${x.last}</td><td>${x.run}</td><td>${x.usual}</td><td>${x.sun}</td></tr>`}).join('')}</table></div>${vCorteDaImportacao()}<div class="row"><button class="pri" data-act="use">Está certo, usar e gerar</button></div>`:''}</div>`;
+ ${imported?`<div class="scroll"><table><tr><th class="n">Nome</th><th>Último turno</th><th>Dias seguidos no fim</th><th>Entrada habitual</th><th>Último domingo folgado</th></tr>${imported.people.map(p=>{const x=extract(p,imported.dates);return`<tr><td class="n">${esc(p.name)}</td><td>${x.last}</td><td>${x.run}</td><td>${x.usual}</td><td>${x.sun}</td></tr>`}).join('')}</table></div>${vCorteDaImportacao()}<div class="row"><button class="pri" data-act="use">${usoDaImportacao()==='vigente'?'Está certo, abrir para ajustar':'Está certo, usar e gerar'}</button></div>`:''}</div>`;
 }
-let corteImportado=0;
+let corteImportado=0,usoImportado='';
+const usoDaImportacao=()=>usoImportado||(imported.dates.at(-1)>=hojeLocal()?'vigente':'anterior');
 function vCorteDaImportacao(){
  const fim=imported.dates.at(-1),c=corteImportado||corteDaAnterior(imported.dates),[a,b]=periodos(fim,c,0),[x,y]=periodos(fim,c,1);
- return`<p>Escala anterior: <b>${br(imported.dates[0])} a ${br(fim)}</b>.</p><div class="row"><label>O mês da escala vai<select data-corte-imp>${opcoesDeCorte(c)}</select></label></div><p>Próxima escala: <b>${br(a)} a ${br(b)}</b>. Depois: ${br(x)} a ${br(y)}, e assim por diante.</p>`;
+ const uso=usoDaImportacao();
+ return`<p>Escala lida: <b>${br(imported.dates[0])} a ${br(fim)}</b>.</p><p class="mut">O que é esta escala?</p>${[['vigente','A que está valendo: abrir e ajustar'],['anterior','A anterior: criar a próxima']].map(([v,t])=>`<label class="opcao"><input type="radio" name="uso" data-uso value="${v}"${v===uso?' checked':''}><span>${t}</span></label>`).join('')}<div class="row"><label>O mês da escala vai<select data-corte-imp>${opcoesDeCorte(c)}</select></label></div>${uso==='vigente'?'<p>Ela entra como está. Os erros aparecem em vermelho e você ajusta no app.</p>':`<p>Próxima escala: <b>${br(a)} a ${br(b)}</b>. Depois: ${br(x)} a ${br(y)}, e assim por diante.</p>`}`;
 }
 let comeco='';
 function vComeco(){
  const voltar='<div class="row"><button data-comeco="">‹ Voltar</button></div>';
  if(comeco==='importar')return voltar+vImportar();
- if(comeco!=='cadastrar')return`<div class="card entrada"><h2>Vamos montar a sua escala</h2><p class="mut">Como você quer começar?</p><div class="col"><button class="pri" data-comeco="importar">Importar a escala antiga</button><button data-comeco="cadastrar">Cadastrar os funcionários</button></div></div>`;
+ if(comeco!=='cadastrar')return`<div class="card entrada"><h2>Vamos montar a sua escala</h2><p class="mut">Como você quer começar?</p><div class="col"><button class="pri" data-comeco="importar">Importar uma escala pronta</button><button data-comeco="cadastrar">Cadastrar os funcionários</button></div></div>`;
  const R=S.rascunho??=[],[ini,fim]=primeira(),erro=erroDoPeriodo(ini,fim);
  return voltar+`<div class="card"><h2>Quando começa e termina a escala</h2><div class="row"><label>Começa em<input type="date" data-inicio value="${ini}"></label><label>Termina em<input type="date" data-fim value="${fim}"></label></div>${erro?`<p class="bad">${erro}</p>`:`<p class="mut">A seguinte vai de ${br(periodos(add(ini,-1),diaDeCorte(add(fim,1)),1)[0])} a ${br(periodos(add(ini,-1),diaDeCorte(add(fim,1)),1)[1])}, e assim por diante.</p>`}</div>
  <div class="card"><h2>Funcionários e horários</h2><form id="f-novo" class="row">${'<label>Nome<input name="name" required maxlength="40" autocomplete="off"></label>'}${camposDeTurno('M',S.cfg.time.M[0])}<button>Adicionar</button></form>
@@ -402,16 +457,18 @@ document.addEventListener('click',ev=>{
  else if(x.act==='rules')modal('<p>Gerar a escala deste mês de novo com as regras atuais? Os ajustes feitos à mão são mantidos.</p>',()=>{S.lock=P0;msg=`${generate(P0)} casa(s) mudaram.`;tab='Escala';render()});
  else if(x.act==='pub'){const made=$('#made').value.trim(),rel=$('#rel').value.trim();if(!made||!rel)return modal('<p>Preencha quem fez e quem libera.</p>');
    const bad=alerts().filter(a=>a.bad).length;modal(`<h2>Liberar escala?</h2><p class="${bad?'bad':''}">${bad?bad+' problema(s) em aberto. Veja a aba Alertas.':'Sem problemas em aberto.'}</p>`,()=>{S.made=made;S.released=rel;S.pub={made,released:rel,plan:JSON.parse(JSON.stringify(S.plan))};save();render();liberar()})}
- else if(x.act==='read'){csv=$('#csv').value;try{imported=parseCSV(csv);corteImportado=0;msg=''}catch(e){imported=null;msg=String(e)}render()}
+ else if(x.act==='read'){csv=$('#csv').value;try{imported=parseCSV(csv);corteImportado=0;usoImportado='';msg=''}catch(e){imported=null;msg=String(e)}render()}
  else if(x.act==='use'){const usar=()=>{
-    const dd=imported.dates;cortarTodos();Object.assign(S.cfg.time,imported.turnos||{});S.old=[dd[0],dd.at(-1)];periodo();const ini=add(dd.at(-1),1);S.cfg.corte=corteImportado||corteDaAnterior(dd);S.hist={};
+    const dd=imported.dates,uso=usoDaImportacao();cortarTodos();Object.assign(S.cfg.time,imported.turnos||{});S.old=[dd[0],dd.at(-1)];periodo();const ini=add(dd.at(-1),1);S.cfg.corte=corteImportado||corteDaAnterior(dd);S.hist={};
     S.emps=imported.people.map((p,i)=>{S.hist[p.name]={g:p.g,c:p.c};const freq={};
      p.c.forEach(v=>{if(v&&!isNaN(v))freq[v]=(freq[v]||0)+1});const usual=Object.entries(freq).sort((a,b)=>b[1]-a[1])[0];
      const t=usual&&usual[1]*2>p.c.filter(v=>!v||v==='I'||!isNaN(v)).length?fm(usual[0]*60):imported.entradas?.[p.name]||S.cfg.time[p.g][0];
      return{id:'p'+i,name:p.name,g:p.g,hs:[{g:p.g,t}],start:ini,end:null}});S.n=S.emps.length+1;
-    S.aus=[];const ferias=feriasDoHistorico();
-    refazerPeriodos();if(S.cfg.off!==2&&P1>=VIRADA_42){S.cfg.off=2;refazerPeriodos()}
-    save();tab='Escala';msg=ferias;comeco='';limparFoto();render();setTimeout(tourNaPrimeiraVez,0)};
+    let aviso;
+    if(uso==='vigente'){aviso=usarVigente(dd,imported.people,hojeLocal());view='grade'}
+    else{S.aus=[];aviso=feriasDoHistorico();
+     refazerPeriodos();if(S.cfg.off!==2&&P1>=VIRADA_42){S.cfg.off=2;refazerPeriodos()}}
+    save();tab='Escala';msg=aviso;comeco='';limparFoto();render();setTimeout(tourNaPrimeiraVez,0)};
   S.emps.length?modal('<p>A equipe e a escala atuais serão substituídas pelas que você importou.</p>',usar):usar()}
  else if(x.act==='reset')modal('<p>Apagar a equipe, a escala e os acessos dos colaboradores?</p>',()=>{cortarTodos();month=0;S=vazio();periodo();[P0,P1]=bounds(0);day=P0;imported=csv=null;limparFoto();comeco='';save();render()});
 });
@@ -433,9 +490,10 @@ document.addEventListener('change',ev=>{
  else if(t.id==='day'){day=t.value;render()}
  else if(t.id==='made'){S.made=t.value;save()}else if(t.id==='rel'){S.released=t.value;save()}
  else if('corteImp'in x){corteImportado=+t.value;render()}
+ else if('uso'in x){usoImportado=t.value;render()}
  else if(t.id==='file'&&t.files[0])t.files[0].text().then(s=>{csv=s;imported=null;render()});
  else if('corte'in x){const v=+t.value,[a,b]=periodos(S.old[1],v,0);let sim=false;
-  modal(`<h2>Mudar o mês da escala?</h2><p>A próxima escala passa a ir de <b>${br(a)}</b> a <b>${br(b)}</b>. Os ajustes feitos à mão são refeitos, e a equipe só vê a mudança quando você liberar de novo.</p>`,()=>{sim=true;S.cfg.corte=v;refazerPeriodos();save()});
+  modal(`<h2>Mudar o mês da escala?</h2><p>A próxima escala passa a ir de <b>${br(a)}</b> a <b>${br(b)}</b>. ${S.importada?'<b class="bad">A escala que você importou será substituída.</b> ':''}Os ajustes feitos à mão são refeitos, e a equipe só vê a mudança quando você liberar de novo.</p>`,()=>{sim=true;S.cfg.corte=v;refazerPeriodos();save()});
   $('#dlg').addEventListener('close',()=>{if(!sim)t.value=String(corte());else render()},{once:true})}
  else if(x.min){S.cfg.min[x.min]=Math.max(0,+t.value);save()}
  else if('max'in x){S.cfg.max=Math.min(6,Math.max(1,+t.value));save()}
