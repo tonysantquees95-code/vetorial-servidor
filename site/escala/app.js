@@ -250,7 +250,7 @@ function vEscala(){
  <p class="mut">${S.pub?`Liberada por ${esc(S.pub.released)} · feita por ${esc(S.pub.made)}${S.pub.stale?' · <b class="warn">há alterações ainda não liberadas</b>':''}`:'Ainda não liberada.'}</p></div>`;
 }
 function vEquipe(){
- return`<div class="card"><h2>Equipe</h2><div class="list">${S.emps.map(e=>`<div><span><b>${esc(e.name)}</b><br><span class="mut">${hsDe(e).map(h=>SN[h.g]+' '+faixaDe(h.t,h.g)).join(' ou ')} · ${!e.start?'início a definir':e.end?'desligado a partir de '+br(e.end):'desde '+br(e.start)}${e.train?' · treino até '+br(e.train.until):''}${AC[e.id]?' · login: '+esc(AC[e.id].login)+(AC[e.id].provisoria?' (ainda não entrou)':''):''}</span></span><span class="row">${!e.start?`<button data-start="${e.id}">Definir início</button>`:''}${!e.end?`<button data-edit="${e.id}">Editar</button><button data-access="${e.id}">${AC[e.id]?'Redefinir senha':'Criar acesso'}</button><button data-fire="${e.id}">Desligar</button>`:''}</span></div>`).join('')}</div>
+ return`<div class="card"><h2>Equipe</h2><div class="list">${S.emps.map(e=>`<div><span><b>${esc(e.name)}</b><br><span class="mut">${hsDe(e).map(h=>SN[h.g]+' '+faixaDe(h.t,h.g,h.f)).join(' ou ')} · ${!e.start?'início a definir':e.end?'desligado a partir de '+br(e.end):'desde '+br(e.start)}${e.train?' · treino até '+br(e.train.until):''}${AC[e.id]?' · login: '+esc(AC[e.id].login)+(AC[e.id].provisoria?' (ainda não entrou)':''):''}</span></span><span class="row">${!e.start?`<button data-start="${e.id}">Definir início</button>`:''}${!e.end?`<button data-edit="${e.id}">Editar</button><button data-access="${e.id}">${AC[e.id]?'Redefinir senha':'Criar acesso'}</button><button data-fire="${e.id}">Desligar</button>`:''}</span></div>`).join('')}</div>
  <div class="row"><button class="pri" data-start="new">Adicionar funcionário</button><button data-act="tour">Fazer o tour de configuração</button></div></div>${msg?`<p class="warn">${esc(msg)}</p>`:''}${vDomingos()}`;
 }
 /* entrada e saída digitadas viram [entrada, duração em minutos] */
@@ -280,7 +280,7 @@ function vComeco(){
  const R=S.rascunho??=[],[ini,fim]=primeira(),erro=erroDoPeriodo(ini,fim);
  return voltar+`<div class="card"><h2>Quando começa e termina a escala</h2><div class="row"><label>Começa em<input type="date" data-inicio value="${ini}"></label><label>Termina em<input type="date" data-fim value="${fim}"></label></div>${erro?`<p class="bad">${erro}</p>`:`<p class="mut">A seguinte vai de ${br(periodos(add(ini,-1),diaDeCorte(add(fim,1)),1)[0])} a ${br(periodos(add(ini,-1),diaDeCorte(add(fim,1)),1)[1])}, e assim por diante.</p>`}</div>
  <div class="card"><h2>Funcionários e horários</h2><form id="f-novo" class="row">${'<label>Nome<input name="name" required maxlength="40" autocomplete="off"></label>'}${camposDeTurno('M',S.cfg.time.M[0])}<button>Adicionar</button></form>
- <p class="mut">A saída é calculada sozinha. Quem faz mais de um horário: depois, em Equipe › Editar.</p>
+ <p class="mut">A saída é calculada sozinha. Para mudar a saída ou ter mais de um horário: depois, em Equipe › Editar.</p>
  <div class="list">${R.map((p,i)=>`<div><span><b>${esc(p.name)}</b><br><span class="mut">${SN[p.g]} · entra ${esc(horaDoRascunho(p))}</span></span><button data-tirar="${i}">Tirar</button></div>`).join('')||'<p class="mut">Ninguém ainda.</p>'}</div>
  <div class="row"><button class="pri" data-act="criar" ${R.length&&!erro?'':'disabled'}>Gerar a primeira escala</button></div></div>`;
 }
@@ -311,7 +311,7 @@ function vRegras(){
  const lei=jornadaDaLei(P0),tempo=q=>S.cfg.jornada?.[q]?emHoras(S.cfg.jornada[q]):'';
  return`<div class="card"><h2>Regras da sua equipe</h2><p class="mut">Ajuste ao seu local de trabalho. A escala só muda se você tocar em Gerar de novo.</p>
  <div class="row"><label>O mês da escala vai<select data-corte>${opcoesDeCorte(corte())}</select></label>${P1>=VIRADA_42?'':`<label>Escala<select data-off>${opts({1:'6x1 (1 folga por semana)',2:'5x2 (2 folgas por semana)'},String(S.cfg.off))}</select></label>`}<label>Máx. dias seguidos<input type="number" min="1" max="6" data-max value="${S.cfg.max}"></label><label>Descanso entre turnos (horas)<input type="number" min="8" max="24" data-rest value="${S.cfg.rest}"></label></div></div>
- <div class="card"><h2>Jornada</h2><p class="mut">${lei?`5x2 automática (EC 141/2026): ${P0>=VIRADA_40?'40':'42'}h por semana, com 1h de intervalo. `:''}Você informa só a entrada. Confirme com o RH; se a empresa dividir as horas de outro jeito, digite o tempo no local (horas:minutos). Em branco = automático.</p>
+ <div class="card"><h2>Jornada</h2><p class="mut">${lei?`5x2 automática (EC 141/2026): ${P0>=VIRADA_40?'40':'42'}h por semana, com 1h de intervalo. `:''}Você informa a entrada e a saída é calculada; dá para mudar a saída em Equipe › Editar ou tocando no dia. Confirme com o RH; se a empresa dividir as horas de outro jeito, digite o tempo no local (horas:minutos). Em branco = automático.</p>
  <div class="row">${[['dia','De dia'],['noite','À noite (entrada a partir das 21h)']].map(([q,t])=>`<label>${t}<input data-jornada="${q}" inputmode="numeric" maxlength="5" placeholder="${emHoras(duracao(q==='dia'?'07:00':'23:00'))}" value="${tempo(q)}"></label>`).join('')}</div></div>
  <div class="card" id="regra-domingo"><h2>O domingo de folga conta como?</h2><div class="escolha" role="group">${[[true,'Folga a mais'],[false,'Uma das folgas da semana']].map(([v,t])=>`<button data-domextra="${v?1:0}" aria-pressed="${domingoExtra()===v}">${t}</button>`).join('')}</div><p class="mut">${domingoExtra()?`Na semana do domingo de folga a pessoa tem ${S.cfg.off+1} folgas.`:`Toda semana tem ${S.cfg.off} folga(s), com ou sem o domingo.`}</p></div>
  ${Object.keys(SN).map(g=>`<div class="card"><h2>${SN[g]}</h2><div class="row"><label>Entrada<input type="time" data-time="${g}" value="${S.cfg.time[g][0]}"></label><span class="mut">sai ${fm(hm(S.cfg.time[g][0])+duracao(S.cfg.time[g][0],P0,g))}</span>${g==='I'?'':`<label>Mínimo de pessoas<input type="number" min="0" max="9" data-min="${g}" value="${S.cfg.min[g]}"></label>`}</div></div>`).join('')}
@@ -320,9 +320,9 @@ function vRegras(){
 const SITUACAO={W:'Trabalha',X:'Folga',FA:'Falta',AT:'Atestado',FE:'Férias',FN:'Folga de Natal',FAN:'Folga de Ano Novo',FF:'Folga feriado',AB:'Abono',JE:'Justiça Eleitoral',CB:'Compensa banco'};
 const quantos=(g,d)=>S.emps.filter(x=>{const c=S.plan[x.id]?.[d];return c&&active(x,d)&&!training(x,d)&&!isOff(c)&&turnoDe(x,c)===g}).length;
 /* monta a casa guardando só o que é diferente do normal da pessoa */
-function casa(e,cod,g,h,x,man){
+function casa(e,cod,g,h,x,man,f){
  if(cod!=='W')return{c:cod,man};
- const c={c:'W',man};if(g!==e.g)c.s=g;if(h&&h!==entrada(e,g))c.h=h;if(x)c.x=x;return c;
+ const c={c:'W',man};if(g!==e.g)c.s=g;if(h&&h!==entrada(e,g))c.h=h;if(x)c.x=x;if(f)c.f=f;return c;
 }
 const mudou=()=>{dropLater();S.changed=[];if(S.pub)S.pub.stale=true;save()};
 /* o que a troca quebraria: null = descanso insuficiente; número = dias seguidos que a pessoa faria */

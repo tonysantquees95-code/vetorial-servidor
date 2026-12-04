@@ -17,12 +17,19 @@ const turnoDaHora=t=>{const h=hm(t)/60;return h>=4&&h<9?'M':h>=9&&h<13?'I':h>=13
 const hsDe=e=>e.hs?.length?e.hs:[{g:e.g,t:S.cfg.time[e.g][0]}];
 const entrada=(e,s=e.g)=>hsDe(e).find(h=>h.g===s)?.t||S.cfg.time[s][0];
 const pode=(e,g)=>hsDe(e).some(h=>h.g===g);
-/* horário que vale no dia: o digitado ou o da pessoa naquele turno, mais a hora extra */
+/* saída: calculada sozinha, ou a que o coordenador digitou (no cadastro da pessoa ou só naquele dia) */
+const ate=(t,f)=>(hm(f)-hm(t)+1440)%1440;
+const saidaFixa=(e,g,t)=>hsDe(e).find(h=>h.g===g&&h.t===t)?.f||'';
+function duracaoDe(e,g,t,x=0,ref=P0){
+ const f=saidaFixa(e,g,t);
+ return(f?ate(t,f):duracao(t,ref,g))+x;
+}
+/* horário que vale no dia: o digitado ou o da pessoa naquele turno, mais a hora extra; a saída do dia vale sobre tudo */
 function horario(e,c,ref=P0){
  const g=c?.s||e.g,t=c?.h||entrada(e,g);
- return[t,duracao(t,ref,g)+(c?.x||0)];
+ return[t,c?.f?ate(t,c.f):duracaoDe(e,g,t,c?.x||0,ref)];
 }
-const faixaDe=(t,g)=>faixa([t,duracao(t,P0,g)]);
+const faixaDe=(t,g,f)=>faixa([t,f?ate(t,f):duracao(t,P0,g)]);
 
 /* ---------- ausências: valem por data, mesmo passando de uma escala para a outra ---------- */
 const TIPOS_DE_AUSENCIA=['X','FA','AT','FE','FN','FAN','FF','AB','JE','CB'];
@@ -173,18 +180,24 @@ function normalizar(){
 
 /* ---------- Equipe: até 3 horários por pessoa ---------- */
 function camposDeHorarios(hs){
- return[0,1,2].map(i=>{const h=hs[i];return`<div class="horario"><label>${i?`Horário ${i+1} (opcional)`:'Horário de sempre'}<select name="g${i}">${opts(i?{'':'Não tem',...SN}:SN,h?.g??'')}</select></label><label>Entrada<input type="time" name="t${i}" value="${h?.t||''}"></label><span class="mut" data-sai="${i}"></span></div>`}).join('');
+ return[0,1,2].map(i=>{const h=hs[i];return`<div class="horario"><label>${i?`Horário ${i+1} (opcional)`:'Horário de sempre'}<select name="g${i}">${opts(i?{'':'Não tem',...SN}:SN,h?.g??'')}</select></label><label>Entrada<input type="time" name="t${i}" value="${h?.t||''}"></label><label>Saída<input type="time" name="f${i}" value="${h?.f||''}"${h?.f?' data-manual="1"':''}></label><span class="mut" data-sai="${i}"></span></div>`}).join('');
 }
 function ligarHorarios(f){
- const ver=i=>{const g=f.elements['g'+i].value,t=f.elements['t'+i].value;f.querySelector(`[data-sai="${i}"]`).textContent=g&&t?'sai '+fm(hm(t)+duracao(t,P0,g)):''};
+ const ver=i=>{const g=f.elements['g'+i].value,t=f.elements['t'+i].value,s=f.elements['f'+i];
+  const auto=g&&t?fm(hm(t)+duracao(t,P0,g)):'';
+  if(!s.dataset.manual)s.value=auto;
+  f.querySelector(`[data-sai="${i}"]`).textContent=!auto?'':s.dataset.manual&&s.value!==auto?`Saída ajustada por você (a calculada é ${auto})`:'Saída calculada. Toque para mudar.'};
  for(const i of[0,1,2]){
-  f.elements['g'+i].onchange=ev=>{f.elements['t'+i].value=ev.target.value?S.cfg.time[ev.target.value][0]:'';ver(i)};
-  f.elements['t'+i].oninput=()=>ver(i);ver(i);
+  const s=f.elements['f'+i];
+  f.elements['g'+i].onchange=ev=>{f.elements['t'+i].value=ev.target.value?S.cfg.time[ev.target.value][0]:'';delete s.dataset.manual;ver(i)};
+  f.elements['t'+i].oninput=()=>ver(i);
+  s.oninput=()=>{if(s.value)s.dataset.manual='1';else delete s.dataset.manual;ver(i)};
+  s.onblur=()=>ver(i);ver(i);
  }
 }
 function lerHorarios(f){
  const hs=[];
- for(const i of[0,1,2]){const g=f.get('g'+i),t=f.get('t'+i)||(g&&S.cfg.time[g][0]);if(g&&!hs.some(h=>h.g===g&&h.t===t))hs.push({g,t})}
+ for(const i of[0,1,2]){const g=f.get('g'+i),t=f.get('t'+i)||(g&&S.cfg.time[g][0]);if(g&&!hs.some(h=>h.g===g&&h.t===t)){const s=f.get('f'+i);hs.push(s&&s!==t&&s!==fm(hm(t)+duracao(t,P0,g))?{g,t,f:s}:{g,t})}}
  return hs;
 }
 function personForm(id){
@@ -200,7 +213,7 @@ function personForm(id){
 }
 function editarPessoa(id){
  const e=S.emps.find(x=>x.id===id);
- modal(`<h2>Editar ${esc(e.name)}</h2><div class="row"><label>Nome<input name="name" required maxlength="40" value="${esc(e.name)}"></label></div>${camposDeHorarios(hsDe(e))}<div class="row">${campoDeDomingo(e)}</div><p class="mut">A escala só usa estes horários. A saída é calculada sozinha. Ajustes feitos em um dia específico continuam.</p>`,f=>{
+ modal(`<h2>Editar ${esc(e.name)}</h2><div class="row"><label>Nome<input name="name" required maxlength="40" value="${esc(e.name)}"></label></div>${camposDeHorarios(hsDe(e))}<div class="row">${campoDeDomingo(e)}</div><p class="mut">A escala só usa estes horários. A saída é calculada sozinha, mas você pode mudar. Ajustes feitos em um dia específico continuam.</p>`,f=>{
   const name=f.get('name').trim(),hs=lerHorarios(f);
   if(!name||nomeRepetido(name,id)){alertBox('Já existe alguém com esse nome. Use nome e sobrenome.');return false}
   if(name!==e.name&&S.hist[e.name]){S.hist[name]=S.hist[e.name];delete S.hist[e.name]}
@@ -254,25 +267,36 @@ function cellModal(id,d){
  <div data-trab><p class="mut">Horário de entrada</p>${escolhas('hh',[...meus,['outro','Outro horário']],escolhido)}
   <div class="row" data-outro><label>Turno<select name="g">${opts(SN,g)}</select></label><label>Entrada<input type="time" name="de" value="${t}"></label></div>
   <p class="mut">Hora extra</p>${escolhas('x',[['0','Sem extra'],['30','+30 min'],['60','+1 hora'],['120','+2 horas']],String(c.x||0))}
+  <div class="row"><label>Horário de saída<input type="time" name="fim" value="${trabalha?fm(hm(t)+horario(e,c)[1]):''}"></label><button type="button" data-auto>Usar a calculada</button></div>
   <p><b data-saida></b></p></div>
  <div class="row"><label data-ate>Até o dia<input type="date" name="ate" min="${d}" value="${a&&a.ate>d?a.ate:d}"></label><label>Motivo (opcional)<input name="m" maxlength="60" placeholder="ex.: trocou o horário"></label></div>
  <details><summary>Trocar de lugar com outra pessoa</summary><label>Trocar com<select name="com">${opts({'':'ninguém',...Object.fromEntries(outros.map(x=>[x.id,`${x.name} (${resumo(x,S.plan[x.id][d])})`]))},'')}</select></label></details>`,f=>{
   const cod=f.get('c'),m=f.get('m').trim(),com=f.get('com');
   if(com){const o=outros.find(x=>x.id===com),a=S.plan[id][d],b=S.plan[com][d];
-   const leva=(quem,dono,y)=>isOff(y)?{c:y.c,man:m||'trocou com '+dono.name}:casa(quem,'W',turnoDe(dono,y),horario(dono,y)[0],y.x,m||'trocou com '+dono.name);
+   const leva=(quem,dono,y)=>{const man=m||'trocou com '+dono.name;if(isOff(y))return{c:y.c,man};
+    const g=turnoDe(dono,y),[t,du]=horario(dono,y),fixa=y.f||saidaFixa(dono,g,t);
+    return casa(quem,'W',g,t,fixa?0:y.x,man,fixa?fm(hm(t)+du):'')};
    recortar(id,d,d);recortar(com,d,d);S.plan[id][d]=leva(e,o,b);S.plan[com][d]=leva(o,e,a);mudou();render();return}
   if(cod!=='W'){const ate=f.get('ate')>d?f.get('ate'):d;
    if(ate>add(d,120)){alertBox('Marque no máximo 120 dias de uma vez.');return false}
    const faltas=marcar([id],cod,d,ate,m);setTimeout(()=>depoisDeMarcar([id],faltas),0);return}
   const[g2,t2]=f.get('hh')==='outro'?[f.get('g'),f.get('de')||entrada(e,f.get('g'))]:f.get('hh').split('|');
-  recortar(id,d,d);S.plan[id][d]=casa(e,'W',g2,t2,+f.get('x'),m||'ajuste');mudou();render()});
+  const x=+f.get('x'),fim=f.get('fim'),digitada=manual&&fim&&fim!==t2&&fim!==fm(hm(t2)+duracaoDe(e,g2,t2,x));
+  recortar(id,d,d);S.plan[id][d]=casa(e,'W',g2,t2,digitada?0:x,m||'ajuste',digitada?fim:'');mudou();render()});
  const f=$('#dlg form');
+ let manual=!!c.f;
  const ver=()=>{
   const d2=new FormData(f),trab=d2.get('c')==='W',outro=d2.get('hh')==='outro';
   f.querySelector('[data-trab]').hidden=!trab;f.querySelector('[data-ate]').hidden=trab;f.querySelector('[data-outro]').hidden=!outro;
   const[g2,t2]=outro?[d2.get('g'),d2.get('de')]:d2.get('hh').split('|');
-  f.querySelector('[data-saida]').textContent=t2?`Entra ${t2} · sai ${fm(hm(t2)+duracao(t2,P0,g2)+ +d2.get('x'))}`:'';
+  const auto=t2?fm(hm(t2)+duracaoDe(e,g2,t2,+d2.get('x'))):'';
+  if(!manual)f.elements.fim.value=auto;
+  const fim=f.elements.fim.value||auto,ajustada=manual&&fim!==auto;
+  f.querySelector('[data-auto]').hidden=!ajustada;
+  f.querySelector('[data-saida]').textContent=t2?`Entra ${t2} · sai ${fim} · ${emHoras(ate(t2,fim))} no local${ajustada?' · saída ajustada por você':''}`:'';
  };
- f.addEventListener('change',ev=>{if(ev.target.name==='c'&&ev.target.value!=='W')f.elements.ate.value=fimSugerido(ev.target.value,d);ver()});
- f.addEventListener('input',ver);ver();
+ f.querySelector('[data-auto]').onclick=()=>{manual=false;ver()};
+ /* digitou a saída: vale a dele; trocou o horário ou a hora extra: volta a calcular */
+ f.addEventListener('change',ev=>{const n=ev.target.name;if(n==='c'&&ev.target.value!=='W')f.elements.ate.value=fimSugerido(ev.target.value,d);if(n==='hh'||n==='x')manual=false;ver()});
+ f.addEventListener('input',ev=>{const n=ev.target.name;if(n==='fim')manual=!!ev.target.value;if(n==='hh'||n==='x')manual=false;ver()});ver();
 }

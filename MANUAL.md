@@ -26,6 +26,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 | Data | O que mudou | Onde |
 | --- | --- | --- |
 | 2026-12-04 | Site não promete mais resposta automática no WhatsApp (volta só com a API oficial) | `site/index.html`, `conta.html`, `aprender.html` |
+| 2026-12-04 | Escala: o coordenador pode mudar o horário de saída (no cadastro da pessoa ou só em um dia) | site/escala/ajustes.js |
 | 2026-12-04 | Aetheris: Painel Dev, atalhos de download e chave de assinatura liberada para o repositório dele | atualizacao.js, atalhos.js, dev/github.js, ci/assinatura.js |
 | 2026-12-04 | Painel Dev: falha do Dependabot não marca mais o app como "Build falhou" nem gera aviso | `servidor/src/dev/github.js` (`ehDoDependabot`) |
 | 2026-12-04 | Escala: botão Sugerir ajustes na aba Alertas (aplica só o que for aprovado, com desfazer) | `site/escala/sugerir.js` |

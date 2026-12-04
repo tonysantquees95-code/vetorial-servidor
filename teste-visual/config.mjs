@@ -617,7 +617,7 @@ export default {
       // Ana ganha um segundo horário (tarde); a saída é calculada sozinha
       await p.locator("[data-edit]").first().click();
       await p.fill("#dlg [name=t0]", "08:00"); await p.selectOption("#dlg [name=g1]", "T");
-      if (!(await p.locator('#dlg [data-sai="0"]').innerText()).includes("17:24")) throw new Error("a saída de 08:00 deveria ser 17:24 (42h em 5x2)");
+      if ((await p.locator("#dlg [name=f0]").inputValue()) !== "17:24") throw new Error("a saída de 08:00 deveria ser 17:24 (42h em 5x2)");
       await p.locator("#dlg button.pri").click();
       if (!(await p.getByText("Manhã 08:00–17:24 ou Tarde 15:00–00:24").count())) throw new Error("os horários da pessoa não mudaram");
       await p.locator('nav [data-tab="Escala"]').click();
@@ -665,6 +665,16 @@ export default {
       await p.locator('[data-view="grade"]').click();
       await p.locator("#app [data-cell]").first().click();
       await p.locator('#dlg [name=c][value="W"]').check();
+      await p.locator("#dlg [name=fim]").fill("13:30");
+      if (!(await p.getByText("saída ajustada por você").isVisible())) throw new Error("a saída digitada não valeu");
+      await p.locator("#dlg [data-auto]").scrollIntoViewIfNeeded();
+    }],
+    ["escala-saida-da-pessoa", "escala/", async (p) => {
+      await escalaComoCoordenador(p);
+      await p.locator('[data-tab="Equipe"]').first().click();
+      await p.locator("#app [data-edit]").first().click();
+      await p.locator("#dlg [name=f0]").fill("14:00");
+      if (!(await p.getByText("Saída ajustada por você").isVisible())) throw new Error("a saída da pessoa não foi marcada como ajustada");
     }],
     // escala guardada na versão anterior: refeita, com as férias continuando e ninguém em turno que não é dele
     ["escala-versao-antiga", "escala/", async (p) => {
