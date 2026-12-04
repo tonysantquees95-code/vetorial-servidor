@@ -37,6 +37,7 @@ a{color:inherit}[hidden]{display:none!important}.entrada{max-width:420px;margin:
 .escolha{display:flex;flex-wrap:wrap;gap:8px}.escolha button{min-height:44px}.escolha button[aria-pressed=true]{background:var(--ac);color:var(--act);border-color:var(--ac);font-weight:700}.escolha button[aria-pressed=true]::before{content:"✓ "}
 #tour{position:fixed;left:0;right:0;bottom:0;z-index:5;max-width:560px;margin:0 auto;background:var(--card);border:2px solid var(--ac);border-bottom:0;border-radius:18px 18px 0 0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px #0004;max-height:50vh;overflow:auto}#tour h2{margin:4px 0}#tour p{margin:4px 0}#tour .row{margin:8px 0 0;justify-content:flex-end}#tour button{min-height:44px;padding:8px 12px}#tour .passos{display:flex;gap:6px}#tour .passos span{flex:1;text-align:center;border-radius:99px;border:1px solid var(--ln);font-size:12px;padding:2px}#tour .passos .on{border-color:var(--ac);border-width:2px;font-weight:700}#tour .passos .ok{background:var(--ac);color:var(--act)}
 .alvo{outline:3px solid var(--ac);outline-offset:3px;border-radius:12px;scroll-margin:12px}
+.sugestao label.opcao{margin:0}.sugestao{flex-direction:column;align-items:stretch!important}.sugestao select{width:100%}details li{font-size:13px}#sugestoes summary{padding:12px 0;cursor:pointer}
 .entrada .col{margin-top:10px}label.opcao{flex-direction:row;align-items:center;gap:10px;font-size:15px;color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:10px;margin:8px 0}label.opcao:has(:checked){border-color:var(--ac);border-width:2px;font-weight:600}
 .botao{display:block;text-align:center;text-decoration:none;background:var(--ac);color:var(--act);border-radius:12px;padding:11px;font-weight:700}dialog p>button{width:100%}
 .previa{width:100%;border:1px solid var(--ln);border-radius:8px;margin-bottom:8px}dialog label{margin-top:8px}.exportar{display:flex;flex-direction:column;gap:8px;margin:12px 0}.exportar button{min-height:44px}
@@ -53,5 +54,6 @@ header>div{min-width:0}.topo{display:flex;flex-wrap:wrap;gap:6px;justify-content
 <script src="foto.js"></script>
 <script src="imprimir.js"></script>
 <script src="tour.js"></script>
+<script src="sugerir.js"></script>
 <script src="conta.js"></script>
 </body></html>

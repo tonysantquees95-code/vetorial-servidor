@@ -303,7 +303,7 @@ function criarEquipe(){
 }
 function vAlertas(){
  const al=alerts(),pend=S.emps.filter(e=>!e.start);
- return`<div class="card"><h2>Problemas e avisos</h2><ul>${al.map(a=>`<li class="${a.bad?'bad':'warn'}">${a.bad?'Problema':'Aviso'} · ${esc(a.t)}</li>`).join('')||'<li>Nenhum.</li>'}</ul></div>
+ return`${vSugestoes(al.some(a=>a.bad))}<div class="card"><h2>Problemas e avisos</h2><ul>${al.map(a=>`<li class="${a.bad?'bad':'warn'}">${a.bad?'Problema':'Aviso'} · ${esc(a.t)}</li>`).join('')||'<li>Nenhum.</li>'}</ul></div>
  <div class="card"><h2>Dicas</h2><ul>${pend.length?`<li>${pend.length} contratação(ões) sem data de início: ainda não entram na escala.</li>`:''}<li>Um turno com 2 pessoas fica com 1 durante cada intervalo de 1h. Combinem os horários de intervalo.</li><li>Horários, folgas e mínimos são definidos na aba Regras. Confirme com o RH.</li></ul><p class="mut">Dicas por regra; o DeepSeek entra na próxima etapa.</p></div>
 `;
 }
@@ -387,6 +387,10 @@ document.addEventListener('click',ev=>{
  else if(x.dom)mudarDomingo(...x.dom.split('|'));
  else if(x.domextra){S.cfg.domExtra=x.domextra==='1';mudou();render()}
  else if(x.act==='tour')tour();
+ else if(x.act==='sugerir')procurarAjustes();
+ else if(x.act==='aplicar')aplicarSugestoes();
+ else if(x.act==='desfazer')desfazerSugestoes();
+ else if(x.act==='fechar-sugestoes'){proposta=null;render()}
  else if(x.tiraus)removerAusencia(+x.tiraus);
  else if(x.act==='ausencia')ausencia();
  else if(x.act==='exportar')exportar();

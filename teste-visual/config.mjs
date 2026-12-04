@@ -718,6 +718,26 @@ export default {
       await p.locator("#tour").waitFor();
       await p.screenshot({ path: "/tmp/tour2.png" });
     }],
+    ["escala-sugerir-ajustes", "escala/", async (p) => {
+      await escalaComoCoordenador(p);
+      await p.locator('[data-view="grade"]').click();
+      // tira o domingo de folga de uma pessoa para ter o que corrigir
+      await p.evaluate(() => { for (const d of Object.keys(S.plan.p1)) if (dow(d) === 0) S.plan.p1[d] = { c: "W" }; render(); });
+      await p.locator('nav [data-tab="Alertas"]').click();
+      const antes = await p.evaluate(() => JSON.stringify(S.plan));
+      await p.locator('[data-act="sugerir"]').click();
+      await p.locator("#sugestoes").waitFor();
+      if (!(await p.locator("#sugestoes [data-marca]").count())) throw new Error("deveria haver sugestões");
+      if ((await p.evaluate(() => JSON.stringify(S.plan))) !== antes) throw new Error("nada pode mudar antes de aplicar");
+      await p.screenshot({ path: "/tmp/sugestoes.png" });
+      await p.locator('[data-act="aplicar"]').click();
+      await p.getByText("ajuste(s) aplicado(s)").waitFor();
+      if ((await p.evaluate(() => JSON.stringify(S.plan))) === antes) throw new Error("as sugestões não foram aplicadas");
+      await p.locator('[data-act="desfazer"]').click();
+      if ((await p.evaluate(() => JSON.stringify(S.plan))) !== antes) throw new Error("desfazer não voltou");
+      await p.locator('[data-act="sugerir"]').click();
+      await p.locator("#sugestoes").waitFor();
+    }],
     ["escala-acesso-do-colaborador", "escala/", async (p) => {
       await escalaComoCoordenador(p);
       await p.route("**/escala-api/acessos", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ login: "bruno", senha: "k7m2qd" }) }));

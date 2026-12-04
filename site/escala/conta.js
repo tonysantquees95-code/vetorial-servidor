@@ -195,7 +195,7 @@ async function sair(){
  if(MODO==='coord'){clearTimeout(espera);await enviar();if((pendente||enviando)&&!confirm('Há alterações que ainda não foram salvas. Sair mesmo assim?'))return;
   await coord('/id/sair',{metodo:'POST'}).catch(()=>{});guardar(K.coord,'');pendente=false;papel='coord'}
  else{await colab('/escala-api/sair',{metodo:'POST'}).catch(()=>{});guardar(K.colab,'');papel='colab'}
- AC={};CONTA=null;S=null;erroTela='';fecharTour();$('#dlg').close();telaEntrada();
+ AC={};CONTA=null;S=null;erroTela='';fecharTour();proposta=desfazerAjuste=null;$('#dlg').close();telaEntrada();
 }
 document.addEventListener('submit',async ev=>{
  const t=ev.target;if(t.id!=='f-entrar'&&t.id!=='f-senha')return;
