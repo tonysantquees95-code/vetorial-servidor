@@ -6,7 +6,7 @@ export const VORTEX_BAIXAR = "https://github.com/tonysantquees95-code/Vortex/rel
 export const VINDEX_BAIXAR = "https://github.com/tonysantquees95-code/Vindex-/releases/latest/download";
 
 export function ehAtalho(caminho) {
-  return /^\/(venus|vindex|vortex)(\/(android|windows|web))?$|^\/venus\/mac$|^\/paineldev(\/(android|windows))?$|^\/(voxix|velox|vyntem)(\/(android|windows))?$|^\/(drive|vspace|vetogoshi)(\/android)?$|^\/vexperyon\/(android|windows)$|^\/vindex\/linux$|^\/deepnux(\/(windows|linux))?$/i.test(caminho.toLowerCase());
+  return /^\/(venus|vindex|vortex)(\/(android|windows|web))?$|^\/venus\/mac$|^\/paineldev(\/(android|windows))?$|^\/(voxix|velox|vyntem)(\/(android|windows))?$|^\/(drive|vspace|vetogoshi|aetheris)(\/android)?$|^\/vexperyon\/(android|windows)$|^\/vindex\/linux$|^\/deepnux(\/(windows|linux))?$/i.test(caminho.toLowerCase());
 }
 
 const pagina = (origem) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Valeny AI · Vetorial Tech</title>
@@ -33,6 +33,7 @@ const APPS_COM_PAGINA = {
   velox: { nome: "Vixial", frase: "Busca e central gamer. Baixe o app:", cor: "#19e3ff", botoes: [["android", "Baixar para Android"], ["windows", "Baixar para Windows"]] },
   vyntem: { nome: "Vyntenial", frase: "Finanças com inteligência artificial. Baixe o app:", cor: "#22E3C4", botoes: [["android", "Baixar para Android"], ["windows", "Baixar para Windows"]] },
   vspace: { nome: "V-Space", frase: "O launcher da suíte Vetorial. Sua tela inicial, do seu jeito. Baixe o app:", cor: "#22d3ee", botoes: [["android", "Baixar para Android"]] },
+  aetheris: { nome: "Aetheris", frase: "RPG 3D de exploração e captura de criaturas. Em testes. Baixe o app:", cor: "#1f9e94", botoes: [["android", "Baixar para Android"]] },
   vetogoshi: { nome: "Vetogoshi", frase: "Seu bichinho virtual com minijogos. Baixe o app:", cor: "#e879f9", botoes: [["android", "Baixar para Android"]] },
   drive: { nome: "Vetorial Drive", frase: "Seus arquivos na nuvem da Vetorial Tech. Baixe o app:", cor: "#7c3aed", botoes: [["android", "Baixar para Android"]] },
 };
@@ -56,9 +57,9 @@ export function responderAtalho(url, caminho) {
   if (c === "/vortex" || c === "/vortex/web") return new Response(paginaVortex(origem), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
   if (c === "/vindex") return new Response(paginaVindex(origem), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
   if (c === "/voxix" || c === "/voxix/android" || c === "/voxix/windows") return Response.redirect(`${origem}/voxix.html`, 302); // ainda não liberado: vai para a página "em breve"
-  const m = /^\/(voxix|velox|vyntem|drive|vspace|vetogoshi|vexperyon|paineldev)\/(android|windows)$/.exec(c);
+  const m = /^\/(voxix|velox|vyntem|drive|vspace|vetogoshi|aetheris|vexperyon|paineldev)\/(android|windows)$/.exec(c);
   if (m) return Response.redirect(`${origem}/atualizacao?app=${m[1] === "drive" ? "drive" : m[1]}-${m[2]}&baixar=1`, 302);
-  if (c === "/voxix" || c === "/velox" || c === "/vyntem" || c === "/drive" || c === "/vspace" || c === "/vetogoshi" || c === "/deepnux") return new Response(paginaDoApp(origem, c.slice(1)), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
+  if (c === "/voxix" || c === "/velox" || c === "/vyntem" || c === "/drive" || c === "/vspace" || c === "/vetogoshi" || c === "/aetheris" || c === "/deepnux") return new Response(paginaDoApp(origem, c.slice(1)), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
   if (c === "/venus/web") return Response.redirect(`${origem}/app/`, 302);
   if (c === "/paineldev") return Response.redirect(PAINEL_DEV, 302);
   if (c === "/venus") return new Response(pagina(origem), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
