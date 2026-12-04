@@ -4,7 +4,7 @@ import { ErroLoja, comPrivilegios } from "../loja/lojas.js";
 import { contaComAcesso, MSG_SEM_ACESSO } from "./acesso.js";
 import { emitirSelo, chavePublicaDoSelo } from "./selo.js";
 import { canaisDisponiveis } from "./envio.js";
-import { ErroId, conferirRecuperacao, definirRecuperacao, estadoDaRecuperacao, apagarPropriaConta, perguntaSecreta, recuperarPorSegredo, cadastrar, confirmarRecuperacao, existeConta, pedirRecuperacao, salvarTelefone, perfilPublico, salvarPerfil, tokenDeApp, encerrarSessao, entrar, gravarSync, lerSync, listarDispositivos, reativar, removerDispositivo, renovarToken, tokenDoPedido, validarSessao } from "./conta.js";
+import { ErroId, barrarApk, conferirRecuperacao, definirRecuperacao, estadoDaRecuperacao, apagarPropriaConta, perguntaSecreta, recuperarPorSegredo, cadastrar, confirmarRecuperacao, existeConta, pedirRecuperacao, salvarTelefone, perfilPublico, salvarPerfil, tokenDeApp, encerrarSessao, entrar, gravarSync, lerSync, listarDispositivos, reativar, removerDispositivo, renovarToken, tokenDoPedido, validarSessao } from "./conta.js";
 import { paginaDeLogin, paginaSso } from "./pagina.js";
 import { ehAdmin } from "../dev/admin.js";
 
@@ -56,6 +56,7 @@ export async function tratarId(req, env, url, caminho) {
     }
     if (caminho === "/id/cadastrar" && req.method === "POST") {
       const d = await corpo(req);
+      barrarApk(env, req, d);
       if (ehAdmin(env, d.email)) throw new ErroId(403, "email_reservado", "Esse e-mail é reservado à administração da Vetorial Tech.");
       let lojaExistente = null;
       const t = tokenDoPedido(req);
@@ -68,7 +69,11 @@ export async function tratarId(req, env, url, caminho) {
       else if (String(d.app || "venus") !== "venus") throw new ErroId(400, "recuperacao_obrigatoria", "Crie a senha de recuperação (6 números) e a pergunta secreta para terminar o cadastro.");
       return json(await comLicenca(env, await cadastrar(env, { ...d, lojaExistente, exigirTelefone: false, ip: req.headers.get("cf-connecting-ip") || "", recuperacao: d.recuperacao || null }), origem), 201);
     }
-    if (caminho === "/id/entrar" && req.method === "POST") return json(await comLicenca(env, await entrar(env, { ...(await corpo(req)), ip: req.headers.get("cf-connecting-ip") || "" }), origem));
+    if (caminho === "/id/entrar" && req.method === "POST") {
+      const d = await corpo(req);
+      barrarApk(env, req, d);
+      return json(await comLicenca(env, await entrar(env, { ...d, ip: req.headers.get("cf-connecting-ip") || "" }), origem));
+    }
     if (caminho === "/id/chave-publica" && req.method === "GET") return json({ alg: "Ed25519", x: await chavePublicaDoSelo(env) });
     if (caminho === "/id/recuperar/canais" && req.method === "GET") return json({ canais: canaisDisponiveis(env) });
     if (caminho === "/id/recuperar/existe" && req.method === "POST") return json(await existeConta(env, await corpo(req), req.headers.get("cf-connecting-ip") || ""));

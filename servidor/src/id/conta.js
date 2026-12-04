@@ -223,6 +223,17 @@ export async function tokenDeApp(env, ctx, app, agora = Date.now()) {
 export const ehJwt = (t) => /^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(t || "");
 export const tokenDoPedido = (req) => (/^Bearer\s+(\S+)$/.exec(req.headers.get("authorization") || "") || [])[1] || "";
 
+// ------------------------------------------------------------------ APK Android da Valeny AI: só o administrador
+export const ENDERECO_DA_WEB = "https://venus-servidor.tonysantquees95.workers.dev/app/";
+export const AVISO_APK = "O app Android da Valeny AI não é mais usado. Agora ela funciona pela web: " + ENDERECO_DA_WEB.replace("https://", "");
+/** O app nativo fala com o servidor como "Dalvik/…"; navegadores (inclusive no Android) se apresentam como "Mozilla/…". */
+export const pedidoDoApk = (req) => /^Dalvik\//.test(req.headers.get("user-agent") || "");
+export const erroDoApk = (status, codigo) => new ErroId(status, codigo, AVISO_APK, { motivo: "apk_encerrado", web: ENDERECO_DA_WEB });
+/** Entrada ou cadastro feitos pelo APK por quem não é o administrador. Os outros apps da suíte dizem o próprio nome em `app`. */
+export function barrarApk(env, req, { email, app } = {}) {
+  if (pedidoDoApk(req) && appDeLogin(app) === "venus" && !ehAdmin(env, email)) throw erroDoApk(403, "apk_encerrado");
+}
+
 /**
  * Middleware: confere o JWT, a sessão (não encerrada) e o batimento. Sessão parada há mais de 5 minutos
  * só volta se ainda houver vaga entre as 2 ativas; senão 409 com o aviso e as opções.
@@ -232,10 +243,15 @@ export async function validarSessao(env, req, { agora = Date.now(), ping = true 
   if (!dados) throw new ErroId(401, "token_invalido", "Entre de novo com o seu Vetorial ID.");
   const s = await env.DB.prepare("SELECT * FROM sessoes WHERE id = ? AND usuario = ?").bind(dados.sid, dados.sub).first();
   if (!s) throw new ErroId(401, "sessao_inexistente", "Entre de novo com o seu Vetorial ID.");
-  if (s.encerrada) throw new ErroId(401, "sessao_encerrada", "Esta sessão foi encerrada. Entre de novo.", { motivo: s.motivo });
+  if (s.encerrada) throw s.motivo === "apk_encerrado" ? erroDoApk(401, "sessao_encerrada") : new ErroId(401, "sessao_encerrada", "Esta sessão foi encerrada. Entre de novo.", { motivo: s.motivo });
   const u = await env.DB.prepare("SELECT * FROM usuarios WHERE id = ?").bind(dados.sub).first();
   if (!u) throw new ErroId(401, "sessao_inexistente", "Conta não encontrada.");
   if (u.bloqueado) throw new ErroId(403, "conta_bloqueada", "Esta conta foi bloqueada pela administração da Vetorial Tech.");
+  // quem já estava conectado no APK: a sessão é encerrada. "sessao_encerrada" faz também as versões antigas saírem da conta.
+  if (s.app === "venus" && !dados.app && pedidoDoApk(req) && !ehAdmin(env, u.email)) {
+    await encerrarSessao(env, u.id, s.id, "apk_encerrado");
+    throw erroDoApk(401, "sessao_encerrada");
+  }
   if (agora - s.ultimo_ping > TTL_ATIVA_MS) {
     const ativas = (await sessoesAtivas(env, u.id, agora, s.app)).filter((x) => x.sessao !== s.id);
     if (ativas.length >= MAX_ATIVAS && comLimite(env, u.email, s.app)) throw new ErroId(409, "limite_simultaneo", AVISO_LIMITE, { ativas, opcoes: ["encerrar_sessao", "cancelar"], maxAtivas: MAX_ATIVAS, sessaoAtual: s.id });

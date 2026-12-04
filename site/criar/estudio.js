@@ -93,7 +93,7 @@ let anim=0,timers=[],vez=0;const som=new Audio();
 const FALAS=['Olá! Seja bem-vindo. Eu sou a Valeny AI, sua assistente com inteligência artificial.','Vi o seu projeto, e a loja NOME está com um visual lindo!','Comigo, você cuida do catálogo e cria materiais para divulgar.','Vamos publicar o seu site e experimentar juntos?'];
 const legenda=i=>{const el=$('#fala');if(el)el.textContent=FALAS[i].replace('NOME',()=>nomeLoja());};
 function botaoFinal(){const a=$('#cena-acoes');if(!a)return;const V=window.VENUS,pc=/Windows/.test(navigator.userAgent),ios=/iPhone|iPad/.test(navigator.userAgent);
- const baixar=ios?'':'<a class="bt forte" href="'+esc(pc?V.baixarWindows:V.baixarAndroid)+'">Baixar a Valeny AI'+(pc?' para Windows':'')+'</a>';
+ const baixar=ios?'':'<a class="bt forte" href="'+esc(pc?V.baixarWindows:V.web)+'">'+(pc?'Baixar a Valeny AI para Windows':'Abrir a Valeny AI')+'</a>';
  a.innerHTML=baixar+'<a class="bt'+(ios?' forte':'')+'" href="'+esc(V.web)+'" target="_blank" rel="noopener">Usar pela web</a><button class="bt" data-jaentrei>Já entrei na Valeny AI</button><button class="bt" data-som>Ouvir a Valeny AI de novo</button><button class="bt" data-fecharcena>Voltar ao projeto</button>';}
 function tocar(i,v){if(v!==vez)return;legenda(i);let foi=false;const prox=()=>{if(v!==vez||foi)return;foi=true;if(i<3)timers.push(setTimeout(()=>tocar(i+1,v),350));else botaoFinal();};
  const semSom=()=>{if(v!==vez)return;const a=$('#aviso-som');if(a)a.textContent='O som não tocou. Toque em "Ouvir a Valeny AI".';timers.push(setTimeout(prox,3600));};

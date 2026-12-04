@@ -10,9 +10,9 @@
   if (m) { guardar(decodeURIComponent(m[1])); history.replaceState(null, "", location.pathname + location.search); }
 
   $("entrar").href = A.entrar("conta.html" + location.search);
-  $("dl-android").href = A.baixarAndroid;
+  $("dl-android").href = A.web;
   $("dl-windows").href = A.baixarWindows;
-  $("dl-android2").href = A.baixarAndroid;
+  $("dl-android2").href = A.web;
   $("dl-windows2").href = A.baixarWindows;
   $("dl-mac").href = A.baixarMac;
   $("dl-mac2").href = A.baixarMac;

@@ -493,3 +493,14 @@ test("tentar senhas em muitos e-mails diferentes pela mesma rede é barrado (lim
   // depois de 15 minutos a rede volta a poder tentar
   assert.ok((await entrar(env, { email: "toni@exemplo.com", senha: "senha-forte-1", dispositivo: disp(1), ip: "7.7.7.7" }, T0 + 16 * 60_000)).token);
 });
+
+test("quem estava conectado no APK é desconectado; no navegador continua", async () => {
+  const env = ENV();
+  const a = await conta(env);
+  const r = (ua) => req(a.token, undefined, { headers: { "user-agent": ua } });
+  assert.ok(await validarSessao(env, r("Mozilla/5.0 (Linux; Android 16)"), { agora: T0 + 1000 }));
+  const e = await erro(validarSessao(env, r("Dalvik/2.1.0 (Linux; U; Android 16)"), { agora: T0 + 2000 }));
+  assert.equal(e.codigo, "sessao_encerrada");
+  assert.equal(e.dados.motivo, "apk_encerrado");
+  assert.equal((await erro(validarSessao(env, r("Dalvik/2.1.0"), { agora: T0 + 3000 }))).dados.motivo, "apk_encerrado");
+});

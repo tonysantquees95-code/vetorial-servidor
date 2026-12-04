@@ -12,7 +12,7 @@ if(!calmo&&$('#ramos'))setInterval(()=>{if(!mexeu)modelo((atual+1)%MOD.length);}
 /* contas e downloads: os endereços vêm do config.js */
 const V=window.VENUS;
 $$('[data-conta]').forEach(a=>{a.href=V.entrar(a.dataset.conta?'conta.html?pacote='+a.dataset.conta:'conta.html');});
-if($('#baixar')){$('#dl-android').href=V.baixarAndroid;$('#dl-windows').href=V.baixarWindows;$('#dl-mac').href=V.baixarMac;$('#dl-web').href=V.web;}
+if($('#baixar')){$('#dl-windows').href=V.baixarWindows;$('#dl-mac').href=V.baixarMac;$('#dl-web').href=V.web;}
 let volta;
 const FUNDO='main,header,footer,.dock';
 function abrirBaixar(de){volta=de;$('#baixar').classList.add('aberto');$$(FUNDO).forEach(e=>e.inert=true);$('#bx-x').focus();}
