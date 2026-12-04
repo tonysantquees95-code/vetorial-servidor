@@ -677,6 +677,14 @@ export default {
       if (lia.slice(0, 8).some((v) => v !== "FE") || lia[8] === "FE") throw new Error("as férias deveriam ir até 23/12: " + lia.slice(0, 10));
       if (lia.slice(8).some((v) => !["I", "X"].includes(v))) throw new Error("quem só tem um horário não pode cobrir outro turno: " + lia);
       if (!(await p.getByText("Lia: férias até 23/12").count())) throw new Error("deveria avisar das férias que continuam");
+      // 16/12 é quarta: quem não folgou na segunda e na terça tem 2 folgas até domingo
+      const folgasAte = async (nome, n) => (await p.locator("#app tr", { hasText: nome }).locator("[data-cell]").allInnerTexts()).slice(0, n).filter((v) => v === "X").length;
+      for (const nome of ["Ana", "Bia", "Nei", "Oto"]) if ((await folgasAte(nome, 5)) !== 2) throw new Error(nome + " deveria ter 2 folgas na 1a semana, tem " + (await folgasAte(nome, 5)));
+      // semanas cheias: 2 folgas cada
+      for (const nome of ["Ana", "Bia", "Nei", "Oto"]) { const l = await p.locator("#app tr", { hasText: nome }).locator("[data-cell]").allInnerTexts(); for (let i = 5; i + 7 <= l.length; i += 7) if (l.slice(i, i + 7).filter((v) => v === "X").length !== 2) throw new Error(nome + " sem 2 folgas na semana " + i + ": " + l.slice(i, i + 7)); }
+      // tirou as férias: as folgas da semana voltam
+      await p.locator("[data-tiraus]").first().click(); await p.locator("#dlg button.pri").click();
+      for (const [ini, fim] of [[0, 5], [5, 12]]) { const l = await p.locator("#app tr", { hasText: "Lia" }).locator("[data-cell]").allInnerTexts(); if (l.slice(ini, fim).filter((v) => v === "X").length !== 2) throw new Error("Lia sem folgas depois de tirar as férias: " + l.slice(ini, fim)); }
     }],
     ["escala-acesso-do-colaborador", "escala/", async (p) => {
       await escalaComoCoordenador(p);

@@ -41,8 +41,11 @@ function tail(e,before){let n=0,d=add(before,-1);while(n<14&&worked(e,d,S.plan))
 function need(e,days){ /* folgas exigidas na semana */
  const av=days.filter(d=>{const a=ausenciaEm(e.id,d);return active(e,d)&&(!a||a.c==='X')}).length;
  const known=d=>(S.hist[e.name]&&OLD.includes(d))||Object.values(S.months||{}).some(m=>m.plan[e.id]?.[d]);
- const w=wk(days[0]),before=w<days[0]?range(w,add(days[0],-1)).filter(d=>d<P0&&known(d)&&!worked(e,d,{})).length:0;
- if(days[0]===P0&&before)return Math.max(0,Math.min(av,S.cfg.off-before));
+ /* só folga de verdade conta: férias, atestado ou falta não gastam as folgas da semana */
+ const folgou=d=>{const m=Object.values(S.months||{}).find(m=>m.plan[e.id]?.[d]),v=m?m.plan[e.id][d].c:S.hist[e.name]?.c[OLD.indexOf(d)];return['X','D','FF'].includes(v)};
+ const w=wk(days[0]),before=w<days[0]?range(w,add(days[0],-1)).filter(d=>d<P0&&known(d)&&folgou(d)).length:0;
+ /* semana que começou antes desta escala: dá o que falta para fechar as folgas dela */
+ if(days[0]===P0&&w<P0&&range(w,add(P0,-1)).every(known))return Math.max(0,Math.min(av,S.cfg.off-before));
  return Math.round(S.cfg.off*av/7);
 }
 function weeks(){const m={};for(const d of range(P0,P1))(m[wk(d)]??=[]).push(d);return Object.values(m)}

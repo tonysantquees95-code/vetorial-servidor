@@ -51,10 +51,23 @@ function marcar(ids,cod,de,ate,motivo){
  mudou();
  for(const m of Object.values(S.months))if(m.plan!==S.plan)aplicarNoPlano(m.plan,ids,de,ate);
  aplicarNoPlano(S.plan,ids,de,ate);
+ if(cod==='W')reporFolgas(ids,de,ate);
  cover(S.plan,de>P0?de:P0);
  save();
  const vistos=new Set();
  return cod==='W'?[]:antes.filter(([d,g])=>{const k=d+g;if(vistos.has(k)||g==='I'||quantos(g,d)>=S.cfg.min[g])return false;vistos.add(k);return true});
+}
+/* quem voltou de uma ausência recebe as folgas das semanas devolvidas, nos dias com mais gente */
+function reporFolgas(ids,de,ate){
+ for(const e of S.emps.filter(e=>ids.includes(e.id))){const r=S.plan[e.id];if(!r)continue;
+  for(const w of weeks()){
+   if(w.at(-1)<de||w[0]>ate)continue;
+   let faltam=need(e,w)-w.filter(d=>r[d]&&['X','D','FF'].includes(r[d].c)).length;
+   const sobra=d=>quantos(e.g,d)-S.cfg.min[e.g];
+   const livres=w.filter(d=>r[d]?.c==='W'&&!r[d].man).sort((a,b)=>sobra(b)-sobra(a));
+   for(const d of livres){if(faltam--<=0)break;r[d]={c:'X'}}
+  }
+ }
 }
 /* poucos dias: sugere quem cobre; férias longas: só avisa, para não abrir dezenas de janelas */
 function depoisDeMarcar(ids,faltas){
