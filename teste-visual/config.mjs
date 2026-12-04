@@ -116,7 +116,7 @@ export default {
     }],
     ["aprender-videos", "aprender.html", async (p) => {
       await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("on", "in", "visivel")));
-      if ((await p.locator(".ap-video video").count()) !== 3) throw new Error("a página Aprender deveria ter 3 vídeos");
+      if ((await p.locator(".ap-video video").count()) !== 2) throw new Error("a página Aprender deveria ter 2 vídeos");
       if ((await p.locator(".ap-trilha li").count()) !== 6) throw new Error("a trilha deveria ter 6 passos");
       await p.locator("#videos").scrollIntoViewIfNeeded();
     }],

@@ -20,7 +20,7 @@ function iconeApp(id, p) {
 }
 /* ===================== simulador ===================== */
 var APPS = {
-  venus: { nome: "Valeny AI", icone: "venus", titulo: "Uma vendedora que nunca dorme", texto: "Converse como se fosse o cliente: a Valeny AI responde com os dados da sua loja, gera o Pix e dá baixa no estoque.", pontos: ["Atende no WhatsApp 24 horas", "Gera Pix e QR Code na hora", "Atualiza o estoque a cada venda"], cta: ["Testar 7 dias grátis", "#preco"] },
+  venus: { nome: "Valeny AI", icone: "venus", titulo: "Sua ajudante de vendas", texto: "Converse como se fosse o cliente: a Valeny AI responde com os dados da sua loja, gera o Pix e dá baixa no estoque.", pontos: ["Sugere respostas para você enviar", "Gera Pix e QR Code na hora", "Atualiza o estoque a cada venda"], cta: ["Testar 7 dias grátis", "#preco"] },
   vindex: { nome: "Vindexial", icone: "vindex", titulo: "Seu aparelho leve e seguro", texto: "Escolha o que limpar e toque em um botão. O Vindexial mostra quanto espaço voltou e como está a saúde do aparelho.", pontos: ["Limpeza com 1 clique", "Organizador de arquivos", "Cofre de senhas"], cta: ["Ver planos", "#preco"] },
   vortex: { nome: "Vortexial", icone: "vortex", titulo: "Seus jogos retrô, no lugar certo", texto: "Filtre por console, busque pelo nome e abra a ficha de cada jogo. Os saves ficam guardados na nuvem.", pontos: ["Ficha completa de cada jogo", "Emulação embutida", "Saves na nuvem"], cta: ["Ver planos", "#preco"] },
   velox: { nome: "Vixial", icone: "velox", titulo: "Navegador rápido, sem anúncios", texto: "Ligue e desligue o bloqueio de anúncios e veja a diferença nos resultados. Grátis para sempre.", pontos: ["Bloqueio de anúncios", "Cofre de senhas", "Favoritos sincronizados"], cta: ["Baixar grátis", "#baixar"] },
