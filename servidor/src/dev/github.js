@@ -147,11 +147,16 @@ export async function metricasDoRepo(env, repo) {
 /** Último motivo de falha ao ler os builds de cada repositório (o painel mostra no lugar de "Sem build"). */
 export const falhaDosBuilds = new Map();
 
+/** Execuções do Dependabot (testes das propostas de atualização e a tarefa que as cria) não dizem se o app está bem:
+ *  nada disso entrou na versão principal. Ficam fora da lista, do estado e dos avisos; no GitHub continuam visíveis. */
+export const ehDoDependabot = (run) =>
+  String(run.head_branch || "").startsWith("dependabot/") || (run.event === "dynamic" && run.actor?.login === "dependabot[bot]");
+
 export async function buildsDoRepo(env, repo) {
   return comCache(`builds:${repo}`, 120, async () => {
     for (let tentativa = 0; tentativa < 2; tentativa++) {
       try {
-        const r = await gh(env, `/repos/${repo}/actions/runs?per_page=30`);
+        const r = await gh(env, `/repos/${repo}/actions/runs?per_page=60`);
         if (!r.ok) {
           const msg = String(((await r.json().catch(() => ({}))) || {}).message || "").slice(0, 110);
           falhaDosBuilds.set(repo, `o GitHub respondeu ${r.status}: ${msg}${r.headers.get("x-ratelimit-remaining") === "0" ? " · limite de uso esgotado" : ""}`);
@@ -159,6 +164,7 @@ export async function buildsDoRepo(env, repo) {
         }
         const vistos = new Map();
         for (const x of (await r.json()).workflow_runs || []) {
+          if (ehDoDependabot(x)) continue;
           if (!vistos.has(x.name)) vistos.set(x.name, { id: x.id, workflow: x.name, estado: x.status, resultado: x.conclusion, numero: x.run_number, commit: String(x.head_sha || "").slice(0, 7), quando: Date.parse(x.updated_at) || 0, url: x.html_url, manual: x.event === "workflow_dispatch" });
         }
         falhaDosBuilds.delete(repo);

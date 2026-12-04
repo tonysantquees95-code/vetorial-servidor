@@ -1,4 +1,4 @@
-import { estadoGeral, buildsDoStatus } from "../src/dev/github.js";
+import { estadoGeral, buildsDoStatus, buildsDoRepo } from "../src/dev/github.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { bancoDeTeste } from "./d1.mjs";
@@ -65,4 +65,21 @@ test("projetos: os arquivados seguem na lista e o laboratório não pinta o Vexp
   assert.deepEqual(PROJETOS.filter((p) => p.arquivado).map((p) => p.id).sort(), ["voxix", "vspace"]);
   const vx = PROJETOS.find((p) => p.id === "vexperyon");
   assert.equal(estadoGeral(buildsDoStatus(vx, [b({ workflow: "Laboratório de testes" }), b({ id: 2, workflow: "Apps (Android e Windows)", resultado: "success" })])), "ok");
+});
+
+test("falha do Dependabot não esconde nem substitui o build da versão principal", async () => {
+  const run = (o) => ({ id: 1, name: "Testar", status: "completed", conclusion: "success", run_number: 1, head_sha: "abcdef123", updated_at: "2026-12-04T00:00:00Z", html_url: "u", event: "push", head_branch: "main", actor: { login: "dono" }, ...o });
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ workflow_runs: [
+    run({ id: 3, conclusion: "failure", event: "pull_request", head_branch: "dependabot/gradle/x", actor: { login: "dependabot[bot]" } }),
+    run({ id: 2, name: "gradle in /", event: "dynamic", actor: { login: "dependabot[bot]" } }),
+    run({ id: 1, conclusion: "failure" }),
+  ] }));
+  try {
+    const builds = await buildsDoRepo({ GITHUB_TOKEN: "t" }, "dono/repo");
+    assert.deepEqual(builds.map((b) => b.id), [1]);
+    assert.equal(estadoGeral(builds), "falhou"); // falha de verdade na principal continua vermelha
+  } finally {
+    globalThis.fetch = original;
+  }
 });
