@@ -16,9 +16,12 @@ const turnoDaHora = (h) => (h >= 4 && h < 9 ? "M" : h >= 9 && h < 13 ? "I" : h >
 
 const SISTEMA = `Você transcreve fotos ou PDFs de escalas de trabalho brasileiras: uma tabela com uma linha por funcionário e uma coluna por dia.
 Responda SOMENTE com um objeto JSON, sem texto fora dele:
-{"inicio":"AAAA-MM-DD","fim":"AAAA-MM-DD","pessoas":[{"nome":"nome como está escrito","entrada":"HH:MM","saida":"HH:MM","dias":{"16/11":"","17/11":"X","18/11":""}}]}
+{"inicio":"AAAA-MM-DD","fim":"AAAA-MM-DD","cabecalho":["16 Q","17 Q","18 S"],"pessoas":[{"nome":"nome como está escrito","entrada":"HH:MM","saida":"HH:MM","dias":{"16/11":"","17/11":"X","18/11":""}}]}
 Regras:
 - "dias" tem uma chave "dd/mm" para CADA coluna de dia, de "inicio" a "fim", inclusive as em branco. O exemplo acima está cortado: escreva o período inteiro. Confira cada célula com o número do dia no cabeçalho da coluna dela.
+- "cabecalho" tem TODAS as colunas de dia, em ordem: o número do dia e a letra da semana exatamente como estão escritos.
+- O título com o período pode estar errado: copie os números e as letras do cabeçalho como estão, mesmo que não combinem com o título.
+- Texto atravessando várias casas de uma pessoa (AUXÍLIO DOENÇA, LICENÇA, ATESTADO) = "AT" em cada uma dessas casas.
 - "entrada" e "saida" são o horário do bloco em que a pessoa está (o título de seção acima dela).
 - Célula em branco = "". Célula pintada de preto ou riscada (ainda não trabalhava) = "-".
 - Sigla ou número: copie como está (X, FE, AT, FF, 7, 10, 19).
@@ -32,9 +35,37 @@ function celula(v) {
   return n && Number(n[1]) < 24 ? String(Number(n[1])) : "?";
 }
 
+const somaDias = (d, i) => new Date(Date.parse(d + "T12:00:00Z") + i * 86_400_000).toISOString().slice(0, 10);
+
+/** O título da planilha costuma ficar velho. Quem manda são os números dos dias e as letras da semana do cabeçalho:
+ * procura, até um ano antes ou depois do título, o mês em que eles se encaixam. Sem encaixe, devolve null. */
+export function periodoPeloCabecalho(cabecalho, titulo) {
+  if (!Array.isArray(cabecalho) || cabecalho.length < 7 || cabecalho.length > 62 || !dataReal(titulo)) return null;
+  const colunas = cabecalho.map((t) => /^\s*(\d{1,2})\s*([DSTQ])?/i.exec(String(t)));
+  if (colunas.some((m) => !m)) return null;
+  const ano = Number(titulo.slice(0, 4)), mes = Number(titulo.slice(5, 7)) - 1, achados = [];
+  for (let k = -12; k <= 12; k++) {
+    const d = new Date(Date.UTC(ano, mes + k, Number(colunas[0][1]), 12));
+    if (d.getUTCDate() !== Number(colunas[0][1])) continue;
+    const inicio = d.toISOString().slice(0, 10);
+    let letras = 0, certas = 0;
+    const cabe = colunas.every((m, i) => {
+      const dia = somaDias(inicio, i);
+      if (m[2]) { letras++; if (m[2].toUpperCase() === "DSTQQSS"[new Date(dia + "T12:00:00Z").getUTCDay()]) certas++; }
+      return Number(dia.slice(8)) === Number(m[1]);
+    });
+    const nota = letras ? certas / letras : 0;
+    if (cabe && (!letras || nota >= 0.8)) achados.push({ k, nota, inicio, fim: somaDias(inicio, colunas.length - 1) });
+  }
+  achados.sort((a, b) => b.nota - a.nota || Math.abs(a.k) - Math.abs(b.k) || b.k - a.k);
+  return achados[0] ? { inicio: achados[0].inicio, fim: achados[0].fim } : null;
+}
+
 /** Cada célula é achada pela DATA, não pela posição: um dia que a IA esquecer vira só uma dúvida, sem empurrar os outros. */
 export function normalizarEscalaLida(o) {
-  const inicio = String(o?.inicio ?? ""), fim = String(o?.fim ?? "");
+  const titulo = { inicio: String(o?.inicio ?? ""), fim: String(o?.fim ?? "") };
+  const { inicio, fim } = periodoPeloCabecalho(o?.cabecalho, titulo.inicio) ?? titulo;
+  const trocado = inicio !== titulo.inicio || fim !== titulo.fim;
   if (!dataReal(inicio) || !dataReal(fim)) return null;
   const n = Math.round((Date.parse(fim) - Date.parse(inicio)) / 86_400_000) + 1;
   if (n < 7 || n > 62) return null;
@@ -50,11 +81,14 @@ export function normalizarEscalaLida(o) {
     const entrada = HORA.test(p.entrada) ? p.entrada.padStart(5, "0") : "";
     const saida = HORA.test(p.saida) ? p.saida.padStart(5, "0") : "";
     const marcas = new Map(Object.entries(p.dias).map(([k, v]) => [chave(k), v]));
-    const c = datas.map((d) => (marcas.has(d.slice(5)) ? celula(marcas.get(d.slice(5))) : "?"));
-    const torta = datas.filter((d) => marcas.has(d.slice(5))).length < n / 2; // faltou quase tudo
+    const porDia = new Map([...marcas].map(([k, v]) => [k.slice(3), v]));
+    const soODia = trocado && n <= 31;
+    const tem = (d) => (soODia ? porDia.has(d.slice(8)) : marcas.has(d.slice(5)));
+    const c = datas.map((d) => (tem(d) ? celula(soODia ? porDia.get(d.slice(8)) : marcas.get(d.slice(5))) : "?"));
+    const torta = datas.filter(tem).length < n / 2; // faltou quase tudo
     pessoas.push({ nome, g: entrada ? turnoDaHora(Number(entrada.slice(0, 2))) : "M", entrada, saida, torta, c });
   }
-  return pessoas.length ? { inicio, fim, pessoas } : null;
+  return pessoas.length ? { inicio, fim, pessoas, ...(trocado ? { titulo } : {}) } : null;
 }
 
 export async function situacaoLeituras(env, usuario, agora = Date.now()) {

@@ -15,7 +15,9 @@ function vFoto(){
 }
 function vRevisao(){
  const dias=datasLidas(),n=duvidas(),tortas=lido.pessoas.filter(p=>p.torta).map(p=>p.nome);
- return`<h2 class="turno">Confira antes de usar</h2><p class="mut">Compare linha por linha com a foto: a IA pode errar. Em branco = trabalhou; - = ainda não estava na equipe.</p>
+ const dm=d=>br(d)+'/'+String(d).slice(0,4),t=lido.titulo;
+ return`<h2 class="turno">Confira antes de usar</h2>${t&&dias.length?`<p class="bad" id="aviso-periodo">O título diz ${esc(dm(t.inicio))} a ${esc(dm(t.fim))}, mas os dias do cabeçalho não batem. Usei <b>${esc(dm(lido.inicio))} a ${esc(dm(lido.fim))}</b>.</p>`:''}
+ <div class="row"><label>Primeiro dia da escala<input type="date" data-linicio value="${esc(lido.inicio)}"></label><span class="mut">Vai até ${esc(dm(lido.fim))}. Data errada? Troque aqui.</span></div><p class="mut">Compare linha por linha com a foto: a IA pode errar. Em branco = trabalhou; - = ainda não estava na equipe.</p>
  <p class="${n?'bad':'mut'}" id="duvidas">${n?`${n} casa(s) com ? precisam ser preenchidas (apague o ? se trabalhou).`:'Nenhuma dúvida marcada. Mesmo assim, confira.'}</p>
  ${tortas.length?`<p class="bad">Não consegui ler a maior parte dos dias de: ${esc(tortas.join(', '))}. Preencha pela foto.</p>`:''}
  <div class="scroll revisao"><table><tr><th class="n">Nome e turno</th>${head(dias)}</tr>${lido.pessoas.map((p,i)=>`<tr><td class="n"><input class="nome" data-lnome="${i}" maxlength="40" value="${esc(p.nome)}" aria-label="Nome"><br><select data-lturno="${i}" aria-label="Turno de ${esc(p.nome)}">${opts(SN,p.g)}</select></td>${p.c.map((v,k)=>`<td><input data-lcel="${i}|${k}" class="${v==='?'?'duvida':''}" maxlength="3" value="${esc(v)}" autocomplete="off" aria-label="${esc(p.nome)} ${br(dias[k])}"></td>`).join('')}</tr>`).join('')}</table></div>
@@ -68,6 +70,7 @@ addEventListener('change',ev=>{
  const t=ev.target,x=t.dataset;
  if(t.id==='arq-foto'){if(t.files[0])lerEscala(t.files[0]);return}
  if(!lido)return;
+ if('linicio'in x){if(!t.value)return;const n=datasLidas().length;lido.inicio=t.value;lido.fim=add(t.value,n-1);delete lido.titulo;imported=null;render();return}
  if('lcel'in x){const[i,k]=x.lcel.split('|');lido.pessoas[i].c[k]=t.value=t.value.trim().toUpperCase();t.classList.toggle('duvida',t.value==='?')}
  else if('lnome'in x)lido.pessoas[x.lnome].nome=t.value.trim();
  else if('lturno'in x){const p=lido.pessoas[x.lturno];p.g=t.value;p.entrada=p.saida=''}

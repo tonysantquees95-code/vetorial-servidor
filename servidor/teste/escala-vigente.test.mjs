@@ -39,3 +39,13 @@ test("casa em branco no horário principal; só aparece o que muda", () => {
   assert.equal(r("label(S.emps[0],{c:'W',x:60})"), "+");
   assert.equal(r("label(S.emps[0],{c:'X'})"), "X");
 });
+
+test("escala que ainda vai começar (16/12 a 15/01) entra inteira, nas datas dela", () => {
+  const r = montar();
+  r(`(S=vazio(),S.cfg.corte=16,gente=[{name:'Ana',g:'M',c:range('2026-12-16','2027-01-15').map((d,i)=>i===9?'X':'')}],
+    S.emps=[{id:'p0',name:'Ana',g:'M',hs:[{g:'M',t:S.cfg.time.M[0]}],start:'2026-12-16',end:null}],
+    usarVigente(range('2026-12-16','2027-01-15'),gente,'2026-12-04'))`);
+  assert.deepEqual(r("[P0,P1]"), ["2026-12-16", "2027-01-15"]);
+  assert.equal(r("S.plan.p0['2026-12-25'].c"), "X");
+  assert.equal(r("Object.keys(S.plan.p0).length"), 31);
+});

@@ -590,6 +590,9 @@ export default {
       await p.reload();
       await p.locator('[data-comeco="importar"]').click();
       await p.setInputFiles("#arq-foto", { name: "escala.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 teste") });
+      await p.fill("[data-linicio]", "2026-12-16");
+      await p.locator("[data-linicio]").press("Tab");
+      if (!(await p.getByText("Vai até 14/01/2027").isVisible())) throw new Error("o fim deveria acompanhar o primeiro dia");
       await p.locator('[data-foto="conferi"]').click();
       if (!(await p.getByText("Ainda há casas com ?").isVisible())) throw new Error("dúvida deveria travar");
       await p.locator('[data-lcel="0|2"]').fill("X");
