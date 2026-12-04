@@ -54,6 +54,8 @@
 
 - Voxix dentro do Vortex (`servidor/src/voxix/presenca.js`, migração 0049): trocar @ (`PUT /voxix/perfil/apelido`, 1 vez a cada 30 dias, conferido num único `UPDATE … WHERE apelido_trocado` e pelo UNIQUE; o @ largado fica reservado 60 dias só para a pessoa), privacidade (`PUT /voxix/privacidade`: `amigos` padrão = quem já conversou comigo ou divide comunidade, `todos`, `invisivel`; quem me bloqueou nunca vê), "jogando agora" (`PUT /voxix/jogando` a cada ~60 s; some em 3 min sem aviso; soma tempo por jogo, até 100 jogos por pessoa), conquistas (`PUT /voxix/conquistas`, só id+nome limpos) e o perfil público `GET /voxix/pessoas/<apelido>` (3 mais jogados + conquistas + jogando agora se permitido) e `GET /voxix/presenca?apelidos=`. As mensagens são ligadas à conta, não ao @, então o histórico sobrevive à troca; o app precisa reagrupar as conversas pelo @ novo. Testes em `servidor/teste/voxix-presenca.test.mjs`.
 
+- Caixa de entrada do DeepNux (`servidor/src/entrada/entrada.js`, rotas `/entrada…`, migração 0059): só o administrador; mora no D1, por isso 25 MB por arquivo e 100 MB na fila, apaga ao baixar ou em 7 dias. Não aumente os limites sem trocar o armazenamento. Mudou o formato? Confira `app/src/entrada.ts` (vynx).
+
 ## Criador de sites (`/criar/`)
 - `site/criar/modelos.mjs` é o ÚNICO gerador dos 5 modelos e dos logos: a prévia no navegador e a página publicada (`src/criador/pagina.js`) usam o mesmo arquivo. Modelo, logo ou campo novo: mexa nele e na lista de campos aceitos em `src/criador/projeto.js`.
 - Nunca aceite HTML, CSS ou SVG do navegador. Foto enviada é só JPEG/PNG/WEBP conferida pelos primeiros bytes.

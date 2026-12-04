@@ -25,6 +25,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-12-04 | Caixa de entrada do DeepNux (`/entrada`, só o dono): 25 MB por arquivo, 100 MB na fila, vence em 7 dias; migração 0059 | `servidor/src/entrada/`, `src/id/apagar.js` |
 | 2026-12-04 | Aetheris: Painel Dev, atalhos de download e chave de assinatura liberada para o repositório dele | atualizacao.js, atalhos.js, dev/github.js, ci/assinatura.js |
 | 2026-12-04 | Painel Dev: falha do Dependabot não marca mais o app como "Build falhou" nem gera aviso | `servidor/src/dev/github.js` (`ehDoDependabot`) |
 | 2026-12-04 | Escala: botão Sugerir ajustes na aba Alertas (aplica só o que for aprovado, com desfazer) | `site/escala/sugerir.js` |

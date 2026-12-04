@@ -39,6 +39,7 @@ import { ehRotaCofre, tratarCofre } from "./vindex/cofre.js";
 import { ehRotaIcone, tratarIcone } from "./icone.js";
 import { ehRotaVortex, tratarVortex } from "./vortex/saves.js";
 import { ehRotaDrive, tratarDrive, limparDrive } from "./drive/drive.js";
+import { ehRotaEntrada, tratarEntrada, limparEntrada } from "./entrada/entrada.js";
 import { ehRotaCi, tratarCi } from "./ci/assinatura.js";
 import { ehRotaVexperyon, tratarVexperyon } from "./vexperyon/resultados.js";
 import { ehRotaFinancas, tratarFinancas } from "./financas/ia.js";
@@ -117,6 +118,7 @@ export default {
       if (ehRotaVexperyon(caminho)) return await tratarVexperyon(req, env, url, caminho);
       if (ehRotaVortex(caminho)) return await tratarVortex(req, env, url, caminho);
       if (ehRotaDrive(caminho)) return await tratarDrive(req, env, url, caminho);
+      if (ehRotaEntrada(caminho)) return await tratarEntrada(req, env, url, caminho);
       if (ehRotaPdf(caminho)) return await tratarPdf(req, env, url, caminho);
       if (ehRotaBaixar(caminho)) return await tratarBaixar(req, env, url, { entregar: (u) => atualizacao(u, env, ctx), registrar: (e, r, app) => registrarDownload(e, r, app) });
       if (ehRotaDeCardapio(caminho)) return await tratarCardapio(req, envIA, url, caminho);
@@ -167,6 +169,7 @@ export default {
     await env.DB.prepare("DELETE FROM avisos WHERE criado < ?").bind(Date.now() - 7 * 86400000).run();
     await limpezaDeSessoes(env);
     await limparTrafego(env);
+    try { await limparEntrada(env); } catch (e) { console.error("entrada limpeza", e); }
     try { await limparDrive(env); } catch (e) { console.error("drive limpeza", e); }
     try { await apagarProjetosVencidos(env); } catch (e) { console.error("criador limpeza", e); }
     try { await limparAgenda(env); } catch (e) { console.error("agenda limpeza", e); }
