@@ -6,7 +6,7 @@
 import { avisarSala } from "../voxix/comunidades.js";
 
 export const POR_USUARIO = [
-  "cortesias", "drive_envios", "drive_arquivos", "dispositivos", "sessoes", "sync_docs", "id_recuperacao", "vindex_comandos", "vindex_presenca",
+  "cortesias", "entrada_itens", "drive_envios", "drive_arquivos", "dispositivos", "sessoes", "sync_docs", "id_recuperacao", "vindex_comandos", "vindex_presenca",
   "vortex_comandos", "vortex_presenca", "vortex_steam", "vortex_steam_login", "cofre_pessoal",
   "voxix_perfis", "voxix_bloqueios", "voxix_uso", "voxix_membros", "voxix_expulsos", "voxix_limpezas", "voxix_jogando", "voxix_jogos",
   "voxix_conquistas", "voxix_apelidos_reservados",
@@ -71,6 +71,7 @@ export async function apagarConta(env, id, agora = Date.now()) {
   await apagarArquivos(env, `drive/${id}/`);
   await apagarArquivos(env, `u/${id}/`);
   await resolverComunidades(env, id, run, todos);
+  await run("DELETE FROM entrada_pedacos WHERE item IN (SELECT id FROM entrada_itens WHERE usuario = ?)", id);
   await run("DELETE FROM drive_pedacos WHERE envio IN (SELECT envio FROM drive_envios WHERE usuario = ?)", id);
   await run("DELETE FROM catalogo_fotos WHERE catalogo IN (SELECT id FROM catalogos WHERE usuario = ?)", id);
   await run("DELETE FROM sites_vitrine_fotos WHERE site IN (SELECT id FROM sites_vitrine WHERE usuario = ?)", id);
