@@ -12,6 +12,7 @@ export const REPO_VYNX = "tonysantquees95-code/vynx";
 export const REPO_VSPACE = "tonysantquees95-code/v-space";
 export const REPO_VETOGOSHI = "tonysantquees95-code/vetogoshi";
 export const REPO_AETHERIS = "tonysantquees95-code/aetheris";
+export const REPO_BRAZZUCA = "tonysantquees95-code/brazzuca";
 export const REPO_VEXPERYON = "tonysantquees95-code/vexperyon";
 export const REPO_DEV_CENTER = "tonysantquees95-code/vetorial-dev-center";
 export const REPO_SERVIDOR = "tonysantquees95-code/vetorial-servidor";
@@ -61,6 +62,9 @@ export const PROJETOS = [
     ] },
   { id: "aetheris", nome: "Aetheris · RPG de criaturas", repo: REPO_AETHERIS, descricao: "RPG 3D de exploração, captura e batalha por turnos (Godot, Android).", apks: [
       { app: "aetheris-android", rotulo: "Aetheris (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Aetheris\.apk$/i.test(n) },
+    ] },
+  { id: "brazzuca", nome: "Brazzuca · Jogos de mesa", repo: REPO_BRAZZUCA, descricao: "13 jogos de mesa (Jong, dominó, damas, truco, xadrez e mais), em Android e web.", apks: [
+      { app: "brazzuca-android", rotulo: "Brazzuca (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Brazzuca\.apk$/i.test(n) },
     ] },
   { id: "vetogoshi", nome: "Vetogoshi · Bichinho virtual", repo: REPO_VETOGOSHI, descricao: "Jogo de bichinho virtual com minijogos, casa para decorar e avisos de cuidados (Android).", apks: [
       { app: "vetogoshi-android", rotulo: "Vetogoshi (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Vetogoshi\.apk$/i.test(n) },

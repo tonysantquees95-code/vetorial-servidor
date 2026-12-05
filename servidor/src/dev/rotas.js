@@ -189,7 +189,7 @@ async function dispositivos(env, agora = Date.now()) {
 }
 
 // ------------------------------------------------------------------ usuários (quem usa os produtos, por aplicativo)
-const APPS_DO_PAINEL = ["venus", "vindex", "vortex", "vyntem", "velox", "drive", "voxix"];
+const APPS_DO_PAINEL = ["venus", "vindex", "vortex", "vyntem", "velox", "drive", "voxix", "brazzuca"];
 async function usuarios(env, agora = Date.now()) {
   const q = async (sql, ...a) => (await env.DB.prepare(sql).bind(...a).all()).results;
   const testadores = new Set((await q("SELECT email FROM testadores")).map((x) => String(x.email).toLowerCase()));

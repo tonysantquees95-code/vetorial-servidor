@@ -225,6 +225,23 @@ jobs:
           find "$GITHUB_WORKSPACE/site/pdf" -name '*.map' -delete
           test -f "$GITHUB_WORKSPACE/site/pdf/index.html"
 
+      # Brazzuca web (jogos de mesa, instalável): são os arquivos prontos da pasta web/ do repositório público, em /brazzuca/.
+      # Se falhar, o servidor sobe do mesmo jeito. Mexeu no Brazzuca? Rode esta publicação de novo.
+      - name: Buscar o código do Brazzuca (público)
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          repository: tonysantquees95-code/brazzuca
+          path: brazzuca-src
+          sparse-checkout: web
+      - name: Copiar o Brazzuca web para site/brazzuca
+        continue-on-error: true
+        working-directory: .
+        run: |
+          test -f brazzuca-src/web/index.html
+          rm -rf site/brazzuca
+          cp -r brazzuca-src/web site/brazzuca
+
       - name: Banco D1 (cria na primeira vez)
         run: |
           id=$($WRANGLER d1 list --json | jq -r '.[] | select(.name=="venus") | .uuid' | head -1)

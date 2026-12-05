@@ -71,7 +71,7 @@ test("painel: projetos, fases e progresso (Vortexial já vem ligado ao repositó
   const env = ENV();
   const a = await admin(env);
   const { d } = await chamar(env, a.token, "/dev/painel");
-  assert.deepEqual(d.projetos.map((p) => p.id), ["venus", "devcenter", "vindex", "vortex", "velox", "drive", "voxix", "vspace", "aetheris", "vetogoshi", "vyntem", "vexperyon", "vynx", "servidor", "desejo"]);
+  assert.deepEqual(d.projetos.map((p) => p.id), ["venus", "devcenter", "vindex", "vortex", "velox", "drive", "voxix", "vspace", "aetheris", "brazzuca", "vetogoshi", "vyntem", "vexperyon", "vynx", "servidor", "desejo"]);
   const venus = d.projetos[0];
   assert.ok(venus.fases.length >= 8);
   assert.equal(venus.conectado, false); // sem GITHUB_TOKEN no teste

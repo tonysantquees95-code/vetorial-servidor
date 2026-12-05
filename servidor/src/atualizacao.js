@@ -14,6 +14,7 @@ export const REPO_DO_VSPACE = "tonysantquees95-code/v-space";
 export const REPO_DO_VETOGOSHI = "tonysantquees95-code/vetogoshi";
 export const REPO_DO_AETHERIS = "tonysantquees95-code/aetheris";
 export const REPO_DO_VEXPERYON = "tonysantquees95-code/vexperyon";
+export const REPO_DO_BRAZZUCA = "tonysantquees95-code/brazzuca";
 export const REPO_DO_PAINEL = "tonysantquees95-code/vetorial-dev-center";
 
 const APPS = {
@@ -35,6 +36,7 @@ const APPS = {
   "voxix-windows": { repo: REPO_DO_VOXIX, tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VoxixSetup\.exe$/i.test(n), publico: true },
   "vspace-android": { repo: REPO_DO_VSPACE, tag: /^v?1\.(\d+)$/, arquivo: (n) => /^V-Space\.apk$/i.test(n), publico: true },
   "aetheris-android": { repo: REPO_DO_AETHERIS, tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Aetheris\.apk$/i.test(n), publico: true },
+  "brazzuca-android": { repo: REPO_DO_BRAZZUCA, tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Brazzuca\.apk$/i.test(n), publico: true },
   "vetogoshi-android": { repo: REPO_DO_VETOGOSHI, tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Vetogoshi\.apk$/i.test(n), publico: true },
   "vexperyon-android": { repo: REPO_DO_VEXPERYON, tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Vexperyon\.apk$/i.test(n), publico: true },
   "vexperyon-windows": { repo: REPO_DO_VEXPERYON, tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VexperyonSetup\.exe$/i.test(n), publico: true },
