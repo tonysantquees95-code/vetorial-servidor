@@ -144,8 +144,17 @@ if (app === "voxix") {
   window.WebSocket = Falso;`;
 }
 
+// A demonstração roda no mesmo endereço do site: sem isto, a sessão de mentira ficaria gravada no navegador e atrapalharia o app web de verdade (/voxix-app/, /pdf/).
+const MEMORIA = `["localStorage", "sessionStorage"].forEach(function (nome) {
+  var m = Object.create(null);
+  var s = { getItem: function (k) { return k in m ? m[k] : null; }, setItem: function (k, v) { m[k] = String(v); }, removeItem: function (k) { delete m[k]; }, clear: function () { m = Object.create(null); }, key: function (i) { return Object.keys(m)[i] || null; } };
+  Object.defineProperty(s, "length", { get: function () { return Object.keys(m).length; } });
+  Object.defineProperty(window, nome, { configurable: true, value: s });
+});`;
+
 const shim = `// Demonstração do ${app}: dados de exemplo, nada sai do navegador.
 (function () {
+  ${MEMORIA}
   try { var s = ${JSON.stringify(sementes)}; for (var k in s) if (localStorage.getItem(k) === null) localStorage.setItem(k, s[k]); } catch (e) {}
   ${bancoVyntem}
   var feita = window.fetch ? window.fetch.bind(window) : null;

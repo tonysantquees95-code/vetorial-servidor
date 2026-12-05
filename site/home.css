@@ -102,3 +102,4 @@ footer a{min-height:44px;display:inline-flex;align-items:center;text-decoration:
 @media(max-width:719px){.prova .suporte{grid-column:1/-1}}
 @media(max-width:959px){#inicio{padding-bottom:0}#demo{padding-top:12px}#demo .cab{margin-bottom:16px}}
 @media(max-width:559px){.mostra{aspect-ratio:4/3}}
+.ver-dica{color:var(--suave);font-size:14px;margin-top:12px}.ver-fone{position:relative;overflow:hidden;width:min(100%,360px);aspect-ratio:390/780;margin:22px auto 0;border:8px solid #1c1330;border-radius:34px;background:#0b0d1c;box-sizing:content-box;max-width:calc(100% - 16px)}.ver-fone.deitado{width:min(100%,844px);aspect-ratio:844/390;border-radius:22px}.ver-fone iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0}#ver-apps button[hidden]{display:none}

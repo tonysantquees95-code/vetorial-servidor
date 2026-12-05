@@ -54,6 +54,7 @@ jobs:
           sparse-checkout: app
       - name: Montar a demonstração do vindex em site/demo/vindex
         continue-on-error: true
+        working-directory: .
         run: |
           cd demo-src/vindex/app
           npm ci --no-audit --no-fund
@@ -70,6 +71,7 @@ jobs:
           sparse-checkout: app
       - name: Montar a demonstração do vortex em site/demo/vortex
         continue-on-error: true
+        working-directory: .
         run: |
           cd demo-src/vortex/app
           npm ci --no-audit --no-fund
@@ -86,6 +88,7 @@ jobs:
           sparse-checkout: app
       - name: Montar a demonstração do voxix em site/demo/voxix
         continue-on-error: true
+        working-directory: .
         run: |
           cd demo-src/voxix/app
           npm ci --no-audit --no-fund
@@ -102,6 +105,7 @@ jobs:
           sparse-checkout: app/src/main/assets
       - name: Montar a demonstração do velox em site/demo/velox
         continue-on-error: true
+        working-directory: .
         run: |
           node scripts/montar-demo-velox.mjs demo-src/velox/app/src/main/assets site/demo/velox
           test -f site/demo/velox/index.html
@@ -114,6 +118,7 @@ jobs:
           sparse-checkout: app
       - name: Montar a demonstração do vyntem em site/demo/vyntem
         continue-on-error: true
+        working-directory: .
         run: |
           cd demo-src/vyntem/app
           npm ci --no-audit --no-fund
