@@ -252,7 +252,7 @@ test("atalhos curtos: /venus, /venus/android, /venus/windows e /paineldev", asyn
   assert.doesNotMatch(await responderAtalho(u, "/vindex").text(), /Mac/);
 });
 
-test("atalho /venus/web leva à Valeny AI web (iPhone)", () => {
+test("atalho /venus/web leva à Mayvis AI web (iPhone)", () => {
   const u = new URL("https://v.test/venus/web");
   assert.ok(ehAtalho("/venus/web"));
   assert.equal(responderAtalho(u, "/venus/web").headers.get("location"), "https://v.test/app/");

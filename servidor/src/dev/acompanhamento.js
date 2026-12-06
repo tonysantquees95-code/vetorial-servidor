@@ -7,7 +7,7 @@ const JANELA = 3 * DIA; // aviso atrasado além disso não sai (a data continua 
 export const PASSOS = [
   { dia: 1, rotulo: "Dia seguinte", texto: () => "Conseguiu divulgar o link? Precisa de ajuda em algo?" },
   { dia: 7, rotulo: "Dia 7", texto: () => "O que você mais usou? Conhece outra loja que precise disso?" },
-  { dia: 50, rotulo: "Dia 50", texto: (fim) => `Seus 2 meses acabam em ${dataBR(fim)}. Quer continuar com a Valeny AI por R$ 49,90 por mês, no cartão ou Pix? É opcional.` },
+  { dia: 50, rotulo: "Dia 50", texto: (fim) => `Seus 2 meses acabam em ${dataBR(fim)}. Quer continuar com a Mayvis AI por R$ 49,90 por mês, no cartão ou Pix? É opcional.` },
 ];
 
 export const dataBR = (ms) => new Date(ms - BRASILIA).toISOString().slice(0, 10).split("-").reverse().join("/");

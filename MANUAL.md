@@ -42,11 +42,11 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 | 2026-12-03 | Escala para o mural: imprimir, PDF ou JPEG em A4 deitado, formato de planilha, semanas separadas, fim de semana e feriado marcados, legenda | site/escala/imprimir.js |
 | 2026-12-03 | Escala sem equipe de exemplo (começa importando ou cadastrando), edição livre de turno/horário/troca, folga/falta/atestado com sugestão de cobertura, enviar/copiar acesso e redefinir senha | site/escala (app.js, conta.js) |
 | 2026-12-03 | Escala: o mês segue o ciclo da empresa (ex.: dia 16 ao dia 15), escolhido em Regras ou na importação; guia de primeiro acesso com botão Ajuda | site/escala, servidor/src/escala/rotas.js (campo `corte`) |
-| 2026-12-03 | Páginas de produtos com o topo da Valeny AI (logo menor e Instagram) e o ícone animado de cada app no alto | site/produto.css, site/{vindexial,vortexial,vyntenial,vixial,voxix}.html |
+| 2026-12-03 | Páginas de produtos com o topo da Mayvis AI (logo menor e Instagram) e o ícone animado de cada app no alto | site/produto.css, site/{vindexial,vortexial,vyntenial,vixial,voxix}.html |
 | 2026-12-03 | Escala Inteligente com login: coordenador pelo Vetorial ID e colaborador com usuário e senha criados pelo coordenador; escala liberada guardada no servidor | servidor/src/escala, migração 0057, site/escala (app.js = coordenador, conta.js = entrada e colaborador) |
 | 2026-12-03 | Download para Linux (.deb) do Vindexial e do DeepNux: atalhos /vindex/linux e /deepnux, atualização vindex-linux e vynx-linux | atalhos.js, atualizacao.js, dev/github.js, site/vindexial.html, conta |
 | 2026-12-03 | Escala Inteligente publicada em /escala/ (versão de teste: dados só no navegador, equipe de exemplo, sem Vetorial ID ainda) | site/escala |
-| 2026-12-03 | Valenial AI passou a se chamar Valeny AI ("Ei Valen" continua) | site, servidor e painel ao vivo |
+| 2026-12-03 | Valenial AI passou a se chamar Mayvis AI ("Ei Valen" continua) | site, servidor e painel ao vivo |
 | 2026-12-03 | Caixa da web (ramo `caixa-web`): `GET /loja/caixa/produtos` e `POST /loja/caixa/venda` (baixa estoque, venda repetida não conta duas vezes, vai ao Vyntenial); canal "Caixa (balcão)" no financeiro | `servidor/src/loja/` (`caixa.js`, `rotas.js`, `bi.js`) |
 | 2026-12-02 | Nomes finais no site (Valenial AI, Vindexial, Vortexial, Vixial, Vyntenial, DeepNux); páginas novas com redirecionamento das antigas; bloqueio dos apps leva a assinar.html | `site/`, `servidor/src` |
 | 02/12/2026 | Data única das ofertas (teste grátis e lançamento até o fim de 16/12); prazos do site em `prazos.js`; contraste da vitrine e espaço no rodapé | `site/`, `servidor/src/loja/lojas.js` |

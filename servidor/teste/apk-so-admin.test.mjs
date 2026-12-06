@@ -6,7 +6,7 @@ const req = (ua) => new Request("https://v.test/id/entrar", { headers: { "user-a
 const APK = req("Dalvik/2.1.0 (Linux; U; Android 16)");
 const NAVEGADOR = req("Mozilla/5.0 (Linux; Android 16) Chrome/140 Mobile");
 
-test("APK da Valeny AI: só o administrador entra", () => {
+test("APK da Mayvis AI: só o administrador entra", () => {
   assert.throws(() => barrarApk({}, APK, { email: "loja@exemplo.com" }), (e) => e.codigo === "apk_encerrado" && e.message === AVISO_APK && e.dados.web.endsWith("/app/"));
   assert.doesNotThrow(() => barrarApk({}, APK, { email: " VetorialTech.dev@gmail.com " }));
 });

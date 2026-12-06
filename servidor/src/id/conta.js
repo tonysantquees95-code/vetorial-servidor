@@ -152,7 +152,7 @@ export async function entrar(env, { email, senha, dispositivo, encerrar, remover
     const b = await bloqueioDeEntrada(env, u, app, agora);
     if (b) throw new ErroId(402, b.motivo, b.mensagem, { motivo: b.motivo, assinar: `${PAGINA_DE_ASSINAR}?motivo=${b.motivo}${app === "vindex" ? "&app=vindex" : ""}` });
   }
-  // no Valeny AI o identificador continua o mesmo de antes (contas antigas); nos outros apps ele leva o nome do app
+  // no Mayvis AI o identificador continua o mesmo de antes (contas antigas); nos outros apps ele leva o nome do app
   const devId = await sha256Hex(app === "venus" ? `vid:${u.id}:${d.bruto}` : `vid:${u.id}:${app}:${d.bruto}`);
   const jaTem = await env.DB.prepare("SELECT 1 AS x FROM dispositivos WHERE id = ? AND usuario = ?").bind(devId, u.id).first();
   if (!jaTem) {
@@ -179,10 +179,10 @@ export async function entrar(env, { email, senha, dispositivo, encerrar, remover
   await abrirVaga(env, u.id, devId, encerrar, agora, app);
   const sid = aleatorio(12);
   await env.DB.prepare("INSERT INTO sessoes (id, usuario, dispositivo, criado, ultimo_ping, app) VALUES (?, ?, ?, ?, ?, ?)").bind(sid, u.id, devId, agora, agora, app).run();
-  // primeira entrada na Valeny AI (ou no Vindexial, que faz parte do mesmo teste): é aqui que os 7 dias começam. Site, Vyntenial, Vortexial e Voxix não gastam o teste.
-  // origem "site" = a pessoa entrou pela página de login do site (que usa o login padrão da Valeny AI), sem abrir a Valeny AI
+  // primeira entrada na Mayvis AI (ou no Vindexial, que faz parte do mesmo teste): é aqui que os 7 dias começam. Site, Vyntenial, Vortexial e Voxix não gastam o teste.
+  // origem "site" = a pessoa entrou pela página de login do site (que usa o login padrão da Mayvis AI), sem abrir a Mayvis AI
   if (origem !== "site" && APPS_QUE_COMECAM_O_TESTE.has(app)) await comecarTeste(env, u.loja, agora);
-  // o criador de sites só publica depois que a conta entrou na própria Valeny AI (app, Windows ou web)
+  // o criador de sites só publica depois que a conta entrou na própria Mayvis AI (app, Windows ou web)
   if (origem !== "site" && app.startsWith("venus")) await env.DB.prepare("UPDATE usuarios SET entrou_venus = ? WHERE id = ? AND entrou_venus = 0").bind(agora, u.id).run();
   const token = await assinar(env, { sub: u.id, sid, dev: devId }, { agora });
   return { token, sessao: sid, dispositivo: devId, app, usuario: { id: u.id, email: u.email, nome: u.nome } };
@@ -213,7 +213,7 @@ export async function salvarPerfil(env, ctx, { nome, foto }, agora = Date.now())
 
 /**
  * Token de um aplicativo da suíte (Vindexial, Vortexial…) no MESMO aparelho: usa a mesma sessão do aparelho,
- * então não ocupa outra vaga das 2 ativas, e sair da Valeny AI derruba todos.
+ * então não ocupa outra vaga das 2 ativas, e sair da Mayvis AI derruba todos.
  */
 export async function tokenDeApp(env, ctx, app, agora = Date.now()) {
   if (!APPS_DA_SUITE.has(app)) throw new ErroId(400, "app_invalido", "Aplicativo desconhecido.");
@@ -223,9 +223,9 @@ export async function tokenDeApp(env, ctx, app, agora = Date.now()) {
 export const ehJwt = (t) => /^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(t || "");
 export const tokenDoPedido = (req) => (/^Bearer\s+(\S+)$/.exec(req.headers.get("authorization") || "") || [])[1] || "";
 
-// ------------------------------------------------------------------ APK Android da Valeny AI: só o administrador
+// ------------------------------------------------------------------ APK Android da Mayvis AI: só o administrador
 export const ENDERECO_DA_WEB = "https://venus-servidor.tonysantquees95.workers.dev/app/";
-export const AVISO_APK = "O app Android da Valeny AI não é mais usado. Agora ela funciona pela web: " + ENDERECO_DA_WEB.replace("https://", "");
+export const AVISO_APK = "O app Android da Mayvis AI não é mais usado. Agora ela funciona pela web: " + ENDERECO_DA_WEB.replace("https://", "");
 /** O app nativo fala com o servidor como "Dalvik/…"; navegadores (inclusive no Android) se apresentam como "Mozilla/…". */
 export const pedidoDoApk = (req) => /^Dalvik\//.test(req.headers.get("user-agent") || "");
 export const erroDoApk = (status, codigo) => new ErroId(status, codigo, AVISO_APK, { motivo: "apk_encerrado", web: ENDERECO_DA_WEB });

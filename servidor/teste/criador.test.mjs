@@ -80,7 +80,7 @@ test("logo: nunca aceita SVG nem endereço vindo de fora", () => {
   assert.equal(imagemValida(JPEG).tipo, "image/jpeg");
 });
 
-test("salvar pelo site não gasta o teste e não libera publicar; publicar pede entrada na Valeny AI e conferência", async () => {
+test("salvar pelo site não gasta o teste e não libera publicar; publicar pede entrada na Mayvis AI e conferência", async () => {
   const env = ENV(), a = await conta(env);
   assert.equal((await chamar(env, "GET", "/criador/projeto")).s, 401);
   assert.equal((await salvar(env, undefined)).s, 401);

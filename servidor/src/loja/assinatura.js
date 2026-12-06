@@ -8,28 +8,28 @@ import { conferirTotp, novoSegredo, uriOtp } from "./totp.js";
 
 export const PRECO_CENTAVOS = 4990;
 export const DIAS_DO_PLANO = 30;
-/** Plano anual da Valeny AI: R$ 499 de uma vez (2 meses grátis), Pix ou débito, 365 dias, sem renovar sozinho. */
+/** Plano anual da Mayvis AI: R$ 499 de uma vez (2 meses grátis), Pix ou débito, 365 dias, sem renovar sozinho. */
 export const ANUAL = { pacote: "venus", centavos: 49900, dias: 365 };
 const diasDoPagamento = (id) => (String(id).startsWith("anu_") ? ANUAL.dias : DIAS_DO_PLANO);
 const DIA = 86_400_000;
-const titulo = "Valeny AI — Plano Fundadores (mensal)";
+const titulo = "Mayvis AI — Plano Fundadores (mensal)";
 
 /**
- * Pacotes mensais. O teste grátis de 7 dias libera Valeny AI e Vindexial (o Vortexial é grátis); depois, vale o pacote assinado.
+ * Pacotes mensais. O teste grátis de 7 dias libera Mayvis AI e Vindexial (o Vortexial é grátis); depois, vale o pacote assinado.
  * `fora: true` = não é mais vendido (o Vortexial ficou grátis). Continua aqui só para quem já pagou não perder nada.
  */
 export const PACOTES = {
-  venus: { nome: "Valeny AI", centavos: 4990, apps: { vindex: false, vortex: false, vyntem: false } },
-  venus_vindex: { nome: "Valeny AI + Vindexial", centavos: 6990, apps: { vindex: true, vortex: false, vyntem: false } },
-  venus_vortex: { fora: true, nome: "Valeny AI + Vortexial", centavos: 7000, apps: { vindex: false, vortex: true, vyntem: false } },
-  completo: { fora: true, nome: "Valeny AI + Vindexial + Vortexial", centavos: 10000, apps: { vindex: true, vortex: true, vyntem: true } },
-  // vendidos sozinhos, sem a Valeny AI
+  venus: { nome: "Mayvis AI", centavos: 4990, apps: { vindex: false, vortex: false, vyntem: false } },
+  venus_vindex: { nome: "Mayvis AI + Vindexial", centavos: 6990, apps: { vindex: true, vortex: false, vyntem: false } },
+  venus_vortex: { fora: true, nome: "Mayvis AI + Vortexial", centavos: 7000, apps: { vindex: false, vortex: true, vyntem: false } },
+  completo: { fora: true, nome: "Mayvis AI + Vindexial + Vortexial", centavos: 10000, apps: { vindex: true, vortex: true, vyntem: true } },
+  // vendidos sozinhos, sem a Mayvis AI
   vortex: { fora: true, nome: "Vortexial", centavos: 2490, apps: { vindex: false, vortex: true, vyntem: false } },
   vindex: { nome: "Vindexial", centavos: 3490, apps: { vindex: true, vortex: false, vyntem: false } },
   vindex_vortex: { fora: true, nome: "Vindexial + Vortexial", centavos: 5000, apps: { vindex: true, vortex: true, vyntem: false } },
 };
 /**
- * Promoção de lançamento: a suíte completa (Valeny AI + Vindexial) a R$ 49,90 por mês para quem assinar até o fim da promoção;
+ * Promoção de lançamento: a suíte completa (Mayvis AI + Vindexial) a R$ 49,90 por mês para quem assinar até o fim da promoção;
  * quem assina nesse período mantém os R$ 49,90 por 6 meses (no cartão, a assinatura tem 6 cobranças; no Pix/débito, o preço fica travado).
  * Depois disso valem os preços normais. A data do fim pode ser mudada pela variável PROMO_FIM (ex.: 2026-12-16T23:59:59-03:00).
  */
@@ -88,17 +88,17 @@ export const tokenMercadoPago = (env) => lerSegredo(env, "MERCADOPAGO_ACCESS_TOK
 /**
  * forma "recorrente": assinatura mensal no cartão de crédito (renova sozinha).
  * forma "avulso": paga 30 dias por Pix ou cartão de débito, sem renovação automática: vencendo, a pessoa paga mais 30 dias quando puder.
- * forma "anual": só para a Valeny AI; paga 365 dias de uma vez (R$ 499) por Pix ou débito, também sem renovar sozinho.
+ * forma "anual": só para a Mayvis AI; paga 365 dias de uma vez (R$ 499) por Pix ou débito, também sem renovar sozinho.
  */
 export async function iniciarCobranca(env, loja, gateway, origem, agora = Date.now(), pacoteEscolhido = "venus", emailPagador = "", forma = "recorrente", retorno = "") {
   const volta = retornoValido(retorno, origem) || origem; // depois de pagar, volta para a página de agradecimento do site
   const anual = forma === "anual";
   const pacote = aVenda(pacoteEscolhido);
   if (PACOTES[pacote].fora) throw new ErroLoja(409, "pacote_fora_de_venda", "O Vortexial agora é grátis: é só entrar com o Vetorial ID.");
-  if (anual && pacote !== ANUAL.pacote) throw new ErroLoja(400, "anual_so_venus", "O plano anual vale só para a Valeny AI.");
+  if (anual && pacote !== ANUAL.pacote) throw new ErroLoja(400, "anual_so_venus", "O plano anual vale só para a Mayvis AI.");
   const { centavos: precoMensal, promo } = await precoDoPacote(env, loja, pacote, agora);
   const preco = anual ? ANUAL.centavos : precoMensal;
-  const titulo = anual ? "Valeny AI — Plano anual (365 dias)" : tituloDo(pacote);
+  const titulo = anual ? "Mayvis AI — Plano anual (365 dias)" : tituloDo(pacote);
   if (!["infinitepay", "mercadopago"].includes(gateway)) throw new ErroLoja(400, "gateway_invalido", "Use infinitepay ou mercadopago.");
   const avulso = forma === "avulso" || anual;
   const id = `${anual ? "anu" : avulso ? "avu" : "ass"}_${loja.id}_${aleatorio(4)}`;
@@ -112,13 +112,13 @@ export async function iniciarCobranca(env, loja, gateway, origem, agora = Date.n
     url = d.url || d.checkout_url || d.link;
   } else {
     const tokenMP = await tokenMercadoPago(env);
-    if (!tokenMP) throw new ErroLoja(503, "gateway_desligado", "O Mercado Pago da Valeny AI ainda não foi ligado neste servidor. O dono precisa enviar o token (veja o aviso nos Ajustes).");
+    if (!tokenMP) throw new ErroLoja(503, "gateway_desligado", "O Mercado Pago da Mayvis AI ainda não foi ligado neste servidor. O dono precisa enviar o token (veja o aviso nos Ajustes).");
     if (avulso) {
       // pagamento único de 30 dias: só Pix e débito (sem cartão de crédito e sem boleto); o aviso do pagamento chega pelo mesmo webhook
       const pref = await http("https://api.mercadopago.com/checkout/preferences", {
         method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${tokenMP}` },
         body: JSON.stringify({
-          items: [{ id: pacote, title: `${anual ? "Valeny AI — Plano anual" : tituloDo(pacote)} · ${anual ? ANUAL.dias : DIAS_DO_PLANO} dias`, quantity: 1, currency_id: "BRL", unit_price: preco / 100 }],
+          items: [{ id: pacote, title: `${anual ? "Mayvis AI — Plano anual" : tituloDo(pacote)} · ${anual ? ANUAL.dias : DIAS_DO_PLANO} dias`, quantity: 1, currency_id: "BRL", unit_price: preco / 100 }],
           external_reference: id, notification_url: `${origem}/assinatura/webhook/mercadopago`,
           back_urls: { success: volta, failure: volta, pending: volta }, auto_return: "approved",
           payment_methods: { excluded_payment_types: [{ id: "credit_card" }, { id: "ticket" }, { id: "atm" }] },
@@ -321,7 +321,7 @@ export async function estadoDaAssinatura(env, loja, agora = Date.now()) {
     emTeste: agora < loja.trial_fim && agora >= (loja.ativo_ate || 0), diasDeTesteRestantes: trialRestante, diasPagosRestantes: pagoRestante,
     fimDoAcesso: Math.max(loja.trial_fim || 0, loja.ativo_ate || 0),
     acesso: agora < Math.max(loja.trial_fim || 0, loja.ativo_ate || 0), // conta ativa (vale para o Vindexial e o Vortexial)
-    venus: acessoLiberado(loja, agora), // a Valeny AI em si: pacotes sem ela não abrem a loja
+    venus: acessoLiberado(loja, agora), // a Mayvis AI em si: pacotes sem ela não abrem a loja
     pagamentoAguardandoLiberacao: pend.n > 0, doisFatores: !!loja.totp_ativo,
   };
 }

@@ -73,9 +73,9 @@ export async function tratarLogo(req, env, url, caminho) {
       if (!m) return json({ error: "modelo não encontrado" }, 404);
       const nome = String(corpo.nome ?? "").trim();
       if (!nome) return json({ error: "Escreva o nome do seu negócio." }, 400);
-      if (!m.gratis && !(await semLimite(env, ctx.usuario))) return json({ error: "Este modelo é só para quem tem assinatura da Valeny AI.", codigo: "assinatura" }, 403);
+      if (!m.gratis && !(await semLimite(env, ctx.usuario))) return json({ error: "Este modelo é só para quem tem assinatura da Mayvis AI.", codigo: "assinatura" }, 403);
       const r = await registrarLogo(env, ctx.usuario);
-      if (!r.ok) return json({ ...r, error: "Você já criou os 2 logos grátis de hoje. Volte amanhã ou conheça os planos da Valeny AI.", codigo: "limite" }, 429);
+      if (!r.ok) return json({ ...r, error: "Você já criou os 2 logos grátis de hoje. Volte amanhã ou conheça os planos da Mayvis AI.", codigo: "limite" }, 429);
       return json({ ...r, svg: svgDoModelo(m, nome, String(corpo.subtitulo ?? "")) });
     }
     if (caminho === "/ferramentas/logo/personalizado" && req.method === "POST") {
@@ -83,9 +83,9 @@ export async function tratarLogo(req, env, url, caminho) {
       const espec = especDoEditor(corpo);
       if (!String(espec.nome || "").trim()) return json({ error: "Escreva o nome do seu negócio.", codigo: "nome" }, 400);
       const assinante = await semLimite(env, ctx.usuario);
-      if (espec.neon.ativo && !assinante) return json({ error: "O efeito neon é só para quem tem assinatura da Valeny AI.", codigo: "assinatura" }, 403);
+      if (espec.neon.ativo && !assinante) return json({ error: "O efeito neon é só para quem tem assinatura da Mayvis AI.", codigo: "assinatura" }, 403);
       const r = await registrarLogo(env, ctx.usuario);
-      if (!r.ok) return json({ ...r, error: "Você já criou os 2 logos grátis de hoje. Volte amanhã ou conheça os planos da Valeny AI.", codigo: "limite" }, 429);
+      if (!r.ok) return json({ ...r, error: "Você já criou os 2 logos grátis de hoje. Volte amanhã ou conheça os planos da Mayvis AI.", codigo: "limite" }, 429);
       return json({ ...r, espec, svg: logoSvg(espec) });
     }
     return json({ error: "não encontrado" }, 404);

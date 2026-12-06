@@ -9,14 +9,14 @@ export function ehAtalho(caminho) {
   return /^\/(venus|vindex|vortex)(\/(android|windows|web))?$|^\/venus\/mac$|^\/paineldev(\/(android|windows))?$|^\/(voxix|velox|vyntem)(\/(android|windows))?$|^\/(drive|vspace|vetogoshi|aetheris)(\/android)?$|^\/vexperyon\/(android|windows)$|^\/brazzuca\/android$|^\/vindex\/linux$|^\/deepnux(\/(windows|linux))?$/i.test(caminho.toLowerCase());
 }
 
-const pagina = (origem) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Valeny AI · Vetorial Tech</title>
+const pagina = (origem) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mayvis AI · Vetorial Tech</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#070B14;color:#e8ecf4;font:16px system-ui,sans-serif}main{max-width:420px;padding:24px;text-align:center}h1{margin:0 0 6px}p{color:#9aa6bd}a{display:block;margin:12px 0;padding:14px;border-radius:14px;background:#7c3aed;color:#fff;text-decoration:none;font-weight:600}a.s{background:#1b2436}.q{text-align:left;background:#0f1626;border:1px solid #1e2a44;border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px;color:#c4cde0}.q b{color:#fff}.q ul{margin:6px 0 0;padding-left:18px}</style></head>
-<body><main><h1>Valeny AI</h1><p>Assistente e central da sua loja. Baixe o app:</p>
+<body><main><h1>Mayvis AI</h1><p>Assistente e central da sua loja. Baixe o app:</p>
 <div class="q"><b>Android:</b> agora pela web, como assistente comercial. Abra o link e toque em Instalar para criar o atalho.</div>
 <a href="${origem}/app/">Android: usar pela web</a><a href="${origem}/venus/windows">Baixar para Windows</a><a href="${origem}/venus/mac">Baixar para Mac</a>
 <div class="q"><b>iPhone (pelo navegador):</b> só assistente comercial. Não funciona como assistente pessoal nem controla o aparelho. Abra o link, toque em Compartilhar e em "Adicionar à Tela de Início".</div>
 <a href="${origem}/app/">Usar no navegador / iPhone</a>
-<div class="q"><b>Como a Valeny AI funciona:</b> a inteligência (conversa, PDF, áudio, fotos, imagens) já vem do nosso servidor, sem você criar chave nenhuma. Você só configura a loja e, se quiser publicar no Instagram, a conexão com a Meta.<ul><li>Instagram: posts e stories automáticos, acompanhamento de seguidores e criação de imagens. Sem resposta automática no direct: a Valeny AI escreve e você copia e cola nas respostas rápidas.</li></ul></div>
+<div class="q"><b>Como a Mayvis AI funciona:</b> a inteligência (conversa, PDF, áudio, fotos, imagens) já vem do nosso servidor, sem você criar chave nenhuma. Você só configura a loja e, se quiser publicar no Instagram, a conexão com a Meta.<ul><li>Instagram: posts e stories automáticos, acompanhamento de seguidores e criação de imagens. Sem resposta automática no direct: a Mayvis AI escreve e você copia e cola nas respostas rápidas.</li></ul></div>
 <a class="s" href="${PAINEL_DEV}">Painel Dev (administrador)</a></main></body></html>`;
 
 const paginaVortex = (origem) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vortexial · Vetorial Tech</title>
@@ -24,7 +24,7 @@ const paginaVortex = (origem) => `<!doctype html><html lang="pt-BR"><head><meta 
 <body><main><h1>VORTEX</h1><p>Central de jogos retrô. Baixe o app:</p>
 <a href="${origem}/vortex/android">Baixar para Android</a><a href="${origem}/vortex/windows">Baixar para Windows</a></main></body></html>`;
 
-const paginaVindex = (origem) => pagina(origem).replace("<h1>Valeny AI</h1><p>Assistente e central da sua loja. Baixe o app:</p>", "<h1>Vindexial</h1><p>Otimizador e organizador de arquivos. Baixe o app:</p>").replace(`<a href="${origem}/app/">Android: usar pela web</a>`, `<a href="${origem}/vindex/android">Baixar para Android</a>`).replace(`${origem}/venus/windows`, `${origem}/vindex/windows`).replace("<title>Valeny AI", "<title>Vindexial").replace(/<a href="[^"]*\/venus\/mac">[^<]*<\/a>/, "").replace(/<div class="q">[\s\S]*?<\/div>\n?/g, "").replace(/<a href="[^"]*\/app\/">[^<]*<\/a>/, "").replace('<a class="s"', `<a href="${origem}/vindex/linux">Baixar para Linux (.deb)</a><a class="s"`);
+const paginaVindex = (origem) => pagina(origem).replace("<h1>Mayvis AI</h1><p>Assistente e central da sua loja. Baixe o app:</p>", "<h1>Vindexial</h1><p>Otimizador e organizador de arquivos. Baixe o app:</p>").replace(`<a href="${origem}/app/">Android: usar pela web</a>`, `<a href="${origem}/vindex/android">Baixar para Android</a>`).replace(`${origem}/venus/windows`, `${origem}/vindex/windows`).replace("<title>Mayvis AI", "<title>Vindexial").replace(/<a href="[^"]*\/venus\/mac">[^<]*<\/a>/, "").replace(/<div class="q">[\s\S]*?<\/div>\n?/g, "").replace(/<a href="[^"]*\/app\/">[^<]*<\/a>/, "").replace('<a class="s"', `<a href="${origem}/vindex/linux">Baixar para Linux (.deb)</a><a class="s"`);
 
 /** Páginas curtas de download dos apps que só têm atalho (Voxix, Vixial, Vetorial Drive). */
 const APPS_COM_PAGINA = {

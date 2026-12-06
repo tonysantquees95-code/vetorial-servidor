@@ -60,8 +60,8 @@ if (app === "venus") {
     [/pix|pagar|pagamento|cart[aã]o|parcel/i, "Aceitamos Pix (com 5% de desconto), cartão em até 6x sem juros e boleto. Se for no Pix, eu gero o código na hora e dou baixa no estoque assim que o pagamento cair."],
     [/vend|faturei|faturamento|hoje|resumo/i, "Hoje a loja vendeu R$ 1.284,50 em 9 pedidos. O mais vendido foi o Fone Bluetooth (4 unidades). Há 2 pedidos aguardando pagamento e 1 para despachar."],
     [/troca|devol|garantia|arrepend/i, "Você pode trocar ou devolver em até 7 dias após receber, sem custo, se o produto estiver na embalagem. A garantia dos eletrônicos é de 12 meses."],
-    [/hor[aá]rio|aberto|funciona|atendimento|endere[cç]o|onde/i, "Atendemos de segunda a sábado, das 9h às 19h, e a Valeny responde 24 horas por dia. A loja física fica em Porto Alegre, e o envio sai todo dia útil até as 16h."],
-    [/oi|ol[aá]|bom dia|boa tarde|boa noite/i, "Oi! Eu sou a Valeny. Posso responder sobre prazo de entrega, estoque, formas de pagamento, trocas e o resumo de vendas do dia. O que você quer saber?"]
+    [/hor[aá]rio|aberto|funciona|atendimento|endere[cç]o|onde/i, "Atendemos de segunda a sábado, das 9h às 19h, e a Mayvis responde 24 horas por dia. A loja física fica em Porto Alegre, e o envio sai todo dia útil até as 16h."],
+    [/oi|ol[aá]|bom dia|boa tarde|boa noite/i, "Oi! Eu sou a May, da Mayvis AI. Posso responder sobre prazo de entrega, estoque, formas de pagamento, trocas e o resumo de vendas do dia. O que você quer saber?"]
   ];
   var FALHA = "Esta é uma demonstração, então só respondo algumas perguntas prontas. Tente: “Qual o prazo de entrega?”, “Tem fone bluetooth?”, “Como posso pagar?”, “Quanto vendi hoje?” ou “Como funciona a troca?”";
   function resposta(t) { for (var i = 0; i < RESPOSTAS.length; i++) if (RESPOSTAS[i][0].test(t)) return RESPOSTAS[i][1]; return FALHA; }

@@ -69,7 +69,7 @@ const CRIADOR = [
   ["criar-catalogo", "criar/", async (p) => { await criador(p); await proximo(p, 2); }],
   ["criar-logo", "criar/", async (p) => { await criador(p); await proximo(p, 3); await p.locator('[data-k="aba"][data-v="Criar o meu"]').click(); }],
   ["criar-visual", "criar/", async (p) => { await criador(p); await proximo(p, 4); await p.locator('[data-k="cor"][data-v="5"]').click(); }],
-  ["criar-falta-venus", "criar/", async (p) => { await noFim(p, "comida"); if (!/Conhecer a Valeny AI/.test(await p.locator("#rodape").innerText())) throw new Error("sem entrar na Valeny AI não aparece publicar"); }],
+  ["criar-falta-venus", "criar/", async (p) => { await noFim(p, "comida"); if (!/Conhecer a Mayvis AI/.test(await p.locator("#rodape").innerText())) throw new Error("sem entrar na Mayvis AI não aparece publicar"); }],
   ["criar-apresentacao", "criar/", async (p) => { await noFim(p, "beleza"); await proximo(p); await p.locator("[data-pularcena]").click(); await p.locator("[data-jaentrei]").waitFor(); }],
   ["criar-publicar", "criar/", async (p) => { await noFim(p, "servicos", { situacao: { entrouNaVenus: true } }); await proximo(p); if (!/Marque que você conferiu/.test(await p.locator("#recado").innerText())) throw new Error("publicar sem conferir precisa avisar"); }],
   ["criar-no-ar", "criar/", async (p) => { await noFim(p, "loja", { publicado: true, situacao: { entrouNaVenus: true } }); await p.locator("[data-tirardoar]").click(); }],
@@ -170,7 +170,7 @@ export default {
     ["home-baixar", "", async (p) => {
       await p.locator(".fim [data-abrir-baixar]").scrollIntoViewIfNeeded(); await p.locator(".fim [data-abrir-baixar]").click(); await p.waitForTimeout(300);
       for (const id of ["dl-windows", "dl-mac", "dl-web"]) if (!/^https:/.test((await p.locator("#" + id).getAttribute("href")) || "")) throw new Error("falta o endereço de " + id);
-      if (await p.locator("#dl-android").count()) throw new Error("o APK Android da Valeny AI não é mais oferecido");
+      if (await p.locator("#dl-android").count()) throw new Error("o APK Android da Mayvis AI não é mais oferecido");
       await p.locator("#play-protect summary").click();
     }],
     ["home-baixar-fecha", "", async (p) => {
@@ -178,7 +178,7 @@ export default {
       if (await p.locator("#baixar").isVisible()) throw new Error("Esc não fechou a janela de baixar");
     }],
     ["home-sem-vitrine", "", async (p) => {
-      if ((await p.locator('a[href^="vitrine"]').count()) || /Vitrine/.test(await p.locator("body").innerText())) throw new Error("a home ainda cita a Valeny AI Vitrine");
+      if ((await p.locator('a[href^="vitrine"]').count()) || /Vitrine/.test(await p.locator("body").innerText())) throw new Error("a home ainda cita a Mayvis AI Vitrine");
     }],
     ["voxix-espera-erro", "voxix.html", async (p) => {
       await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("on", "in", "visivel", "v")));
@@ -347,7 +347,7 @@ export default {
       await p.click('.fr-ed-op:has-text("Com neon")'); await p.waitForTimeout(400);
       if (!(await p.locator(".fr-ed-msg").innerText()).includes("assinatura")) throw new Error("o aviso do neon (assinatura) não apareceu");
       await p.click(".fr-ed-caixa .fr-nav .btn:not(.sec)"); await ESPERA(p);
-      if (!(await p.locator("#fr-assine").isVisible())) throw new Error("com neon e sem assinatura, deveria abrir a janela 'Assine a Valeny AI'");
+      if (!(await p.locator("#fr-assine").isVisible())) throw new Error("com neon e sem assinatura, deveria abrir a janela 'Assine a Mayvis AI'");
       if (criou) throw new Error("neon sem assinatura não deveria criar o logo");
       await p.click('#fr-assine button:has-text("Agora não")');
       await p.click('.fr-ed-op:has-text("Sem neon")');
@@ -488,7 +488,7 @@ export default {
       await p.click('#fr-st-layouts button:has-text("Vitrine de produtos")'); await ESPERA(p);
       if (!logado && !(await p.locator("#fr-st-convite").isVisible())) throw new Error("o convite do formato bloqueado não apareceu");
       await p.click("#fr-st-segue"); await ESPERA(p);
-      if (!(await p.locator("#fr-assine").isVisible())) throw new Error("ao continuar com formato de assinatura, deveria abrir a janela 'Assine a Valeny AI'");
+      if (!(await p.locator("#fr-assine").isVisible())) throw new Error("ao continuar com formato de assinatura, deveria abrir a janela 'Assine a Mayvis AI'");
       if (!(await p.locator('.fr-passo[data-passo="3"]').isVisible())) throw new Error("deveria continuar no passo 3 enquanto o formato for de assinatura");
       await p.click('#fr-assine button:has-text("Agora não")');
       await p.click('#fr-st-layouts button:has-text("Serviços em lista")');
@@ -900,7 +900,7 @@ export default {
     }],
     ["vitrine", "vitrine/", async (p) => {
       await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("on", "in", "visivel")));
-      if (await p.locator("nav.abas-m, header.topo, .faixa-ig").count()) throw new Error("a Valeny AI Vitrine ainda mostra o menu do site da Vetorial Tech");
+      if (await p.locator("nav.abas-m, header.topo, .faixa-ig").count()) throw new Error("a Mayvis AI Vitrine ainda mostra o menu do site da Vetorial Tech");
       if (!(await p.locator(".vv-topo").isVisible()) || !(await p.locator(".vv-rodape").isVisible())) throw new Error("falta o cabeçalho ou o rodapé próprios da Vitrine");
     }],
     pagina("ferramentas-redireciona", "ferramentas.html"),

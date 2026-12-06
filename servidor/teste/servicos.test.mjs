@@ -199,7 +199,7 @@ test("painel é público mas sem dados: tudo vem pela API com token", async () =
   const q = new Request(ORIGEM + "/painel");
   const r = await tratarLoja(q, env, {}, new URL(q.url), "/painel");
   assert.equal(r.status, 200);
-  assert.ok((await r.text()).includes("VALENY AI · PAINEL"));
+  assert.ok((await r.text()).includes("MAYVIS AI · PAINEL"));
   assert.ok(r.headers.get("content-security-policy").includes("default-src 'none'"));
   assert.equal((await chamar(env, "GET", "/bi/financeiro", null)).status, 401);
 });

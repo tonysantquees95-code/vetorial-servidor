@@ -13,7 +13,7 @@
     const canvas = $("fr-pf-canvas");
     let foto = null;          // canvas já reduzido
     let qrImg = null, qrDe = ""; // QR do WhatsApp (imagem) e para qual link foi baixado
-    let ilimitado = false;    // plano pago: sem marca "Feito com a Valeny AI"
+    let ilimitado = false;    // plano pago: sem marca "Feito com a Mayvis AI"
     let gerado = false;       // já passou pelo "Gerar panfleto" (login + contagem)
 
     // ------------------------------------------------------------ texto dos campos
@@ -82,7 +82,7 @@
       x.strokeStyle = cor; x.lineWidth = Math.max(3, tam / 14); x.beginPath(); x.moveTo(ini - 4, py + tam * 0.55); x.lineTo(ini + w + 4, py + tam * 0.55); x.stroke();
     }
 
-    /** Rodapé: contatos à esquerda, QR do WhatsApp à direita, marca da Valeny AI por último. Devolve a altura usada. */
+    /** Rodapé: contatos à esquerda, QR do WhatsApp à direita, marca da Mayvis AI por último. Devolve a altura usada. */
     function rodape(x, W, H, d, fundo, texto, destaque, marca) {
       const u = W / 1000, fh = (H > W * 1.2 ? 190 : 170) * u;
       x.fillStyle = fundo; x.fillRect(0, H - fh, W, fh);
@@ -98,7 +98,7 @@
         x.fillStyle = "#fff"; caixa(x, null, qx - 8 * u, qy - 8 * u, qr + 16 * u, qr + 16 * u, 14 * u); x.fill();
         x.drawImage(qrImg, qx, qy, qr, qr);
       }
-      if (marca) escrever(x, "Feito com a Valeny AI", 0, H - 30 * u, W - m, { tam: 18 * u, peso: 600, cor: texto, alinhar: "right", max: 1 });
+      if (marca) escrever(x, "Feito com a Mayvis AI", 0, H - 30 * u, W - m, { tam: 18 * u, peso: 600, cor: texto, alinhar: "right", max: 1 });
       return fh;
     }
 
@@ -208,7 +208,7 @@
     function mostrarLimite(s) {
       const e = $("fr-pf-limite");
       if (!s || s.ilimitado) { e.hidden = true; return; }
-      e.textContent = s.restantes === 0 ? "Você já gerou os 2 panfletos de hoje. Volte amanhã ou conheça os planos da Valeny AI." : s.restantes === 1 ? "Você ainda pode gerar 1 panfleto hoje." : "Você pode gerar 2 panfletos por dia, de graça.";
+      e.textContent = s.restantes === 0 ? "Você já gerou os 2 panfletos de hoje. Volte amanhã ou conheça os planos da Mayvis AI." : s.restantes === 1 ? "Você ainda pode gerar 1 panfleto hoje." : "Você pode gerar 2 panfletos por dia, de graça.";
       e.hidden = false;
     }
     async function gerar() {
@@ -220,7 +220,7 @@
       try {
         const r = await FR.chamar("POST", "/panfleto/uso");
         if (r.status === 401) { FR.guardarToken(""); return FR.pedirEntrada(gerar, "Sua sessão venceu. Entre de novo para continuar."); }
-        if (r.status === 429) { mostrarLimite(r.corpo); return aviso("Você já gerou os 2 panfletos grátis de hoje. Volte amanhã ou conheça os planos da Valeny AI."); }
+        if (r.status === 429) { mostrarLimite(r.corpo); return aviso("Você já gerou os 2 panfletos grátis de hoje. Volte amanhã ou conheça os planos da Mayvis AI."); }
         if (r.status !== 200) return aviso(r.corpo.error || "Não consegui gerar agora. Tente de novo.");
         ilimitado = !!r.corpo.ilimitado; gerado = true;
         mostrarLimite(r.corpo); redesenhar();

@@ -69,7 +69,7 @@
     function mostrarLimite(s) {
       const e = $("fr-lg-limite");
       if (!s || s.ilimitado) { e.hidden = true; return; }
-      e.textContent = s.restantes === 0 ? "Você já criou os 2 logos de hoje. Volte amanhã ou conheça os planos da Valeny AI." : s.restantes === 1 ? "Você ainda pode criar 1 logo hoje." : "Você pode criar 2 logos por dia, de graça.";
+      e.textContent = s.restantes === 0 ? "Você já criou os 2 logos de hoje. Volte amanhã ou conheça os planos da Mayvis AI." : s.restantes === 1 ? "Você ainda pode criar 1 logo hoje." : "Você pode criar 2 logos por dia, de graça.";
       e.hidden = false;
     }
 

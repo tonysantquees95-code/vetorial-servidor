@@ -1,4 +1,4 @@
-// IA da Valeny AI para os apps: rota compatível com a da OpenAI/Groq, só para quem está logado no Vetorial ID.
+// IA da Mayvis AI para os apps: rota compatível com a da OpenAI/Groq, só para quem está logado no Vetorial ID.
 // O app não guarda chave nenhuma de IA: manda o pedido para cá com o token do Vetorial ID, e a chave da Groq fica só no servidor.
 //
 //   GET  /ia/v1/models
@@ -75,7 +75,7 @@ export async function tratarProxyIA(req, env, ctx, caminho, { validar = validarS
   return new Response(r.body, { status: r.status, headers: { "content-type": r.headers.get("content-type") || "application/json", "cache-control": "no-store" } });
 }
 
-// Gemini da Valeny AI: o app manda o pedido do Gemini como sempre, mas para cá, com o token do Vetorial ID;
+// Gemini da Mayvis AI: o app manda o pedido do Gemini como sempre, mas para cá, com o token do Vetorial ID;
 // a chave do Google fica só no servidor. Serve PDF, áudio, foto, busca em notas e memória (embeddings).
 async function tratarGemini(req, env, caminho) {
   const chaves = chavesGemini(env);

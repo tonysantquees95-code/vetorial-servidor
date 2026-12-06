@@ -1,4 +1,4 @@
-// Catálogo digital da Valeny AI Vitrine: a página pública /c/<nome>, as fotos e a edição (pede o Vetorial ID só ao publicar).
+// Catálogo digital da Mayvis AI Vitrine: a página pública /c/<nome>, as fotos e a edição (pede o Vetorial ID só ao publicar).
 import { ErroId, validarSessao } from "../id/conta.js";
 import { semLimite } from "../pdf/uso.js";
 import { CORES, LIMITE_PRODUTOS_GRATIS, LIMITE_PRODUTOS_PAGO, normalizarCatalogo, renderizarCatalogo, slugDe, slugValido, temaPorId, TEMAS } from "./dados.js";
@@ -67,7 +67,7 @@ export async function tratarCatalogo(req, env, url, caminho) {
       const corpo = await req.json().catch(() => ({}));
       const { erros, valor } = normalizarCatalogo(corpo, { limiteProdutos });
       if (erros.length) return json({ error: erros[0], erros, ...situacao }, 400);
-      if (!temaPorId(valor.tema).gratis && !assinante) return json({ error: "Este tema é só para quem tem assinatura da Valeny AI.", codigo: "assinatura", ...situacao }, 403);
+      if (!temaPorId(valor.tema).gratis && !assinante) return json({ error: "Este tema é só para quem tem assinatura da Mayvis AI.", codigo: "assinatura", ...situacao }, 403);
       const agora = Date.now();
       let l = await meu();
       let id = l?.id;

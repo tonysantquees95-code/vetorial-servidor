@@ -49,4 +49,4 @@ export async function conferirTotp(segredo, codigo, agora = Date.now(), ultimoCo
   return null;
 }
 
-export const uriOtp = (segredo, conta) => `otpauth://totp/${encodeURIComponent("Valeny AI:" + conta)}?secret=${segredo}&issuer=${encodeURIComponent("Valeny AI")}&digits=6&period=30`;
+export const uriOtp = (segredo, conta) => `otpauth://totp/${encodeURIComponent("Mayvis AI:" + conta)}?secret=${segredo}&issuer=${encodeURIComponent("Mayvis AI")}&digits=6&period=30`;

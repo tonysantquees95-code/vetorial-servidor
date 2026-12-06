@@ -121,7 +121,7 @@ export async function tratarCardapio(req, env, url, caminho, opcoes = {}) {
     if (arquivos.some((a) => !a)) return json({ error: "Só aceitamos foto (JPG) ou PDF do cardápio.", codigo: "tipo" }, 400);
     if (arquivos.filter((a) => a.mime === "application/pdf").length > 1) return json({ error: "Mande um PDF por vez.", codigo: "tipo" }, 400);
     const s = await situacaoCardapio(env, ctx.usuario, opcoes.agora);
-    if (!(await reservarLeitura(env, ctx.usuario, opcoes.agora))) return json({ error: `Você usou as ${s.limite} leituras de hoje. Volte amanhã ou assine a Valeny AI para ler mais.`, codigo: "limite", ...s }, 429);
+    if (!(await reservarLeitura(env, ctx.usuario, opcoes.agora))) return json({ error: `Você usou as ${s.limite} leituras de hoje. Volte amanhã ou assine a Mayvis AI para ler mais.`, codigo: "limite", ...s }, 429);
     let lido;
     try { lido = await lerCardapio(env, arquivos, { limite: s.limiteProdutos, ler: opcoes.ler }); }
     catch (e) { await devolverLeitura(env, ctx.usuario, opcoes.agora); console.error("cardapio/ler", e?.message); return json({ error: "A IA não respondeu agora. Tente de novo em instantes; sua leitura não foi gasta.", codigo: "ia" }, 502); }

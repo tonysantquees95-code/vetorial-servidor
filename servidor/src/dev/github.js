@@ -21,12 +21,12 @@ export const REPO_DESEJO = "tonysantquees95-code/desejo-de-intimidade";
 /** Projetos do ecossistema. Vindexial e Vortexial ganham repositório pelo painel (dev_config "repo:<id>") ou pela variável do Worker. */
 export const PROJETOS = [
   {
-    id: "venus", nome: "Valeny AI", repo: REPO_VENUS,
+    id: "venus", nome: "Mayvis AI", repo: REPO_VENUS,
     descricao: "Assistente e plataforma do lojista: app Android, web/PWA, Windows, iOS e servidor.",
     apks: [
-      { app: "venus", rotulo: "Valeny AI (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /\.apk$/i.test(n) && !/robo|dev/i.test(n) },
-      { app: "windows", rotulo: "Valeny AI (Windows)", tag: /^win-1\.(\d+)$/, arquivo: (n) => /\.exe$/i.test(n) },
-      { app: "mac", rotulo: "Valeny AI (Mac)", tag: /^mac-1\.(\d+)$/, arquivo: (n) => /\.dmg$/i.test(n) },
+      { app: "venus", rotulo: "Mayvis AI (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /\.apk$/i.test(n) && !/robo|dev/i.test(n) },
+      { app: "windows", rotulo: "Mayvis AI (Windows)", tag: /^win-1\.(\d+)$/, arquivo: (n) => /\.exe$/i.test(n) },
+      { app: "mac", rotulo: "Mayvis AI (Mac)", tag: /^mac-1\.(\d+)$/, arquivo: (n) => /\.dmg$/i.test(n) },
     ],
   },
   {
@@ -43,7 +43,7 @@ export const PROJETOS = [
       { app: "vindex-linux", rotulo: "Vindexial (Linux)", tag: /^1\.(\d+)$/, arquivo: (n) => /^Vindex\.deb$/i.test(n) },
     ],
   },
-  { id: "vortex", nome: "Vortexial · Jogos e Voxix", repo: REPO_VORTEX, descricao: "Jogos retrô com Modo Jogo, saves na nuvem e voz da Valeny AI; o Voxix é o chat dentro dele (Windows e Android).", apks: [
+  { id: "vortex", nome: "Vortexial · Jogos e Voxix", repo: REPO_VORTEX, descricao: "Jogos retrô com Modo Jogo, saves na nuvem e voz da Mayvis AI; o Voxix é o chat dentro dele (Windows e Android).", apks: [
       { app: "vortex-android", rotulo: "Vortexial (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Vortex\.apk$/i.test(n) },
       { app: "vortex-windows", rotulo: "Vortexial (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VortexSetup\.exe$/i.test(n) },
     ] },  { id: "velox", nome: "Vixial", repo: REPO_VELOX, descricao: "Navegador da Vetorial Tech nas edições Gaming e Pro (Android e Windows).", apks: [

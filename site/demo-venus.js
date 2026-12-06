@@ -36,7 +36,7 @@
     () => [() => falar("", ramo.a, cartao())],
     () => [() => falar("", ramo.id === "estetica" ? "Duas sessões ficam assim:" : "Com a entrega de exemplo, fica assim:", resumo())],
     () => [
-      () => { falar("", "Combinado! Vou chamar a equipe da loja para concluir o pagamento 💜", resumo()); falar("aviso", "A Valeny AI passou a conversa para a loja"); },
+      () => { falar("", "Combinado! Vou chamar a equipe da loja para concluir o pagamento 💜", resumo()); falar("aviso", "A Mayvis AI passou a conversa para a loja"); },
       () => falar("", "Equipe da loja: segue o Pix do pedido.", no("code", "", "PIX DE EXEMPLO · NÃO É UM CÓDIGO PAGÁVEL")),
     ],
   ];
@@ -46,7 +46,7 @@
     falar("cliente", ramo.p[i]);
     const passos = respostas[i](), minha = vez;
     const proximo = () => {
-      const quem = i === 2 && passos.length === 1 ? "A loja" : "Valeny AI";
+      const quem = i === 2 && passos.length === 1 ? "A loja" : "Mayvis AI";
       const d = no("div", "digitando", `${quem} está digitando…`); caixa.append(d); caixa.scrollTop = caixa.scrollHeight; $("#demo-status").textContent = "digitando…";
       espera = setTimeout(() => {
         if (minha !== vez) return;
