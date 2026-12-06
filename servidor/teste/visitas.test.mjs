@@ -52,8 +52,8 @@ test("downloads: um por pessoa/app/dia e nomes legíveis", async () => {
   assert.equal(await registrarDownload(env, req("2.2.2.2"), "../x", AGORA), false);
   const r = await resumoDeVisitas(env, 7, AGORA);
   assert.equal(r.downloads.find((d) => d.app === "vortex-android").total, 2);
-  assert.equal(nomeDoDownload("vortex-android"), "Vortexial (Android)");
-  assert.equal(nomeDoDownload("vindex-windows"), "Vindexial (Windows)");
+  assert.equal(nomeDoDownload("vortex-android"), "RoyalHub (Android)");
+  assert.equal(nomeDoDownload("vindex-windows"), "Vlop Clean (Windows)");
 });
 
 test("avisos: cadastro novo avisa uma vez com o app, download agrupa e volta a ficar novo", async () => {
@@ -67,14 +67,14 @@ test("avisos: cadastro novo avisa uma vez com o app, download agrupa e volta a f
   let l = await listarAlertas(env);
   assert.equal(l.alertas.length, 1);
   assert.equal(l.alertas[0].tipo, "cadastro");
-  assert.match(l.alertas[0].titulo, /Vortexial/);
+  assert.match(l.alertas[0].titulo, /RoyalHub/);
   assert.equal(l.alertas[0].detalhe, "ana@exemplo.com");
 
   await registrarDownload(env, req("1.1.1.1"), "vortex-android", AGORA);
   await verificarDownloads(env, AGORA);
   l = await listarAlertas(env);
   const d = l.alertas.find((a) => a.tipo === "download");
-  assert.match(d.titulo, /Vortexial \(Android\)/);
+  assert.match(d.titulo, /RoyalHub \(Android\)/);
   assert.match(d.detalhe, /^1 pessoa baixou/);
   await marcarAlerta(env, 0, { todos: true });
   await verificarDownloads(env, AGORA + 1000); // nada mudou: continua visto

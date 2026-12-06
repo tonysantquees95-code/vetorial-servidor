@@ -132,7 +132,7 @@ test("salvar não muda o site no ar até publicar de novo; o endereço não muda
   assert.equal((await chamar(env, "GET", "/m/pizza-da-ana")).s, 404);
 });
 
-test("pausa depois dos 7 dias, volta com assinatura; plano só do Vindexial não mantém no ar", async () => {
+test("pausa depois dos 7 dias, volta com assinatura; plano só do Vlop Clean não mantém no ar", async () => {
   const env = ENV(), a = await conta(env);
   await entrarNaVenus(env, a);
   await salvar(env, a); await publicar(env, a);

@@ -350,17 +350,17 @@ test("teste grátis: fora da janela promocional, ou a conta acima do limite anti
   assert.equal(await acesso(6), true);
 });
 
-test("limites por aplicativo: Mayvis AI, Vindexial e Vortexial contam separados; o Vixial não tem limite", async () => {
+test("limites por aplicativo: Mayvis AI, Vlop Clean e RoyalHub contam separados; o Vixial não tem limite", async () => {
   const env = ENV();
   await conta(env);
   // cada login acontece 10 minutos depois do anterior, para não bater no limite de uso simultâneo
   const logar = (n, app) => entrar(env, { email: "toni@exemplo.com", senha: "senha-forte-1", dispositivo: disp(n), app }, T0 + n * 600_000);
-  for (const n of [11, 12, 13]) await logar(n, "vindex"); // 3 aparelhos no Vindexial não ocupam vaga da Mayvis AI (que já tem o aparelho 1)
+  for (const n of [11, 12, 13]) await logar(n, "vindex"); // 3 aparelhos no Vlop Clean não ocupam vaga da Mayvis AI (que já tem o aparelho 1)
   assert.equal((await erro(logar(14, "vindex"))).codigo, "limite_dispositivos");
   await logar(2, "venus");
   await logar(3, "venus");
   assert.equal((await erro(logar(4, "venus"))).codigo, "limite_dispositivos");
-  await logar(21, "vortex"); // o Vortexial tem a sua própria lista
+  await logar(21, "vortex"); // o RoyalHub tem a sua própria lista
   for (const n of [31, 32, 33, 34, 35]) await logar(n, "velox"); // Vixial: sem limite nenhum
   assert.equal((await erro(logar(1, "windows-xyz"))).codigo, "app_invalido");
 });
@@ -372,7 +372,7 @@ test("limite de uso simultâneo vale por aplicativo", async () => {
   await logar(1, "venus"); // já existia (cadastro) — reentra no mesmo aparelho
   await logar(2, "venus");
   assert.equal((await erro(logar(3, "venus"))).codigo, "limite_simultaneo");
-  // Vindexial tem as suas 2 vagas livres, apesar de a Mayvis AI estar cheia
+  // Vlop Clean tem as suas 2 vagas livres, apesar de a Mayvis AI estar cheia
   await logar(3, "vindex");
   await logar(4, "vindex");
   assert.equal((await erro(logar(5, "vindex"))).codigo, "limite_simultaneo");
@@ -443,9 +443,9 @@ test("conta antiga define a recuperação logada (pede a senha atual)", async ()
   assert.equal((await q(null, "GET")).configurada, true);
 });
 
-test("Vindexial antigo (sem app) cai em vindex pelo identificador; reinstalação do mesmo celular não vira aparelho a mais", async () => {
+test("Vlop Clean antigo (sem app) cai em vindex pelo identificador; reinstalação do mesmo celular não vira aparelho a mais", async () => {
   const env = ENV();
-  await cadastrar(env, { email: "a@exemplo.com", senha: "senha-forte-1", nome: "A", dispositivo: { id: "vindex-android-abc12345", nome: "Celular (Vindexial)", plataforma: "android" } , recuperacao: REC });
+  await cadastrar(env, { email: "a@exemplo.com", senha: "senha-forte-1", nome: "A", dispositivo: { id: "vindex-android-abc12345", nome: "Celular (Vlop Clean)", plataforma: "android" } , recuperacao: REC });
   assert.equal((await env.DB.prepare("SELECT app FROM dispositivos").first()).app, "vindex");
   const cel = (id) => ({ id, nome: "moto g75 5G", plataforma: "android" });
   await entrar(env, { email: "a@exemplo.com", senha: "senha-forte-1", dispositivo: cel("aaaaaaaa1"), app: "venus" });

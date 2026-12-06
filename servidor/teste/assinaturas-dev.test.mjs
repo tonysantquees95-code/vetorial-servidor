@@ -45,7 +45,7 @@ test("assinaturas: resumo separa assinantes, teste, vencidos, testadores e dono;
   assert.equal(r.assinantes, 2); assert.equal(r.emTeste, 1); assert.equal(r.venceram, 1); assert.equal(r.semTeste, 1); assert.equal(r.testadores, 1); assert.equal(r.vencendoEm7, 1);
   assert.deepEqual(r.mes, { pagamentos: 2, centavos: 14990 });
   assert.equal(r.recentes[0].aguardandoLiberacao, true);
-  assert.equal(r.recentes[0].pacote, "Mayvis AI + Vindexial + Vortexial");
+  assert.equal(r.recentes[0].pacote, "Mayvis AI + Vlop Clean + RoyalHub");
   assert.equal(r.pacotes.length, 2);
 });
 

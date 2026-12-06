@@ -100,7 +100,7 @@ export default {
       if (caminho === "/cobranca/aviso" && req.method === "POST") return await cobrancaAviso(req, env);
       if (caminho === "/cobranca/status" && req.method === "GET") return await cobrancaStatus(url, env);
       const ehChat = caminho === "/chat" && (req.method === "POST" || req.method === "OPTIONS");
-      // as chaves de IA vêm do cofre do Vindexial (guardadas 5 min); sem cofre, valem as variáveis do Worker
+      // as chaves de IA vêm do cofre do Vlop Clean (guardadas 5 min); sem cofre, valem as variáveis do Worker
       const envIA = ehRotaDaIA(caminho) || caminho.startsWith("/v1/") || ehChat || ehRotaFinancas(caminho) || ehRotaOrganizar(caminho) || ehRotaDeCardapio(caminho) || caminho === "/escala-api/ler-foto" ? await comChavesDoCofre(env) : env;
       if (ehRotaDaIA(caminho)) {
         // o app do Windows/navegador também usa a IA da conta: precisa do CORS (o celular fala direto e não precisa)

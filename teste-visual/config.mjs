@@ -870,7 +870,7 @@ export default {
       await p.route("**/id/licenca**", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify({ pacotes: [{ chave: "vindex", precoCentavos: 3490 }, { chave: "venus_vindex", precoCentavos: 4990 }] }) }));
       await p.evaluate(() => sessionStorage.setItem("vid", "teste"));
       await p.getByRole("button", { name: "Assinar" }).click(); await p.waitForTimeout(700);
-      if ((await p.locator(".as-plano").count()) !== 2 || (await p.locator('.as-plano[aria-pressed="true"]').getAttribute("data-pacote")) !== "vindex") throw new Error("deveria oferecer 2 planos, com o do Vindexial marcado");
+      if ((await p.locator(".as-plano").count()) !== 2 || (await p.locator('.as-plano[aria-pressed="true"]').getAttribute("data-pacote")) !== "vindex") throw new Error("deveria oferecer 2 planos, com o do Vlop Clean marcado");
     }],
     ["assinar-pago", "assinar.html?pago=1", async (p) => {
       await p.route("**/id/licenca**", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify({ emTeste: false, diasPagosRestantes: 30, acesso: true }) }));
@@ -918,7 +918,7 @@ export default {
     }]),,
     ["vindex-faixa-pdf", "vindexial.html", async (p) => {
       const f = p.locator("a.vv-faixa"); await f.scrollIntoViewIfNeeded();
-      if (!(await f.isVisible())) throw new Error("a faixa do Vindexial PDF não aparece na página do Vindexial");
+      if (!(await f.isVisible())) throw new Error("a faixa do PDFÃ¡cil não aparece na página do Vlop Clean");
       if (!/pdf\/$/.test(await f.getAttribute("href"))) throw new Error("a faixa do PDF aponta para o lugar errado");
     }],
   ],

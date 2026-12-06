@@ -111,7 +111,7 @@ async function lojaDoPedidoBruta(env, req) {
   return loja;
 }
 
-/** Pacotes que não incluem a Mayvis AI (Vindexial e/ou Vortexial vendidos sozinhos): o pagamento não abre a loja, os canais e a vitrine da Mayvis AI. */
+/** Pacotes que não incluem a Mayvis AI (Vlop Clean e/ou RoyalHub vendidos sozinhos): o pagamento não abre a loja, os canais e a vitrine da Mayvis AI. */
 export const PACOTES_SEM_VENUS = new Set(["vindex", "vortex", "vindex_vortex"]);
 
 /** O acesso à Mayvis AI vale durante o teste grátis ou enquanto a assinatura de um pacote COM a Mayvis AI estiver paga. */

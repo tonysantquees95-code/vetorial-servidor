@@ -1,4 +1,4 @@
-// Vindexial PDF na web: o download pede o Vetorial ID e não tem limite diário (decisão do Toni em 2026-12-04).
+// PDFÃ¡cil na web: o download pede o Vetorial ID e não tem limite diário (decisão do Toni em 2026-12-04).
 // Só guardamos a contagem por dia; o arquivo é processado no aparelho e nunca é enviado.
 import { ErroId, validarSessao } from "../id/conta.js";
 import { comPrivilegios } from "../loja/lojas.js";

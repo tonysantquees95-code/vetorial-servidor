@@ -1,6 +1,6 @@
 // Qual é a versão mais nova de cada app, a partir da lista de publicações do GitHub.
 // Mayvis AI (privado, Venus-core): tags 1.N (APK), win-1.N (instalador Windows), mac-1.N (instalador Mac), robo-1.N.
-// Vindexial (público, Vindex-): tags 1.N com Vindex.apk e VindexSetup.exe.
+// Vlop Clean (público, Vindex-): tags 1.N com Vindex.apk e VindexSetup.exe.
 
 export const REPO_DA_VENUS = "tonysantquees95-code/Venus-core";
 export const REPO_DO_VINDEX = "tonysantquees95-code/Vindex-";

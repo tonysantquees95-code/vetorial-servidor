@@ -1,4 +1,4 @@
-// Ponte Mayvis AI ↔ Vindexial. A Mayvis AI (voz) pede uma ação; o Vindexial aberto no aparelho do usuário busca, executa e devolve o resultado.
+// Ponte Mayvis AI ↔ Vlop Clean. A Mayvis AI (voz) pede uma ação; o Vlop Clean aberto no aparelho do usuário busca, executa e devolve o resultado.
 // Só existem ações da lista abaixo: nenhum caminho de arquivo ou comando livre passa por aqui.
 import { ErroLoja } from "../loja/lojas.js";
 import { aleatorio } from "../loja/cripto.js";
@@ -25,15 +25,15 @@ export async function vindexOnline(env, usuario, agora = Date.now()) {
 export async function pedir(env, usuario, comando, agora = Date.now()) {
   if (!ACOES[comando]) throw new ErroLoja(400, "acao_invalida", `Ação desconhecida. Use: ${Object.keys(ACOES).join(", ")}.`);
   const on = await vindexOnline(env, usuario, agora);
-  if (!on.online) throw new ErroLoja(409, "vindex_fechado", "O Vindexial não está aberto no seu aparelho agora. Abra o Vindexial e peça de novo.");
+  if (!on.online) throw new ErroLoja(409, "vindex_fechado", "O Vlop Clean não está aberto no seu aparelho agora. Abra o Vlop Clean e peça de novo.");
   const pend = await env.DB.prepare("SELECT COUNT(*) AS n FROM vindex_comandos WHERE usuario = ? AND status IN ('pendente','recebido') AND criado > ?").bind(usuario, agora - VALIDADE_MS).first();
-  if (pend.n >= 5) throw new ErroLoja(429, "muitos_pedidos", "Já há pedidos esperando o Vindexial. Aguarde terminarem.");
+  if (pend.n >= 5) throw new ErroLoja(429, "muitos_pedidos", "Já há pedidos esperando o Vlop Clean. Aguarde terminarem.");
   const id = aleatorio(12);
   await env.DB.prepare("INSERT INTO vindex_comandos (id, usuario, comando, criado, atualizado) VALUES (?, ?, ?, ?, ?)").bind(id, usuario, comando, agora, agora).run();
   return { id, comando, rotulo: ACOES[comando], plataforma: on.plataforma };
 }
 
-/** O Vindexial pergunta o que há para fazer (e com isso diz que está aberto). */
+/** O Vlop Clean pergunta o que há para fazer (e com isso diz que está aberto). */
 export async function buscar(env, usuario, plataforma, agora = Date.now()) {
   await env.DB.prepare("INSERT INTO vindex_presenca (usuario, plataforma, ultimo) VALUES (?, ?, ?) ON CONFLICT(usuario) DO UPDATE SET plataforma = excluded.plataforma, ultimo = excluded.ultimo").bind(usuario, plataforma, agora).run();
   await env.DB.prepare("UPDATE vindex_comandos SET status = 'expirado', atualizado = ? WHERE usuario = ? AND status IN ('pendente','recebido') AND criado <= ?").bind(agora, usuario, agora - VALIDADE_MS).run();

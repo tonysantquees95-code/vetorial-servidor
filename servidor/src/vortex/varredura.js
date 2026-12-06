@@ -1,4 +1,4 @@
-// IA da primeira varredura do Vortexial: recebe um resumo compacto (nomes de pastas, contagens, amostras de arquivos e dados do aparelho)
+// IA da primeira varredura do RoyalHub: recebe um resumo compacto (nomes de pastas, contagens, amostras de arquivos e dados do aparelho)
 // e devolve a plataforma provável de cada pasta ambígua e um perfil de desempenho. A chave de IA fica aqui; o app só manda o resumo.
 import { executar } from "../ia/provedores.js";
 
@@ -94,7 +94,7 @@ export async function faxina(env, corpo, ia = executar) {
   return v ? { ...v, provedor: r.provedor } : { duplicados: [], corrompidos: [], observacoes: "A IA não respondeu num formato válido." };
 }
 
-// ---- Perfil por jogo: ajustes neutros que o Vortexial traduz para cada emulador (Dolphin, PPSSPP, RetroArch) ----
+// ---- Perfil por jogo: ajustes neutros que o RoyalHub traduz para cada emulador (Dolphin, PPSSPP, RetroArch) ----
 export const AJUSTES = Object.freeze({
   resolucao: { min: 1, max: 6 }, // múltiplo da resolução original do console
   msaa: { valores: [0, 2, 4, 8] }, // 0 = desligado

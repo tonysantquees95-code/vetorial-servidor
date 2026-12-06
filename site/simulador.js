@@ -21,13 +21,13 @@ function iconeApp(id, p) {
 /* ===================== simulador ===================== */
 var APPS = {
   venus: { nome: "Mayvis AI", icone: "venus", titulo: "Sua ajudante de vendas", texto: "Converse como se fosse o cliente: a Mayvis AI responde com os dados da sua loja, gera o Pix e dá baixa no estoque.", pontos: ["Sugere respostas para você enviar", "Gera Pix e QR Code na hora", "Atualiza o estoque a cada venda"], cta: ["Testar 7 dias grátis", "#preco"] },
-  vindex: { nome: "Vindexial", icone: "vindex", titulo: "Seu aparelho leve e seguro", texto: "Escolha o que limpar e toque em um botão. O Vindexial mostra quanto espaço voltou e como está a saúde do aparelho.", pontos: ["Limpeza com 1 clique", "Organizador de arquivos", "Cofre de senhas"], cta: ["Ver planos", "#preco"] },
-  vortex: { nome: "Vortexial", icone: "vortex", titulo: "Seus jogos retrô, no lugar certo", texto: "Filtre por console, busque pelo nome e abra a ficha de cada jogo. Os saves ficam guardados na nuvem.", pontos: ["Ficha completa de cada jogo", "Emulação embutida", "Saves na nuvem"], cta: ["Ver planos", "#preco"] },
+  vindex: { nome: "Vlop Clean", icone: "vindex", titulo: "Seu aparelho leve e seguro", texto: "Escolha o que limpar e toque em um botão. O Vlop Clean mostra quanto espaço voltou e como está a saúde do aparelho.", pontos: ["Limpeza com 1 clique", "Organizador de arquivos", "Cofre de senhas"], cta: ["Ver planos", "#preco"] },
+  vortex: { nome: "RoyalHub", icone: "vortex", titulo: "Seus jogos retrô, no lugar certo", texto: "Filtre por console, busque pelo nome e abra a ficha de cada jogo. Os saves ficam guardados na nuvem.", pontos: ["Ficha completa de cada jogo", "Emulação embutida", "Saves na nuvem"], cta: ["Ver planos", "#preco"] },
   velox: { nome: "Vixial", icone: "velox", titulo: "Navegador rápido, sem anúncios", texto: "Ligue e desligue o bloqueio de anúncios e veja a diferença nos resultados. Grátis para sempre.", pontos: ["Bloqueio de anúncios", "Cofre de senhas", "Favoritos sincronizados"], cta: ["Baixar grátis", "#baixar"] },
   vyntem: { nome: "Vyntenial", icone: "vyntem", titulo: "Anotar um gasto leva 5 segundos", texto: "Escreva do seu jeito, como “mercado 45,90 ontem”, e o Vyntenial entende valor, categoria e data. Grátis.", pontos: ["Escreva ou fotografe a nota", "Contas e cartões", "Converse com a IA sobre o dinheiro"], cta: ["Baixar grátis", "#baixar"] },
   voxix: { nome: "Voxix", icone: "voxix", titulo: "O chat de quem joga", texto: "Salas de texto, comunidades e amigos online. Esta é uma prévia: o download ainda não foi liberado.", pontos: ["Comunidades e salas", "Convide por link ou código", "Teclado próprio"], cta: ["Ver a suíte", "#suite"] }
 };
-/* a home mostra só os apps de negócio; Vortexial, Voxix e Vixial ficam na página da Vetorial Gaming */
+/* a home mostra só os apps de negócio; RoyalHub, Voxix e Vixial ficam na página da Vetorial Gaming */
 var ORDEM = ["venus", "vindex", "vyntem"], atual = null;
 
 function montarAbas() {
@@ -52,7 +52,7 @@ function abrirApp(id, foco) {
 
 /* ---- o app de verdade (modo demonstração, em /demo/<app>/) dentro do celular, na largura de um celular de verdade ---- */
 var REAIS = { venus: 1, vindex: 1, vortex: 1, vyntem: 1, voxix: 1, velox: 1 }, LARGURA_REAL = 390;
-/* o Vortexial é um jogo na horizontal: celular deitado, bem grande, com o texto embaixo */
+/* o RoyalHub é um jogo na horizontal: celular deitado, bem grande, com o texto embaixo */
 var PAISAGEM = { vortex: [844, 390] };
 function telaReal(t, id) {
   // sem a demonstração publicada (passo de montagem falhou), segue a tela de exemplo de antes
@@ -110,7 +110,7 @@ TELAS.venus = function (t) {
   var obs = new MutationObserver(function () { if (!t.isConnected) { vivo = false; obs.disconnect(); } }); obs.observe(document.getElementById("tela"), { childList: true });
 };
 
-/* ---------- Vindexial: limpeza ---------- */
+/* ---------- Vlop Clean: limpeza ---------- */
 TELAS.vindex = function (t) {
   var itens = [["Cache de apps", 1200], ["Arquivos duplicados", 640], ["Instaladores antigos", 420], ["Miniaturas e restos", 180]], livre = 0, nota = 62, rodando = false;
   function desenha() {
@@ -131,7 +131,7 @@ TELAS.vindex = function (t) {
   desenha();
 };
 
-/* ---------- Vortexial: jogos retrô ---------- */
+/* ---------- RoyalHub: jogos retrô ---------- */
 TELAS.vortex = function (t) {
   var JOGOS = [
     ["Pixel Quest", "SNES", 1994, "Aventura", "from-rosa to-azul", "12 h"], ["Turbo Kart Ring", "Mega Drive", 1993, "Corrida", "from-azul to-verde", "4 h"],
@@ -211,7 +211,7 @@ TELAS.vyntem = function (t) {
 TELAS.voxix = function (t) {
   var salas = { geral: [["Duda", "Alguém joga hoje à noite?"], ["Rafa", "Eu entro às 21h 🎮"]], retro: [["Lia", "Terminei Cave Runner ontem!"]], dicas: [["Theo", "Dica: salve antes do chefe final."]] }, sala = "geral", amigos = ["Duda", "Rafa", "Lia", "Theo"], respostas = ["Boa! 🔥", "Bora!", "Também acho 😄", "Chama a galera!"];
   function desenha() {
-    t.innerHTML = '<div class="flex items-center gap-2 px-4 pb-2">' + iconeApp("voxix") + '<b class="text-base">Voxix</b><span class="ml-auto rounded-full bg-azul/20 px-2 py-0.5 text-[11px] text-azul">Dentro do Vortexial</span></div>' +
+    t.innerHTML = '<div class="flex items-center gap-2 px-4 pb-2">' + iconeApp("voxix") + '<b class="text-base">Voxix</b><span class="ml-auto rounded-full bg-azul/20 px-2 py-0.5 text-[11px] text-azul">Dentro do RoyalHub</span></div>' +
       '<div class="sim-abas-apps flex gap-2 overflow-x-auto px-4 pb-2" role="group" aria-label="Salas">' + Object.keys(salas).map(function (s) { return '<button type="button" class="sim-chip" data-s="' + s + '" aria-pressed="' + (s === sala) + '"># ' + s + '</button>'; }).join("") + '</div>' +
       '<div class="px-4 pb-2 text-xs text-suave"><span class="text-verde">●</span> 4 online agora</div>' +
       '<div id="vx-m" class="sim-rolagem flex-1 space-y-2 px-3 pb-2">' + salas[sala].map(msg).join("") + '</div>' +

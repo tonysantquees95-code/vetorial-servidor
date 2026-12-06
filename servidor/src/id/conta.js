@@ -14,7 +14,7 @@ export const TTL_ATIVA_MS = 5 * 60_000; // sem ping por 5 minutos = sessão inat
 export const APPS_COM_LIMITE = new Set(["venus", "vindex", "vortex", "vyntem"]);
 const APPS_DE_LOGIN = new Set([...APPS_COM_LIMITE, "velox", "drive", "voxix", "vspace", "vynx", "brazzuca"]);
 export function appDeLogin(app, dispositivoId = "") {
-  // versões antigas do Vindexial não diziam o app: o identificador do aparelho começa com "vindex-"
+  // versões antigas do Vlop Clean não diziam o app: o identificador do aparelho começa com "vindex-"
   const a = String(app || (String(dispositivoId).startsWith("vindex-") ? "vindex" : "venus")).trim().toLowerCase();
   const n = a === "venus-windows" || a === "venus-ios" ? "venus" : a;
   if (!APPS_DE_LOGIN.has(n)) throw new ErroId(400, "app_invalido", "Aplicativo desconhecido.");
@@ -179,7 +179,7 @@ export async function entrar(env, { email, senha, dispositivo, encerrar, remover
   await abrirVaga(env, u.id, devId, encerrar, agora, app);
   const sid = aleatorio(12);
   await env.DB.prepare("INSERT INTO sessoes (id, usuario, dispositivo, criado, ultimo_ping, app) VALUES (?, ?, ?, ?, ?, ?)").bind(sid, u.id, devId, agora, agora, app).run();
-  // primeira entrada na Mayvis AI (ou no Vindexial, que faz parte do mesmo teste): é aqui que os 7 dias começam. Site, Vyntenial, Vortexial e Voxix não gastam o teste.
+  // primeira entrada na Mayvis AI (ou no Vlop Clean, que faz parte do mesmo teste): é aqui que os 7 dias começam. Site, Vyntenial, RoyalHub e Voxix não gastam o teste.
   // origem "site" = a pessoa entrou pela página de login do site (que usa o login padrão da Mayvis AI), sem abrir a Mayvis AI
   if (origem !== "site" && APPS_QUE_COMECAM_O_TESTE.has(app)) await comecarTeste(env, u.loja, agora);
   // o criador de sites só publica depois que a conta entrou na própria Mayvis AI (app, Windows ou web)
@@ -212,7 +212,7 @@ export async function salvarPerfil(env, ctx, { nome, foto }, agora = Date.now())
 }
 
 /**
- * Token de um aplicativo da suíte (Vindexial, Vortexial…) no MESMO aparelho: usa a mesma sessão do aparelho,
+ * Token de um aplicativo da suíte (Vlop Clean, RoyalHub…) no MESMO aparelho: usa a mesma sessão do aparelho,
  * então não ocupa outra vaga das 2 ativas, e sair da Mayvis AI derruba todos.
  */
 export async function tokenDeApp(env, ctx, app, agora = Date.now()) {

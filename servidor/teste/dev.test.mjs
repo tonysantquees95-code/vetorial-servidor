@@ -67,7 +67,7 @@ test("rotas /dev exigem o token de superadmin; token de lojista (mesmo válido) 
   assert.ok(ehAdmin(env, "  VETORIALTECH.DEV@gmail.com "));
 });
 
-test("painel: projetos, fases e progresso (Vortexial já vem ligado ao repositório dele)", async () => {
+test("painel: projetos, fases e progresso (RoyalHub já vem ligado ao repositório dele)", async () => {
   const env = ENV();
   const a = await admin(env);
   const { d } = await chamar(env, a.token, "/dev/painel");
@@ -174,7 +174,7 @@ test("dispositivos de todas as contas e encerramento remoto de sessão", async (
   assert.equal((await chamar(env, a.token, `/dev/sessoes/${a.sessao}/encerrar`, "POST")).status, 400);
 });
 
-test("telemetria do Vindexial: só o app certo envia e os campos são limpos", async () => {
+test("telemetria do Vlop Clean: só o app certo envia e os campos são limpos", async () => {
   const lixo = limparTelemetria({ bateria: { nivel: 250, carregando: 1, temperatura: "abc" }, hardware: { modelo: "x".repeat(200), ramMb: -5, extra: "descartado" } });
   assert.equal(lixo.bateria.nivel, 100);
   assert.equal(lixo.bateria.temperatura, null);
@@ -259,12 +259,12 @@ test("atalho /venus/web leva à Mayvis AI web (iPhone)", () => {
   assert.ok(!ehAtalho("/vindex/web") === false); // regex comum aos dois prefixos
 });
 
-test("atalhos do Vindexial e projeto Vindexial ligado ao repositório", async () => {
+test("atalhos do Vlop Clean e projeto Vlop Clean ligado ao repositório", async () => {
   const u = new URL("https://v.test/x");
   assert.equal(ehAtalho("/vindex/windows"), true);
   for (const c of ["/vindex/linux", "/deepnux", "/deepnux/linux", "/deepnux/windows"]) assert.equal(ehAtalho(c), true, c);
   assert.equal(responderAtalho(u, "/vindex/android").headers.get("location"), "https://github.com/tonysantquees95-code/Vindex-/releases/latest/download/Vindex.apk");
-  assert.match(await responderAtalho(u, "/vindex").text(), /<h1>Vindexial<\/h1>[\s\S]*\/vindex\/windows/);
+  assert.match(await responderAtalho(u, "/vindex").text(), /<h1>Vlop Clean<\/h1>[\s\S]*\/vindex\/windows/);
   assert.equal(ehAtalho("/vortex/android") && ehAtalho("/vortex"), true);
   assert.equal(ehAtalho("/vortex/pedidos") || ehAtalho("/vortex/fila"), false);
   assert.equal(responderAtalho(u, "/vortex/android").headers.get("location"), "https://github.com/tonysantquees95-code/Vortex/releases/latest/download/Vortex.apk");

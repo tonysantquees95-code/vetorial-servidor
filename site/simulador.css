@@ -8,7 +8,7 @@
 .sim-real{position:absolute;left:0;right:0;top:30px;bottom:0;overflow:hidden;background:#000;border-radius:0 0 34px 34px}
 .sim-real-f{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#000;display:block}
 
-/* Vortexial: celular deitado, grande, com a descrição embaixo */
+/* RoyalHub: celular deitado, grande, com a descrição embaixo */
 .sim-paisagem{grid-template-columns:minmax(0,1fr)!important;justify-items:center}
 .sim-paisagem #sim-lado{order:1!important;width:100%;max-width:900px}
 .sim-paisagem #descricao{order:2!important;max-width:760px;text-align:center}

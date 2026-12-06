@@ -90,7 +90,7 @@ export async function tratarId(req, env, url, caminho) {
       if (l.acesso) await env.DB.prepare("UPDATE dispositivos SET usado = ? WHERE id = ?").bind(Date.now(), ctx.dispositivo).run();
       return json({ ok: true, ativa: true, selo: l.selo, perfil: ctx.usuario.atualizado || 0, admin: ehAdmin(env, ctx.usuario.email), licenca: { acesso: l.acesso, renovar: !!l.renovar } });
     }
-    if (caminho === "/id/verificar" && req.method === "GET") { // para o Vindexial e o Vortexial validarem o login
+    if (caminho === "/id/verificar" && req.method === "GET") { // para o Vlop Clean e o RoyalHub validarem o login
       return json({ usuario: perfilPublico(ctx.usuario), app: null, sessao: ctx.sessao, licenca: await licenca(env, ctx.usuario, origem, false, undefined, undefined, ctx.dispositivo) });
     }
     if (caminho === "/id/conta" && req.method === "GET") { // tudo para o avatar: perfil, licença e este aparelho

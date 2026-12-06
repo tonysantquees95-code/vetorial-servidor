@@ -129,7 +129,7 @@ test("cofre pessoal: cada conta só enxerga o seu", async () => {
   assert.equal((await chamar(env, "GET", "/cofre")).s, 401);
 });
 
-test("Drive e saves do Vortexial: nomes com ../ nunca chegam ao armazenamento", async () => {
+test("Drive e saves do RoyalHub: nomes com ../ nunca chegam ao armazenamento", async () => {
   const chaves = [];
   const SAVES = {
     list: async (o) => { chaves.push(o?.prefix); return { objects: [], truncated: false }; },

@@ -17,7 +17,7 @@ test("preços dos pacotes e pacote desconhecido vira Mayvis AI", () => {
   assert.equal(pacoteDe("__proto__"), "venus");
 });
 
-test("o Vortexial é grátis sempre; o Vindexial só no teste ou no pacote pago", () => {
+test("o RoyalHub é grátis sempre; o Vlop Clean só no teste ou no pacote pago", () => {
   const agora = 1_800_000_000_000;
   assert.deepEqual(appsLiberados({ trial_fim: agora + DIA, ativo_ate: 0 }, agora), { vindex: true, vortex: true, vyntem: true });
   assert.deepEqual(appsLiberados({ trial_fim: agora - DIA, ativo_ate: 0 }, agora), { vindex: false, vortex: true, vyntem: true });
@@ -49,7 +49,7 @@ test("cobrança recorrente usa o valor do pacote e guarda o pacote no pagamento"
     assert.equal(corpos[1].auto_recurring.transaction_amount, 49.9);
   } finally { globalThis.fetch = antes; }
   const e = await estadoDaAssinatura(env, await env.DB.prepare("SELECT * FROM lojas WHERE id = ?").bind(l.id).first());
-  assert.deepEqual(e.pacotes.map((p) => p.chave), ["venus", "venus_vindex", "vindex"]); // o Vortexial saiu das vendas
+  assert.deepEqual(e.pacotes.map((p) => p.chave), ["venus", "venus_vindex", "vindex"]); // o RoyalHub saiu das vendas
   assert.deepEqual(e.apps, { vindex: true, vortex: true, vyntem: true });
 });
 
@@ -109,7 +109,7 @@ test("atualização: escolhe a maior versão certa de cada app", () => {
 });
 
 import { acessoLiberado } from "../src/loja/lojas.js";
-test("Vortexial e Vindexial vendidos sozinhos: liberam só o app, não a Mayvis AI", () => {
+test("RoyalHub e Vlop Clean vendidos sozinhos: liberam só o app, não a Mayvis AI", () => {
   const agora = 1_800_000_000_000;
   assert.equal(PACOTES.vortex.centavos, 2490);
   assert.equal(PACOTES.vindex_vortex.centavos, 5000);
@@ -187,7 +187,7 @@ test("promoção de lançamento: suíte a R$ 49,90 com 6 cobranças, preço trav
     // o estado mostra o preço de promoção e o preço cheio
     const e = await estadoDaAssinatura(env, loja, dentro);
     assert.equal(e.promocao.meses, 6);
-    assert.deepEqual(e.pacotes.find((p) => p.chave === "venus_vindex"), { chave: "venus_vindex", nome: "Mayvis AI + Vindexial", precoCentavos: 4990, precoCheioCentavos: 6990, promocao: true });
+    assert.deepEqual(e.pacotes.find((p) => p.chave === "venus_vindex"), { chave: "venus_vindex", nome: "Mayvis AI + Vlop Clean", precoCentavos: 4990, precoCheioCentavos: 6990, promocao: true });
     // pagou durante a promoção: depois do fim, o preço continua 49,90 por 6 meses
     await confirmarPagamento(env, c.id, 4990, "m1", dentro);
     const depois = fim + 20 * DIA;
@@ -202,7 +202,7 @@ test("promoção de lançamento: suíte a R$ 49,90 com 6 cobranças, preço trav
   } finally { globalThis.fetch = antes; }
 });
 
-test("Vortexial fora das vendas: pedido antigo vira o equivalente e quem travou o preço na suíte antiga não perde", async () => {
+test("RoyalHub fora das vendas: pedido antigo vira o equivalente e quem travou o preço na suíte antiga não perde", async () => {
   const env = mk();
   const fim = Date.parse("2026-12-16T23:59:59-03:00");
   const l = await registrarLoja(env, { nome: "Antiga" });

@@ -18,7 +18,7 @@ export const REPO_DEV_CENTER = "tonysantquees95-code/vetorial-dev-center";
 export const REPO_SERVIDOR = "tonysantquees95-code/vetorial-servidor";
 export const REPO_DESEJO = "tonysantquees95-code/desejo-de-intimidade";
 
-/** Projetos do ecossistema. Vindexial e Vortexial ganham repositório pelo painel (dev_config "repo:<id>") ou pela variável do Worker. */
+/** Projetos do ecossistema. Vlop Clean e RoyalHub ganham repositório pelo painel (dev_config "repo:<id>") ou pela variável do Worker. */
 export const PROJETOS = [
   {
     id: "venus", nome: "Mayvis AI", repo: REPO_VENUS,
@@ -35,25 +35,25 @@ export const PROJETOS = [
     apks: [{ app: "dev", rotulo: "Vetorial Dev (este painel)", tag: /^dev-1\.(\d+)$/, arquivo: (n) => /\.apk$/i.test(n) }],
   },
   {
-    id: "vindex", nome: "Vindexial Universal Tools", repo: REPO_VINDEX,
+    id: "vindex", nome: "Vlop Clean Universal Tools", repo: REPO_VINDEX,
     descricao: "Arquivos, documentos, ferramentas de PDF, cofre e desempenho (Windows e Android).",
     apks: [
-      { app: "vindex-android", rotulo: "Vindexial (Android)", tag: /^1\.(\d+)$/, arquivo: (n) => /^Vindex\.apk$/i.test(n) },
-      { app: "vindex-windows", rotulo: "Vindexial (Windows)", tag: /^1\.(\d+)$/, arquivo: (n) => /^VindexSetup\.exe$/i.test(n) },
-      { app: "vindex-linux", rotulo: "Vindexial (Linux)", tag: /^1\.(\d+)$/, arquivo: (n) => /^Vindex\.deb$/i.test(n) },
+      { app: "vindex-android", rotulo: "Vlop Clean (Android)", tag: /^1\.(\d+)$/, arquivo: (n) => /^Vindex\.apk$/i.test(n) },
+      { app: "vindex-windows", rotulo: "Vlop Clean (Windows)", tag: /^1\.(\d+)$/, arquivo: (n) => /^VindexSetup\.exe$/i.test(n) },
+      { app: "vindex-linux", rotulo: "Vlop Clean (Linux)", tag: /^1\.(\d+)$/, arquivo: (n) => /^Vindex\.deb$/i.test(n) },
     ],
   },
-  { id: "vortex", nome: "Vortexial · Jogos e Voxix", repo: REPO_VORTEX, descricao: "Jogos retrô com Modo Jogo, saves na nuvem e voz da Mayvis AI; o Voxix é o chat dentro dele (Windows e Android).", apks: [
-      { app: "vortex-android", rotulo: "Vortexial (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Vortex\.apk$/i.test(n) },
-      { app: "vortex-windows", rotulo: "Vortexial (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VortexSetup\.exe$/i.test(n) },
+  { id: "vortex", nome: "RoyalHub · Jogos e Voxix", repo: REPO_VORTEX, descricao: "Jogos retrô com Modo Jogo, saves na nuvem e voz da Mayvis AI; o Voxix é o chat dentro dele (Windows e Android).", apks: [
+      { app: "vortex-android", rotulo: "RoyalHub (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Vortex\.apk$/i.test(n) },
+      { app: "vortex-windows", rotulo: "RoyalHub (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VortexSetup\.exe$/i.test(n) },
     ] },  { id: "velox", nome: "Vixial", repo: REPO_VELOX, descricao: "Navegador da Vetorial Tech nas edições Gaming e Pro (Android e Windows).", apks: [
       { app: "velox-android", rotulo: "Vixial (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Velox\.apk$/i.test(n) },
       { app: "velox-windows", rotulo: "Vixial (Windows)", tag: /^windows-1\.(\d+)$/, arquivo: (n) => /^Velox-Instalador-.*\.exe$/i.test(n) },
     ] },
-  { id: "drive", nome: "Vetorial Drive", repo: REPO_DRIVE, descricao: "Nuvem da conta Vetorial ID para documentos e ROMs (2 GB por arquivo): app Android; o Vortexial usa o mesmo espaço.", apks: [
+  { id: "drive", nome: "Vetorial Drive", repo: REPO_DRIVE, descricao: "Nuvem da conta Vetorial ID para documentos e ROMs (2 GB por arquivo): app Android; o RoyalHub usa o mesmo espaço.", apks: [
       { app: "drive-android", rotulo: "Vetorial Drive (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VetorialDrive\.apk$/i.test(n) },
     ] },
-  { id: "voxix", nome: "Voxix · agora dentro do Vortexial", repo: REPO_VOXIX, descricao: "Não é mais um app separado. Fica listado só como histórico: não conta nos builds nem gera aviso.", arquivado: true, apks: [
+  { id: "voxix", nome: "Voxix · agora dentro do RoyalHub", repo: REPO_VOXIX, descricao: "Não é mais um app separado. Fica listado só como histórico: não conta nos builds nem gera aviso.", arquivado: true, apks: [
       { app: "voxix-android", rotulo: "Voxix (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Voxix\.apk$/i.test(n) },
       { app: "voxix-windows", rotulo: "Voxix (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VoxixSetup\.exe$/i.test(n) },
     ] },

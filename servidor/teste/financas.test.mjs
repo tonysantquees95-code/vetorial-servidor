@@ -52,7 +52,7 @@ test("sem a chave da Groq no servidor, a foto responde 503 claro (e não vaza na
   assert.equal(r.status, 503);
   assert.match((await r.json()).error, /não está configurada/);
 });
-test("CI: Vyntenial pode assinar e o repositório 'Vindexial' usa a chave guardada em 'Vindex-'", () => {
+test("CI: Vyntenial pode assinar e o repositório 'Vlop Clean' usa a chave guardada em 'Vindex-'", () => {
   assert.ok(REPOS_PERMITIDOS.includes("tonysantquees95-code/Vyntem"));
   assert.equal(APELIDOS["tonysantquees95-code/vindex"], "tonysantquees95-code/Vindex-");
 });
@@ -78,7 +78,7 @@ test("licença: o Vyntenial entra no teste grátis, no dono e no pacote completo
   assert.equal(appsLiberados({ ativo_ate: agora + DIA, pacote: "completo" }, agora).vyntem, true);
   assert.equal(appsLiberados({ ativo_ate: agora + DIA, pacote: "venus_vindex" }, agora).vyntem, true); // grátis para qualquer conta
   assert.equal(appsLiberados({ trial_fim: 0, ativo_ate: 0 }, agora).vyntem, true);
-  assert.equal(appsLiberados({ ativo_ate: agora + DIA, pacote: "venus_vindex" }, agora).vortex, true); // o Vortexial é grátis para todos
+  assert.equal(appsLiberados({ ativo_ate: agora + DIA, pacote: "venus_vindex" }, agora).vortex, true); // o RoyalHub é grátis para todos
   assert.equal(appsLiberados({ ativo_ate: agora + DIA, pacote: "venus_vindex" }, agora, { gratis: false }).vortex, false);
 });
 

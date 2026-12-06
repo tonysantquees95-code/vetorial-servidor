@@ -23,7 +23,7 @@
   $("dl-vindex-l").href = A.api + "/vindex/linux";
   const escolhido = new URLSearchParams(location.search).get("pacote") || "";
 
-  const NOMES = { venus: "Mayvis AI", venus_vindex: "Suíte completa (Mayvis AI + Vindexial)", venus_vortex: "Mayvis AI + Vortexial", completo: "Completo (Mayvis AI + Vindexial + Vortexial)", vortex: "Vortexial", vindex: "Vindexial", vindex_vortex: "Vindexial + Vortexial" };
+  const NOMES = { venus: "Mayvis AI", venus_vindex: "Suíte completa (Mayvis AI + Vlop Clean)", venus_vortex: "Mayvis AI + RoyalHub", completo: "Completo (Mayvis AI + Vlop Clean + RoyalHub)", vortex: "RoyalHub", vindex: "Vlop Clean", vindex_vortex: "Vlop Clean + RoyalHub" };
   const mostrar = (qual) => { $("carregando").hidden = true; $("deslogado").hidden = qual !== "d"; $("logado").hidden = qual !== "l"; $("sair").hidden = qual !== "l"; };
   async function api(caminho, token) {
     const r = await fetch(A.api + caminho, { headers: { authorization: "Bearer " + token } });
@@ -55,7 +55,7 @@
     if (!l || l.plano === "sem_loja") { e.className = "aviso"; e.textContent = "Sua conta está pronta. Abra a Mayvis AI e entre."; return; }
     if (l.plano === "dono") { e.className = "aviso ok"; e.textContent = "Conta do dono da Vetorial Tech: acesso total, sem limites."; $("acoes").hidden = true; return; }
     if (l.testeAindaNaoComecou && !l.diasPagosRestantes) { e.className = "aviso ok"; e.textContent = "Sua conta está pronta. Os 7 dias grátis ainda não começaram: eles começam na sua primeira entrada na Mayvis AI."; return; }
-    if (l.emTeste) { e.className = "aviso ok"; e.innerHTML = `Você está nos <b>7 dias grátis</b> com Mayvis AI e Vindexial: faltam ${Number(l.diasDeTesteRestantes) || 0} dia(s).`; return; }
+    if (l.emTeste) { e.className = "aviso ok"; e.innerHTML = `Você está nos <b>7 dias grátis</b> com Mayvis AI e Vlop Clean: faltam ${Number(l.diasDeTesteRestantes) || 0} dia(s).`; return; }
     if (l.acesso) { e.className = "aviso ok"; e.textContent = `Assinatura ativa: ${pacote}. Faltam ${l.diasPagosRestantes} dia(s) pagos.`; return; }
     e.className = "aviso al"; e.textContent = "O seu período grátis acabou. Escolha um pacote para continuar.";
   }

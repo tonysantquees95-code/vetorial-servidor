@@ -15,21 +15,21 @@ const DIA = 86_400_000;
 const titulo = "Mayvis AI — Plano Fundadores (mensal)";
 
 /**
- * Pacotes mensais. O teste grátis de 7 dias libera Mayvis AI e Vindexial (o Vortexial é grátis); depois, vale o pacote assinado.
- * `fora: true` = não é mais vendido (o Vortexial ficou grátis). Continua aqui só para quem já pagou não perder nada.
+ * Pacotes mensais. O teste grátis de 7 dias libera Mayvis AI e Vlop Clean (o RoyalHub é grátis); depois, vale o pacote assinado.
+ * `fora: true` = não é mais vendido (o RoyalHub ficou grátis). Continua aqui só para quem já pagou não perder nada.
  */
 export const PACOTES = {
   venus: { nome: "Mayvis AI", centavos: 4990, apps: { vindex: false, vortex: false, vyntem: false } },
-  venus_vindex: { nome: "Mayvis AI + Vindexial", centavos: 6990, apps: { vindex: true, vortex: false, vyntem: false } },
-  venus_vortex: { fora: true, nome: "Mayvis AI + Vortexial", centavos: 7000, apps: { vindex: false, vortex: true, vyntem: false } },
-  completo: { fora: true, nome: "Mayvis AI + Vindexial + Vortexial", centavos: 10000, apps: { vindex: true, vortex: true, vyntem: true } },
+  venus_vindex: { nome: "Mayvis AI + Vlop Clean", centavos: 6990, apps: { vindex: true, vortex: false, vyntem: false } },
+  venus_vortex: { fora: true, nome: "Mayvis AI + RoyalHub", centavos: 7000, apps: { vindex: false, vortex: true, vyntem: false } },
+  completo: { fora: true, nome: "Mayvis AI + Vlop Clean + RoyalHub", centavos: 10000, apps: { vindex: true, vortex: true, vyntem: true } },
   // vendidos sozinhos, sem a Mayvis AI
-  vortex: { fora: true, nome: "Vortexial", centavos: 2490, apps: { vindex: false, vortex: true, vyntem: false } },
-  vindex: { nome: "Vindexial", centavos: 3490, apps: { vindex: true, vortex: false, vyntem: false } },
-  vindex_vortex: { fora: true, nome: "Vindexial + Vortexial", centavos: 5000, apps: { vindex: true, vortex: true, vyntem: false } },
+  vortex: { fora: true, nome: "RoyalHub", centavos: 2490, apps: { vindex: false, vortex: true, vyntem: false } },
+  vindex: { nome: "Vlop Clean", centavos: 3490, apps: { vindex: true, vortex: false, vyntem: false } },
+  vindex_vortex: { fora: true, nome: "Vlop Clean + RoyalHub", centavos: 5000, apps: { vindex: true, vortex: true, vyntem: false } },
 };
 /**
- * Promoção de lançamento: a suíte completa (Mayvis AI + Vindexial) a R$ 49,90 por mês para quem assinar até o fim da promoção;
+ * Promoção de lançamento: a suíte completa (Mayvis AI + Vlop Clean) a R$ 49,90 por mês para quem assinar até o fim da promoção;
  * quem assina nesse período mantém os R$ 49,90 por 6 meses (no cartão, a assinatura tem 6 cobranças; no Pix/débito, o preço fica travado).
  * Depois disso valem os preços normais. A data do fim pode ser mudada pela variável PROMO_FIM (ex.: 2026-12-16T23:59:59-03:00).
  */
@@ -56,11 +56,11 @@ export async function precoDoPacote(env, loja, pacote, agora = Date.now()) {
 export const pacoteDe = (chave) => (Object.prototype.hasOwnProperty.call(PACOTES, chave) ? chave : "venus");
 const tituloDo = (pacote) => (pacote === "venus" ? titulo : `${PACOTES[pacote].nome} — Plano mensal`);
 
-/** Quais apps estão liberados agora: no teste grátis, todos; pago, os do pacote; o dono, todos. O Vyntenial e o Vortexial são gratuitos para qualquer conta do Vetorial ID (o Vortexial é a porta de entrada da Vetorial Tech). */
+/** Quais apps estão liberados agora: no teste grátis, todos; pago, os do pacote; o dono, todos. O Vyntenial e o RoyalHub são gratuitos para qualquer conta do Vetorial ID (o RoyalHub é a porta de entrada da Vetorial Tech). */
 export function appsLiberados(loja, agora = Date.now(), { gratis = true } = {}) {
   if (loja.plano === "dono" || loja.plano === "testador") return { vindex: true, vortex: true, vyntem: true };
   const pago = agora < (loja.ativo_ate || 0);
-  // `gratis: false` dá a regra de antes (o Vortexial só no teste ou no pacote): o Drive em nuvem continua só para quem paga
+  // `gratis: false` dá a regra de antes (o RoyalHub só no teste ou no pacote): o Drive em nuvem continua só para quem paga
   if (pago) { const p = PACOTES[pacoteDe(loja.pacote)].apps; return { ...p, vortex: gratis || !!p.vortex, vyntem: true }; }
   const teste = agora < (loja.trial_fim || 0);
   return { vindex: teste, vortex: gratis || teste, vyntem: true };
@@ -94,7 +94,7 @@ export async function iniciarCobranca(env, loja, gateway, origem, agora = Date.n
   const volta = retornoValido(retorno, origem) || origem; // depois de pagar, volta para a página de agradecimento do site
   const anual = forma === "anual";
   const pacote = aVenda(pacoteEscolhido);
-  if (PACOTES[pacote].fora) throw new ErroLoja(409, "pacote_fora_de_venda", "O Vortexial agora é grátis: é só entrar com o Vetorial ID.");
+  if (PACOTES[pacote].fora) throw new ErroLoja(409, "pacote_fora_de_venda", "O RoyalHub agora é grátis: é só entrar com o Vetorial ID.");
   if (anual && pacote !== ANUAL.pacote) throw new ErroLoja(400, "anual_so_venus", "O plano anual vale só para a Mayvis AI.");
   const { centavos: precoMensal, promo } = await precoDoPacote(env, loja, pacote, agora);
   const preco = anual ? ANUAL.centavos : precoMensal;
@@ -320,7 +320,7 @@ export async function estadoDaAssinatura(env, loja, agora = Date.now()) {
     promocao: agora <= promocaoFim(env) ? { fim: promocaoFim(env), meses: PROMO.meses, pacote: PROMO.pacote, precoCentavos: PROMO.centavos } : null,
     emTeste: agora < loja.trial_fim && agora >= (loja.ativo_ate || 0), diasDeTesteRestantes: trialRestante, diasPagosRestantes: pagoRestante,
     fimDoAcesso: Math.max(loja.trial_fim || 0, loja.ativo_ate || 0),
-    acesso: agora < Math.max(loja.trial_fim || 0, loja.ativo_ate || 0), // conta ativa (vale para o Vindexial e o Vortexial)
+    acesso: agora < Math.max(loja.trial_fim || 0, loja.ativo_ate || 0), // conta ativa (vale para o Vlop Clean e o RoyalHub)
     venus: acessoLiberado(loja, agora), // a Mayvis AI em si: pacotes sem ela não abrem a loja
     pagamentoAguardandoLiberacao: pend.n > 0, doisFatores: !!loja.totp_ativo,
   };

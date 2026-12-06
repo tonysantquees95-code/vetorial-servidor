@@ -57,7 +57,7 @@ export async function resumoDeVisitas(env, dias = 14, agora = Date.now()) {
   };
 }
 
-/** "vortex-android" → "Vortexial (Android)". */
+/** "vortex-android" → "RoyalHub (Android)". */
 export function nomeDoDownload(app) {
   const [base, plat] = String(app).split("-");
   const nome = APPS[base] || base.charAt(0).toUpperCase() + base.slice(1);

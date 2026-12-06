@@ -1,4 +1,4 @@
-// Rotas do Painel Dev: /dev/* (só o superadministrador, exceto entrar, primeiro acesso e telemetria do Vindexial).
+// Rotas do Painel Dev: /dev/* (só o superadministrador, exceto entrar, primeiro acesso e telemetria do Vlop Clean).
 import { darCortesia, tirarCortesia, emCortesia } from "./cortesia.js";
 import { mensagensDe } from "./acompanhamento.js";
 import { apagarConta } from "../id/apagar.js";
@@ -239,7 +239,7 @@ async function limparCache(env) {
   return { apagadas: lote.keys.length, restam: !lote.list_complete };
 }
 
-// ------------------------------------------------------------------ telemetria (Vindexial → painel)
+// ------------------------------------------------------------------ telemetria (Vlop Clean → painel)
 const t = (v, n = 60) => String(v ?? "").slice(0, n);
 const n = (v, min, max) => (Number.isFinite(Number(v)) ? Math.min(max, Math.max(min, Number(v))) : null);
 export function limparTelemetria(d) {
@@ -255,7 +255,7 @@ async function receberTelemetria(env, req, agora) {
   let origem;
   if (dados && dados.papel === "superadmin") { await exigirAdmin(env, req, agora); origem = "dev"; }
   else if (dados && dados.app === "vindex") { await validarSessao(env, req, { agora }); origem = "vindex"; }
-  else throw new ErroId(403, "sem_permissao", "Só o Vindexial ou o administrador enviam telemetria.");
+  else throw new ErroId(403, "sem_permissao", "Só o Vlop Clean ou o administrador enviam telemetria.");
   const limpo = limparTelemetria(await corpo(req));
   await env.DB.prepare("INSERT INTO dev_telemetria (origem, dados, atualizado) VALUES (?, ?, ?) ON CONFLICT(origem) DO UPDATE SET dados = excluded.dados, atualizado = excluded.atualizado").bind(origem, JSON.stringify(limpo), agora).run();
   return { ok: true, origem };
