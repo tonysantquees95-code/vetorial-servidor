@@ -204,8 +204,8 @@ jobs:
           find "$GITHUB_WORKSPACE/site/voxix-app" -name '*.map' -delete
           test -f "$GITHUB_WORKSPACE/site/voxix-app/index.html"
 
-      # O Vindex PDF web (ferramentas de PDF no navegador, instalável) vai junto, em /pdf/. O repositório do Vindex é público.
-      # Se este passo falhar, o servidor é publicado do mesmo jeito (só a página /pdf/ fica como estava). Mexeu no Vindex PDF? Rode esta publicação de novo.
+      # O PDFácil web (ferramentas de PDF no navegador, instalável) vai junto, em /pdf/. O repositório do Vindex é público.
+      # Se este passo falhar, o servidor é publicado do mesmo jeito (só a página /pdf/ fica como estava). Mexeu no PDFácil? Rode esta publicação de novo.
       - name: Buscar o código do Vindex (público)
         continue-on-error: true
         uses: actions/checkout@v4
@@ -213,7 +213,7 @@ jobs:
           repository: tonysantquees95-code/Vindex
           path: vindex
           sparse-checkout: app
-      - name: Montar o Vindex PDF web em site/pdf
+      - name: Montar o PDFácil web em site/pdf
         continue-on-error: true
         working-directory: vindex/app
         run: |

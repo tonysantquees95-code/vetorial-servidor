@@ -92,3 +92,6 @@
 - Sugerir ajustes (`site/escala/sugerir.js`, aba Alertas): movimentos pequenos (trocar turno, mover folga na semana, domingo) só entram se `ganho()` melhora sem piorar nenhum problema; não toca em manual, ausência, treino nem dia passado; nada muda sem aprovar e dá para desfazer. Regra nova em `alerts()` precisa entrar também em `problemas()`. Teste em `teste/escala-sugestoes.test.mjs`.
 
 - Brazzuca (repositório `brazzuca`, grátis, app `brazzuca` no Vetorial ID sem limite de aparelhos): a publicação copia a pasta `web/` dele para `site/brazzuca` (`/brazzuca/`, fora do git). Mexeu no Brazzuca? Rode a publicação de novo. O app usa `/id/cadastrar`, `/id/entrar`, `/id/eu`, `/id/renovar` e `/id/sair`.
+
+## Nomes dos produtos (teste que barra nome antigo)
+- `servidor/teste/nomes.test.mjs` (o mesmo arquivo em todos os repositórios) reprova a publicação se um nome antigo aparecer em texto que a pessoa vê (Valeny, Vindexial, Vortexial, Vindex PDF, Vênus Vitrine, Hyperion, Valen Robô e o acento quebrado de PDFácil). Troca de nome nova = acrescente o par em `PROIBIDOS` em TODOS os repositórios. Exceção de verdade (pasta antiga a migrar, frase de teste) = uma linha com MOTIVO em `nomes.permitidos.json`. Novidades antigas já mostradas não contam.
