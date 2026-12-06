@@ -103,3 +103,5 @@ footer a{min-height:44px;display:inline-flex;align-items:center;text-decoration:
 @media(max-width:959px){#inicio{padding-bottom:0}#demo{padding-top:12px}#demo .cab{margin-bottom:16px}}
 @media(max-width:559px){.mostra{aspect-ratio:4/3}}
 .ver-dica{color:var(--suave);font-size:14px;margin-top:12px}.ver-fone{position:relative;overflow:hidden;width:min(100%,360px);aspect-ratio:390/780;margin:22px auto 0;border:8px solid #1c1330;border-radius:34px;background:#0b0d1c;box-sizing:content-box;max-width:calc(100% - 16px)}.ver-fone.deitado{width:min(100%,844px);aspect-ratio:844/390;border-radius:22px}.ver-fone iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0}#ver-apps button[hidden]{display:none}
+
+.suite-faixa{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;min-height:44px;padding:6px 14px;background:var(--marca);padding-top:max(6px,env(safe-area-inset-top));color:#fff;font-size:13px;font-weight:600;text-align:center}.suite-faixa b{padding:5px 12px;border-radius:99px;background:#fff;color:var(--marca);font-weight:800;white-space:nowrap}.suite-faixa:hover b{filter:brightness(.95)}
