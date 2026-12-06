@@ -904,6 +904,16 @@ export default {
       if (!(await p.locator(".vv-topo").isVisible()) || !(await p.locator(".vv-rodape").isVisible())) throw new Error("falta o cabeçalho ou o rodapé próprios da Vitrine");
     }],
     pagina("ferramentas-redireciona", "ferramentas.html"),
+    ["vetortools", "vetortools/", async (p) => {
+      // A aba de PDF mostra a página de PDF do site dentro (a página real é montada na publicação; aqui ela é simulada).
+      await p.route("**/pdf/", (rota) => rota.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: "<!doctype html><title>PDF</title><p>PDFácil</p>" }));
+      await p.reload();
+      if (!(await p.locator("#p-pdf iframe").isVisible())) throw new Error("o VetorTools deve abrir já na aba PDFácil, com a página de PDF dentro");
+      if ((await p.locator(".tab").first().textContent()).trim() !== "PDFácil") throw new Error("a primeira aba do VetorTools deve ser o PDFácil");
+      for (const aba of ["peso", "papel", "texto"]) { await p.locator(`#t-${aba}`).click(); if (!(await p.locator(`#p-${aba}`).isVisible())) throw new Error("a aba " + aba + " não abriu"); }
+      await p.locator("#t-pdf").click();
+      await ESPERA(p);
+    }],
     ...["Escala", "Equipe", "Regras", "Importar", "Alertas"].map((aba) => [`escala-${aba.toLowerCase()}`, "escala/", async (p) => {
       await escalaComoCoordenador(p);
       await p.locator(`nav [data-tab="${aba}"]`).click();
@@ -918,7 +928,7 @@ export default {
     }]),,
     ["vindex-faixa-pdf", "vindexial.html", async (p) => {
       const f = p.locator("a.vv-faixa"); await f.scrollIntoViewIfNeeded();
-      if (!(await f.isVisible())) throw new Error("a faixa do PDFÃ¡cil não aparece na página do Vlop Clean");
+      if (!(await f.isVisible())) throw new Error("a faixa do PDFácil não aparece na página do Vlop Clean");
       if (!/pdf\/$/.test(await f.getAttribute("href"))) throw new Error("a faixa do PDF aponta para o lugar errado");
     }],
   ],

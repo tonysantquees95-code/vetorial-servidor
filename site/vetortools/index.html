@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VetorTools · PDFácil</title>
+<style>
+/* Plano: casca VetorTools (azul-tinta + cobalto) com o peso em laranja-sinal. Uma coluna, mobile primeiro, cresce para duas colunas no desktop. */
+:root{
+  --bg:#EDF1F6; --surface:#FFFFFF; --ink:#0B1B2B; --muted:#5B6B7C; --line:#D5DDE6;
+  --accent:#1F4BFF; --accent-ink:#FFFFFF; --signal:#F2560F; --good:#0E8A5F; --soft:#E3EAFF;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif; --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:18px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A121C;--surface:#111D2B;--ink:#EAF0F7;--muted:#9AABBD;--line:#233245;--accent:#5C82FF;--accent-ink:#06101F;--signal:#FF7A3D;--good:#3DD39B;--soft:#16264A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0A121C;--surface:#111D2B;--ink:#EAF0F7;--muted:#9AABBD;--line:#233245;--accent:#5C82FF;--accent-ink:#06101F;--signal:#FF7A3D;--good:#3DD39B;--soft:#16264A;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:32px;height:32px;border-radius:10px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:17px;flex:none}
+.brand-name{font-family:var(--display);font-weight:700;font-size:15px;line-height:1.1;white-space:nowrap}
+.brand-name small{display:block;font-family:var(--body);font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.02em}
+.btn-install{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:14px;transition:border-color .15s}
+.btn-install:hover{border-color:var(--accent)}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+</style>
+<header class="top">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">V</div>
+    <div class="brand-name">VetorTools<small>by Vetorial Tech</small></div>
+  </div>
+  <button class="btn-install" id="btnInstall" type="button">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 8v6m0 0-2.5-2.5M12 14l2.5-2.5"/></svg>
+    Instalar atalho
+  </button>
+</header>
+
+<style>
+.wrap{max-width:1040px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:18px}
+.tabs{display:flex;gap:10px;overflow-x:auto;padding:2px 36px 6px 2px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:14px}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab[disabled]{opacity:.55;cursor:default}
+.tab em{font-style:normal;font-weight:500;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.app-icon{width:76px;height:76px;border-radius:22px;background:var(--accent);display:grid;place-items:center;box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 35%,transparent)}
+.app-icon svg{width:50px;height:50px;overflow:visible}
+.blk{transform-origin:25px 40px;animation:squeeze 3.2s ease-in-out infinite}
+.arr{animation:nudge 3.2s ease-in-out infinite}
+@keyframes squeeze{0%,18%{transform:scale(1,1)}45%,70%{transform:scale(1.06,.52)}100%{transform:scale(1,1)}}
+@keyframes nudge{0%,18%{transform:translateY(0);opacity:.0}35%{opacity:1}45%,70%{transform:translateY(6px);opacity:1}100%{opacity:0}}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,8vw,56px);line-height:1;letter-spacing:-.02em}
+.hero h1 span{color:var(--signal)}
+.hero p{color:var(--muted);margin-top:6px;max-width:46ch}
+.grid{display:grid;gap:18px}
+@media (min-width:860px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card h2{font-family:var(--display);font-size:18px;font-weight:700;margin-bottom:12px}
+</style>
+<style>
+/* Camada comum das novas ferramentas */
+[hidden]{display:none!important}
+.panel{display:grid;gap:18px}
+.stack{display:grid;gap:18px;align-content:start}
+.tf{display:grid;gap:14px}
+.tf label,.tf .lbl{font-weight:700;font-size:14px;display:block;margin-bottom:6px}
+textarea,.tf input[type=text],.tf input[type=number],.tf input[type=date]{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:46px}
+textarea{min-height:150px;resize:vertical;line-height:1.45}
+textarea:focus,.tf input:focus{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.seg.auto{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.two{display:grid;gap:14px}
+@media (min-width:560px){.two{grid-template-columns:1fr 1fr}}
+.stats{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.stats b{color:var(--ink)}
+.badge-ok{color:var(--good);font-weight:700}
+.paper{background:#fff;color:#14181f;border:1px solid var(--line);border-radius:6px;padding:26px 24px;font-family:Georgia,"Times New Roman",serif;font-size:14px;line-height:1.55;box-shadow:0 6px 22px rgba(11,27,43,.12);overflow-wrap:anywhere}
+.paper h3{font-family:Georgia,serif;text-align:center;letter-spacing:.14em;font-size:19px;margin:0 0 16px}
+.paper p{margin:0 0 12px}
+.paper .meta{text-align:right}
+.paper .box{border:1.5px solid #14181f;padding:8px 12px;text-align:center;font-weight:700;margin:0 0 14px}
+.paper table{width:100%;border-collapse:collapse;margin:4px 0 12px;font-size:13px}
+.paper th{background:#eef1f5;text-align:left;padding:6px 8px;border:1px solid #cfd6df}
+.paper td{padding:6px 8px;border:1px solid #cfd6df;vertical-align:top}
+.paper td.r,.paper th.r{text-align:right;white-space:nowrap}
+.paper .sig{margin:34px auto 0;width:min(260px,80%);border-top:1px solid #14181f;text-align:center;padding-top:4px;font-size:13px}
+.paper .tot{text-align:right;font-weight:700}
+.items{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 64px 92px 44px;gap:8px;align-items:center}
+.item .x{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font-weight:700}
+@media (max-width:480px){.item{grid-template-columns:minmax(0,1fr) 56px 80px 44px}}
+.fl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px}
+.fl .nm{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl .sub{font-size:13px;color:var(--muted)}
+.fl .acts{display:flex;gap:6px}
+.fl .acts button{width:40px;height:40px;border-radius:10px;border:2px solid var(--line);background:var(--surface);font-weight:700;line-height:1}
+.fl .acts button[disabled]{opacity:.4}
+.msg{font-size:14px;color:var(--signal);font-weight:700}
+.chip-row{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+
+<main class="wrap">
+  <div class="tabs" role="tablist" aria-label="Ferramentas do VetorTools">
+    <button class="tab" role="tab" id="t-pdf" data-p="pdf" aria-selected="true" aria-controls="p-pdf" type="button">PDFácil</button>
+    <button class="tab" role="tab" id="t-peso" data-p="peso" aria-selected="false" aria-controls="p-peso" tabindex="-1" type="button">PesoZero</button>
+    <button class="tab" role="tab" id="t-papel" data-p="papel" aria-selected="false" aria-controls="p-papel" tabindex="-1" type="button">PapelPronto</button>
+    <button class="tab" role="tab" id="t-texto" data-p="texto" aria-selected="false" aria-controls="p-texto" tabindex="-1" type="button">TextoLimpo</button>
+  </div>
+
+  <div class="panel" id="p-peso" role="tabpanel" aria-labelledby="t-peso" hidden>
+  <section class="hero" aria-labelledby="h1">
+    <div class="app-icon" aria-hidden="true">
+      <svg viewBox="0 0 50 50"><g class="blk"><rect x="9" y="8" width="32" height="32" rx="7" fill="#fff"/><path d="M15 33l7-9 5 6 4-5 6 8z" fill="#1F4BFF" opacity=".85"/><circle cx="20" cy="17" r="3" fill="#F2560F"/></g><path class="arr" d="M25 2v10m0 0-4-4m4 4 4-4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div>
+      <h1 id="h1">Peso<span>Zero</span></h1>
+      <p>Foto ou print pesado? Escolha o destino e baixe leve. Tudo acontece no seu aparelho, nada é enviado.</p>
+    </div>
+  </section>
+
+  <div class="grid">
+    <div class="grid" style="gap:18px">
+      <section class="card" aria-labelledby="h-send">
+        <h2 id="h-send">1. Escolha as imagens</h2>
+        <style>
+        .drop{display:grid;place-items:center;gap:6px;text-align:center;min-height:150px;padding:20px;border:2px dashed var(--line);border-radius:14px;background:var(--bg);cursor:pointer;transition:border-color .15s,background .15s}
+        .drop:hover,.drop.over{border-color:var(--accent);background:var(--soft)}
+        .drop strong{font-family:var(--display);font-size:18px}
+        .drop span{color:var(--muted);font-size:14px}
+        .drop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+        .drop:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+        .link{background:none;border:0;padding:0;margin-top:12px;color:var(--accent);font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+        </style>
+        <label class="drop" id="drop" for="file">
+          <svg class="ico" viewBox="0 0 24 24" style="width:34px;height:34px;color:var(--accent)" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M4 15v3a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 18v-3"/></svg>
+          <strong>Toque ou arraste aqui</strong>
+          <span>JPG, PNG, WebP. Pode escolher várias.</span>
+          <input id="file" type="file" accept="image/*" multiple>
+        </label>
+        <button class="btn ghost small" id="btnSample" type="button" style="margin-top:12px">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-5 4 4 2.5-2.5L20 17"/></svg>
+          Testar com uma imagem de exemplo
+        </button>
+      </section>
+
+      <section class="card" aria-labelledby="h-dest">
+        <h2 id="h-dest">2. Para onde vai?</h2>
+        <style>
+        .presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0;margin:0;border:0}
+        .preset{position:relative;display:grid;gap:2px;text-align:left;padding:14px 14px 14px 14px;border-radius:14px;border:2px solid var(--line);background:var(--surface);min-height:72px}
+        .preset b{font-family:var(--display);font-size:16px}
+        .preset b,.preset small{padding-right:30px}
+        .preset small{color:var(--muted);font-size:12.5px;line-height:1.3}
+        .preset .tick{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+        .preset .tick::after{content:"";width:5px;height:10px;border:solid var(--accent-ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px);opacity:0}
+        .preset[aria-checked="true"]{border-color:var(--accent);background:var(--soft)}
+        .preset[aria-checked="true"] .tick{background:var(--accent);border-color:var(--accent)}
+        .preset[aria-checked="true"] .tick::after{opacity:1}
+        .custom{display:none;gap:16px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+        .custom.on{display:grid}
+        .field{display:grid;gap:8px}
+        .field label,.field .lbl{font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+        .field output{color:var(--accent);font-variant-numeric:tabular-nums}
+        input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+        .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+        .seg button{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
+        .seg button[aria-checked="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+        </style>
+        <div class="presets" role="radiogroup" aria-label="Destino" id="presets"></div>
+        <div class="custom" id="custom">
+          <div class="field"><label for="side">Lado maior <output id="sideOut">1280 px</output></label><input id="side" type="range" min="320" max="4000" step="40" value="1280"></div>
+          <div class="field"><label for="qual">Qualidade <output id="qualOut">70%</output></label><input id="qual" type="range" min="30" max="95" step="1" value="70"></div>
+          <div class="field"><span class="lbl">Formato</span>
+            <div class="seg" role="radiogroup" aria-label="Formato" id="fmt">
+              <button type="button" role="radio" aria-checked="true" data-fmt="jpeg">JPG</button>
+              <button type="button" role="radio" aria-checked="false" data-fmt="webp">WebP</button>
+              <button type="button" role="radio" aria-checked="false" data-fmt="png">PNG</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="h-res" aria-live="polite">
+      <h2 id="h-res">3. Baixe leve</h2>
+      <style>
+      .empty{color:var(--muted);padding:26px 8px;text-align:center}
+      .sum{display:none;gap:12px;padding:14px;border-radius:14px;background:var(--bg);margin-bottom:14px}
+      .sum.on{display:grid}
+      .sum-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+      .sum-big{font-family:var(--display);font-weight:800;font-size:34px;color:var(--signal);line-height:1;font-variant-numeric:tabular-nums}
+      .sum-txt{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+      .bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+      .bar i{display:block;height:100%;background:var(--signal);border-radius:99px;transition:width .4s}
+      .list{display:grid;gap:12px;padding:0;margin:0;list-style:none}
+      .row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:14px}
+      .thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--bg)}
+      .rname{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .rsz{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+      .rsz b{color:var(--ink)}
+      .rsz .pct{color:var(--good);font-weight:700}
+      .rbar{height:6px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}
+      .rbar i{display:block;height:100%;background:var(--signal)}
+      .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700}
+      .btn.ghost{background:var(--surface);color:var(--ink);border:2px solid var(--line)}
+      .btn.small{min-height:40px;padding:0 12px}
+      .btn[disabled]{opacity:.6;cursor:default}
+      .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+      .note{font-size:13px;color:var(--muted);margin-top:10px}
+      @media (max-width:420px){.row{grid-template-columns:52px minmax(0,1fr) auto;gap:10px}.thumb{width:52px;height:52px}}
+      </style>
+      <div class="sum" id="sum">
+        <div class="sum-top"><div class="sum-big" id="sumBig">0%</div><div class="sum-txt" id="sumTxt"></div></div>
+        <div class="bar"><i id="sumBar" style="width:0"></i></div>
+      </div>
+      <p class="empty" id="empty">Nenhuma imagem ainda. Escolha uma ao lado, ou teste com o exemplo.</p>
+      <ul class="list" id="list"></ul>
+      <div class="actions" id="actions" hidden>
+        <button class="btn" id="btnAll" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4"/><path d="M5 19.5h14"/></svg>
+          Baixar todas
+        </button>
+        <button class="btn ghost" id="btnClear" type="button">Limpar</button>
+      </div>
+      <p class="note" id="note" hidden></p>
+    </section>
+  </div>
+
+  <style>
+  .next{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 18px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent)}
+  .next b{font-family:var(--display);font-size:16px;display:block}
+  .next span{color:var(--muted);font-size:14px}
+  .next .btn{background:var(--surface);color:var(--accent);border:2px solid var(--accent)}
+  .foot{text-align:center;color:var(--muted);font-size:13px}
+  </style>
+  <aside class="next" aria-label="Próximo passo">
+    <div><b>Precisa juntar ou separar PDFs?</b><span>O PDFácil faz isso aqui mesmo, com o mesmo Vetorial ID.</span></div>
+    <button class="btn" type="button" id="btnPdf">Abrir o PDFácil</button>
+  </aside>
+  </div>
+<div class="panel" id="p-papel" role="tabpanel" aria-labelledby="t-papel" hidden>
+  <section class="hero" aria-labelledby="h-pp">
+    <div class="app-icon" aria-hidden="true" style="background:#6B3FD4;box-shadow:0 8px 24px rgba(107,63,212,.35)">
+      <svg viewBox="0 0 50 50"><path d="M13 6h16l9 9v27a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z" fill="#fff"/><path d="M29 6v9h9" fill="#D9CCF7"/><path d="M16 24h18M16 30h18M16 36h10" stroke="#6B3FD4" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+    </div>
+    <div>
+      <h1 id="h-pp">Papel<span>Pronto</span></h1>
+      <p>Recibo, orçamento e declaração prontos em PDF. Preencha, confira o papel ao lado e baixe. Nada é enviado.</p>
+    </div>
+  </section>
+  <div class="grid">
+    <div class="stack">
+      <section class="card" aria-labelledby="h-pp1">
+        <h2 id="h-pp1">1. Que papel você precisa?</h2>
+        <div class="seg" role="radiogroup" aria-label="Tipo de documento" id="pp-type">
+          <button type="button" role="radio" aria-checked="true" data-d="recibo">Recibo</button>
+          <button type="button" role="radio" aria-checked="false" data-d="orcamento">Orçamento</button>
+          <button type="button" role="radio" aria-checked="false" data-d="declaracao">Declaração</button>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="h-pp2">
+        <h2 id="h-pp2">2. Preencha</h2>
+        <div class="tf" id="pp-form"></div>
+      </section>
+    </div>
+    <section class="card" aria-labelledby="h-pp3" aria-live="polite">
+      <h2 id="h-pp3">3. Confira e baixe</h2>
+      <div class="paper" id="pp-paper"></div>
+      <div class="actions">
+        <button class="btn" id="pp-dl" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4"/><path d="M5 19.5h14"/></svg>Baixar PDF</button>
+      </div>
+      <p class="note" id="pp-note" hidden></p>
+    </section>
+  </div>
+</div>
+<div class="panel" id="p-texto" role="tabpanel" aria-labelledby="t-texto" hidden>
+  <section class="hero" aria-labelledby="h-tl">
+    <div class="app-icon" aria-hidden="true" style="background:#0E8A5F;box-shadow:0 8px 24px rgba(14,138,95,.35)">
+      <svg viewBox="0 0 50 50"><rect x="9" y="8" width="32" height="34" rx="7" fill="#fff"/><path d="M15 17h20M15 24h20M15 31h11" stroke="#0E8A5F" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M33 37l6-6" stroke="#F2560F" stroke-width="3.4" stroke-linecap="round"/></svg>
+    </div>
+    <div>
+      <h1 id="h-tl">Texto<span>Limpo</span></h1>
+      <p>Texto copiado de PDF, e-mail ou site com espaços e quebras demais? Cole, escolha a limpeza e copie. Nada sai do aparelho.</p>
+    </div>
+  </section>
+  <div class="grid">
+    <div class="stack">
+      <section class="card" aria-labelledby="h-tl1">
+        <h2 id="h-tl1">1. Cole o texto</h2>
+        <label class="tf" for="tl-in" style="display:block"><span class="lbl" style="margin:0 0 6px">Texto de origem</span></label>
+        <textarea id="tl-in" placeholder="Cole aqui o texto bagunçado..." spellcheck="false"></textarea>
+        <div class="actions"><button class="btn ghost small" id="tl-ex" type="button">Testar com um exemplo</button><button class="btn ghost small" id="tl-clear" type="button">Limpar tudo</button></div>
+      </section>
+      <section class="card" aria-labelledby="h-tl2">
+        <h2 id="h-tl2">2. O que limpar?</h2>
+        <div class="presets" id="tl-opts" role="group" aria-label="Limpezas"></div>
+        <div class="field" style="margin-top:16px"><span class="lbl">Letras</span>
+          <div class="seg auto" role="radiogroup" aria-label="Letras" id="tl-case">
+            <button type="button" role="radio" aria-checked="true" data-c="asis">Como está</button>
+            <button type="button" role="radio" aria-checked="false" data-c="upper">MAIÚSCULAS</button>
+            <button type="button" role="radio" aria-checked="false" data-c="lower">minúsculas</button>
+            <button type="button" role="radio" aria-checked="false" data-c="title">Nome Próprio</button>
+            <button type="button" role="radio" aria-checked="false" data-c="sentence">Frase normal</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <section class="card" aria-labelledby="h-tl3" aria-live="polite">
+      <h2 id="h-tl3">3. Texto limpo</h2>
+      <textarea id="tl-out" readonly placeholder="O resultado aparece aqui, na hora." style="min-height:240px"></textarea>
+      <div class="stats" id="tl-stats" style="margin-top:12px"></div>
+      <div class="actions">
+        <button class="btn" id="tl-copy" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>Copiar</button>
+        <button class="btn ghost" id="tl-dl" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4"/><path d="M5 19.5h14"/></svg>Baixar .txt</button>
+      </div>
+      <p class="note" id="tl-note" hidden></p>
+    </section>
+  </div>
+</div>
+<div class="panel" id="p-pdf" role="tabpanel" aria-labelledby="t-pdf">
+  <style>.pdfframe{width:100%;height:max(560px,calc(100vh - 150px));border:1px solid var(--line);border-radius:var(--r);background:var(--surface);display:block}</style>
+  <iframe class="pdfframe" id="pdfFrame" title="PDFácil: ferramentas de PDF" src="/pdf/"></iframe>
+</div>
+  <p class="foot">Grátis por tempo indeterminado, sem anúncios. Seus arquivos e textos não saem do aparelho.</p>
+</main>
+
+<style>
+.veil{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(5,12,22,.55);padding:16px max(16px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.veil.on{display:flex}
+@media (min-width:600px){.veil{align-items:center}}
+.dlg{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.dlg h3{font-family:var(--display);font-size:22px;font-weight:800;line-height:1.15}
+.dlg p,.dlg li{color:var(--muted);font-size:15px}
+.dlg ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.dlg .row-b{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.dlg .row-b .btn{flex:1 1 auto}
+.demo-tag{font-size:12px;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:8px 10px}
+</style>
+<div class="veil" id="veilLogin" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div class="dlg">
+    <h3 id="loginTitle">Entre com seu Vetorial ID para baixar</h3>
+    <p>É grátis por tempo indeterminado. O mesmo ID abre os apps e as ferramentas da Vetorial Tech.</p>
+    
+    <div class="row-b">
+      <button class="btn" id="loginOk" type="button">Continuar com Vetorial ID</button>
+      <button class="btn ghost" id="loginNo" type="button">Agora não</button>
+    </div>
+  </div>
+</div>
+<div class="veil" id="veilInstall" role="dialog" aria-modal="true" aria-labelledby="instTitle">
+  <div class="dlg">
+    <h3 id="instTitle">Instalar atalho na tela inicial</h3>
+    <ol id="instSteps">
+      <li>Abra este site no Chrome do Android.</li>
+      <li>Toque nos três pontos no canto superior direito.</li>
+      <li>Escolha "Adicionar à tela inicial" e confirme.</li>
+    </ol>
+    <div class="row-b"><button class="btn" id="instOk" type="button">Entendi</button></div>
+  </div>
+</div>
+<script src="pdf-lib.min.js"></script>
+<script>
+(function(){
+  var PRESETS = {
+    whatsapp:{label:"WhatsApp", sub:"Leve e nítida para mandar no zap", side:1600, q:0.72, fmt:"jpeg"},
+    site:{label:"Site", sub:"WebP pronto para publicar", side:1920, q:0.8, fmt:"webp"},
+    email:{label:"E-mail", sub:"Bem pequena para anexar", side:1280, q:0.6, fmt:"jpeg"},
+    custom:{label:"Ajustar", sub:"Tamanho, qualidade e formato"}
+  };
+  var EXT = {jpeg:"jpg", webp:"webp", png:"png"};
+  var MIME = {jpeg:"image/jpeg", webp:"image/webp", png:"image/png"};
+  var state = {files:[], preset:"whatsapp", custom:{side:1280, q:70, fmt:"jpeg"}, signed:false, run:0};
+  var $ = function(s){return document.querySelector(s)};
+  try { state.signed = localStorage.getItem("vt_signed") === "1"; } catch(e){}
+
+  function fmtSize(b){ if(b < 1024) return b + " B"; if(b < 1048576) return (b/1024).toFixed(b<10240?1:0) + " KB"; return (b/1048576).toFixed(1) + " MB"; }
+  function cfg(){
+    if(state.preset === "custom") return {side:state.custom.side, q:state.custom.q/100, fmt:state.custom.fmt};
+    var p = PRESETS[state.preset]; return {side:p.side, q:p.q, fmt:p.fmt};
+  }
+
+  /* destino */
+  var presetsEl = $("#presets");
+  function drawPresets(){
+    presetsEl.innerHTML = "";
+    Object.keys(PRESETS).forEach(function(k){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "preset"; b.setAttribute("role","radio");
+      b.setAttribute("aria-checked", String(state.preset === k));
+      var tb = document.createElement("b"), ts = document.createElement("small"), tk = document.createElement("span"); tk.className = "tick";
+      tb.textContent = PRESETS[k].label; ts.textContent = PRESETS[k].sub; b.appendChild(tb); b.appendChild(ts); b.appendChild(tk);
+      b.addEventListener("click", function(){ state.preset = k; drawPresets(); $("#custom").classList.toggle("on", k === "custom"); runAll(); });
+      presetsEl.appendChild(b);
+    });
+  }
+  var deb;
+  function later(){ clearTimeout(deb); deb = setTimeout(runAll, 220); }
+  $("#side").addEventListener("input", function(e){ state.custom.side = +e.target.value; $("#sideOut").textContent = e.target.value + " px"; if(state.preset==="custom") later(); });
+  $("#qual").addEventListener("input", function(e){ state.custom.q = +e.target.value; $("#qualOut").textContent = e.target.value + "%"; if(state.preset==="custom") later(); });
+  document.querySelectorAll("#fmt button").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.custom.fmt = b.dataset.fmt;
+      document.querySelectorAll("#fmt button").forEach(function(x){ x.setAttribute("aria-checked", String(x === b)); });
+      if(state.preset==="custom") runAll();
+    });
+  });
+
+  /* entrada */
+  var drop = $("#drop");
+  ["dragenter","dragover"].forEach(function(t){ drop.addEventListener(t, function(e){ e.preventDefault(); drop.classList.add("over"); }); });
+  ["dragleave","drop"].forEach(function(t){ drop.addEventListener(t, function(e){ e.preventDefault(); drop.classList.remove("over"); }); });
+  drop.addEventListener("drop", function(e){ addFiles(e.dataTransfer.files); });
+  $("#file").addEventListener("change", function(e){ addFiles(e.target.files); e.target.value = ""; });
+  $("#btnSample").addEventListener("click", makeSample);
+  $("#btnClear").addEventListener("click", function(){ state.files.forEach(function(f){ URL.revokeObjectURL(f.thumb); }); state.files = []; render(); });
+
+  function addFiles(list){
+    Array.prototype.forEach.call(list || [], function(file){
+      if(!/^image\//.test(file.type)) return;
+      state.files.push({id:Math.random().toString(36).slice(2), file:file, name:file.name, orig:file.size, thumb:URL.createObjectURL(file), out:null, err:null});
+    });
+    runAll();
+  }
+  function makeSample(){
+    var c = document.createElement("canvas"); c.width = 3200; c.height = 2400;
+    var x = c.getContext("2d"), g = x.createLinearGradient(0,0,3200,2400);
+    g.addColorStop(0,"#1F4BFF"); g.addColorStop(.55,"#7A5CFF"); g.addColorStop(1,"#F2560F");
+    x.fillStyle = g; x.fillRect(0,0,3200,2400);
+    for(var i=0;i<1400;i++){ x.fillStyle = "rgba(255,255,255," + (Math.random()*.18) + ")"; x.beginPath(); x.arc(Math.random()*3200, Math.random()*2400, 6+Math.random()*60, 0, 6.3); x.fill(); }
+    x.fillStyle = "rgba(255,255,255,.92)"; x.font = "700 220px sans-serif"; x.fillText("Foto de exemplo", 280, 1250);
+    c.toBlob(function(b){ addFiles([new File([b], "exemplo-pesado.png", {type:"image/png"})]); }, "image/png");
+  }
+
+  /* processamento, tudo no aparelho */
+  function loadBitmap(file){
+    if(window.createImageBitmap){ return createImageBitmap(file).catch(fallback); }
+    return fallback();
+    function fallback(){ return new Promise(function(res, rej){ var i = new Image(); i.onload = function(){ res(i); }; i.onerror = rej; i.src = URL.createObjectURL(file); }); }
+  }
+  function convert(item, c){
+    return loadBitmap(item.file).then(function(bm){
+      var w0 = bm.width || bm.naturalWidth, h0 = bm.height || bm.naturalHeight;
+      var k = Math.min(1, c.side / Math.max(w0, h0));
+      var w = Math.max(1, Math.round(w0*k)), h = Math.max(1, Math.round(h0*k));
+      var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+      var cx = cv.getContext("2d");
+      if(c.fmt === "jpeg"){ cx.fillStyle = "#fff"; cx.fillRect(0,0,w,h); }
+      cx.imageSmoothingQuality = "high"; cx.drawImage(bm, 0, 0, w, h);
+      return new Promise(function(res){ cv.toBlob(res, MIME[c.fmt], c.q); }).then(function(blob){
+        var fmt = c.fmt;
+        if(!blob){ return new Promise(function(res){ cv.toBlob(res, "image/jpeg", c.q); }).then(function(b2){ return finish(b2, "jpeg"); }); }
+        if(blob.type !== MIME[fmt]){ fmt = blob.type === "image/webp" ? "webp" : blob.type === "image/png" ? "png" : "jpeg"; }
+        return finish(blob, fmt);
+        function finish(b, f){
+          var kept = false;
+          if(b.size >= item.orig && k === 1 && item.file.type === MIME[f]){ b = item.file; kept = true; }
+          var base = item.name.replace(/\.[^.]+$/, "");
+          return {blob:b, size:b.size, w:w, h:h, fmt:f, kept:kept, name:base + "-pesozero." + EXT[f]};
+        }
+      });
+    });
+  }
+  function runAll(){
+    var my = ++state.run, c = cfg();
+    state.files.forEach(function(f){ f.out = null; f.err = null; });
+    render();
+    var chain = Promise.resolve();
+    state.files.forEach(function(f){
+      chain = chain.then(function(){
+        if(my !== state.run) return;
+        return convert(f, c).then(function(o){ if(my === state.run){ f.out = o; render(); } })
+          .catch(function(){ if(my === state.run){ f.err = "Não consegui abrir esta imagem."; render(); } });
+      });
+    });
+  }
+
+  /* tela de resultado */
+  function render(){
+    var list = $("#list"); list.innerHTML = "";
+    var has = state.files.length > 0;
+    $("#empty").hidden = has; $("#actions").hidden = !has; $("#sum").classList.toggle("on", has);
+    var before = 0, after = 0, done = 0;
+    state.files.forEach(function(f){
+      before += f.orig;
+      var li = document.createElement("li"); li.className = "row";
+      var img = document.createElement("img"); img.className = "thumb"; img.alt = ""; img.src = f.thumb;
+      var mid = document.createElement("div"); mid.style.minWidth = "0";
+      var nm = document.createElement("div"); nm.className = "rname"; nm.textContent = f.out ? f.out.name : f.name;
+      var sz = document.createElement("div"); sz.className = "rsz";
+      mid.appendChild(nm); mid.appendChild(sz);
+      var act = document.createElement("div");
+      if(f.err){ sz.textContent = f.err; }
+      else if(!f.out){ sz.textContent = "Reduzindo o peso..."; }
+      else {
+        done++; after += f.out.size;
+        var pct = Math.max(0, Math.round((1 - f.out.size / f.orig) * 100));
+        var nb = document.createElement("b"); nb.textContent = fmtSize(f.out.size);
+        sz.appendChild(document.createTextNode(fmtSize(f.orig) + " → ")); sz.appendChild(nb); sz.appendChild(document.createTextNode(" "));
+        if(f.out.kept){ sz.appendChild(document.createTextNode("(já estava leve)")); } else { var pc = document.createElement("span"); pc.className = "pct"; pc.textContent = "-" + pct + "%"; sz.appendChild(pc); }
+        sz.appendChild(document.createTextNode(" · " + f.out.w + "×" + f.out.h));
+        var bar = document.createElement("div"); bar.className = "rbar"; var bi = document.createElement("i"); bi.style.width = Math.min(100, Math.round(f.out.size / f.orig * 100)) + "%"; bar.appendChild(bi); mid.appendChild(bar);
+        var b = document.createElement("button"); b.type = "button"; b.className = "btn small"; b.setAttribute("aria-label", "Baixar " + f.out.name);
+        b.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4"/><path d="M5 19.5h14"/></svg>';
+        b.addEventListener("click", function(){ gate(function(){ return save(f); }); });
+        act.appendChild(b);
+      }
+      li.appendChild(img); li.appendChild(mid); li.appendChild(act); list.appendChild(li);
+    });
+    if(has && done){
+      var p = Math.max(0, Math.round((1 - after / before) * 100));
+      $("#sumBig").textContent = "-" + p + "%";
+      $("#sumTxt").textContent = fmtSize(before) + " → " + fmtSize(after);
+      $("#sumBar").style.width = Math.min(100, Math.round(after / before * 100)) + "%";
+    } else if(has){ $("#sumBig").textContent = "..."; $("#sumTxt").textContent = "Calculando"; $("#sumBar").style.width = "0"; }
+    $("#btnAll").disabled = !done;
+  }
+
+  /* baixar (com Vetorial ID) */
+  var pendingAction = null, API = location.origin, CH = "baixar.token";
+  function tok(){ try{ return localStorage.getItem(CH) || localStorage.getItem("vid_token") || ""; }catch(e){ return ""; } }
+  function valid(){
+    var t = tok(); if(!t) return Promise.resolve(false);
+    return fetch(API + "/id/eu", {headers:{authorization:"Bearer " + t}}).then(function(r){ if(r.status === 401){ try{ localStorage.removeItem(CH); }catch(e){} return false; } return true; }).catch(function(){ return true; });
+  }
+  function gate(action){ valid().then(function(ok){ if(ok){ action(); } else { pendingAction = action; $("#veilLogin").classList.add("on"); $("#loginOk").focus(); } }); }
+  function fim(ok){ $("#veilLogin").classList.remove("on"); var a = pendingAction; pendingAction = null; if(ok && a) a(); }
+  $("#loginOk").addEventListener("click", function(){
+    var j = window.open(API + "/id?plataforma=web&nome=VetorTools", "vetorial-id", "width=460,height=720");
+    if(!j){ $("#loginTitle").textContent = "Libere a janela para entrar"; return; }
+    var done = false, t;
+    function stop(ok){ if(done) return; done = true; window.removeEventListener("message", ouvir); clearInterval(t); fim(ok); }
+    function ouvir(e){ if(e.origin !== API) return; var tk = e.data && e.data.vetorialId; if(typeof tk === "string" && tk){ try{ localStorage.setItem(CH, tk); }catch(x){} try{ j.close(); }catch(x){} stop(true); } }
+    window.addEventListener("message", ouvir);
+    t = setInterval(function(){ if(j.closed) stop(!!tok()); }, 600);
+  });
+  $("#loginNo").addEventListener("click", function(){ pendingAction = null; $("#veilLogin").classList.remove("on"); });
+  var dl = null;
+  function getDl(){
+    if(dl !== null) return dl;
+    dl = (window.claude && window.claude.use) ? window.claude.use("downloads").catch(function(){ return null; }) : Promise.resolve(null);
+    return dl;
+  }
+  function note(t){ var n = $("#note"); n.textContent = t; n.hidden = !t; }
+  function saveBlob(name, blob, noteFn){
+    return getDl().then(function(d){
+      if(d){ return d.save({filename:name, data:blob}).then(function(){ noteFn("Salvo: " + name); }).catch(function(e){ if(!e || e.code !== "declined") noteFn("Não deu para salvar agora. Tente de novo."); }); }
+      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); noteFn("Baixando " + name);
+    });
+  }
+  function save(f){ return saveBlob(f.out.name, f.out.blob, note); }
+  $("#btnAll").addEventListener("click", function(){
+    gate(function(){
+      var chain = Promise.resolve();
+      state.files.forEach(function(f){ if(f.out){ chain = chain.then(function(){ return save(f); }); } });
+    });
+  });
+
+  /* atalho e módulo de PDF */
+  var deferred = null;
+  window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferred = e; });
+  $("#btnInstall").addEventListener("click", function(){
+    if(deferred){ deferred.prompt(); deferred = null; } else { $("#veilInstall").classList.add("on"); $("#instOk").focus(); }
+  });
+  $("#instOk").addEventListener("click", function(){ $("#veilInstall").classList.remove("on"); });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape"){ document.querySelectorAll(".veil.on").forEach(function(v){ v.classList.remove("on"); }); } });
+
+  window.VT = {$:$, gate:gate, saveBlob:saveBlob, fmtSize:fmtSize};
+  drawPresets(); render();
+})();
+</script>
+<script>
+(function(){
+  var $ = VT.$, inp = $("#tl-in"), out = $("#tl-out");
+  var OPTS = [
+    {k:"espacos", t:"Espaços sobrando", s:"Tira espaços repetidos e nas pontas das linhas", on:true},
+    {k:"linhas", t:"Linhas em branco demais", s:"Deixa no máximo uma linha vazia", on:true},
+    {k:"invis", t:"Caracteres invisíveis", s:"Tira marcas escondidas e espaços estranhos", on:true},
+    {k:"aspas", t:"Aspas e traços simples", s:"Troca aspas curvas, travessões e reticências", on:true},
+    {k:"quebras", t:"Juntar linhas quebradas", s:"Para texto de PDF. Junta palavras cortadas com hífen", on:false},
+    {k:"emojis", t:"Tirar emojis", s:"Remove figurinhas e símbolos", on:false},
+    {k:"acentos", t:"Tirar acentos", s:"café vira cafe", on:false},
+    {k:"dupl", t:"Apagar linhas repetidas", s:"Mantém só a primeira de cada", on:false}
+  ];
+  var O = {}, caixa = "asis";
+  OPTS.forEach(function(o){ O[o.k] = o.on; });
+  var SMALL = {de:1,da:1,do:1,das:1,dos:1,e:1,a:1,o:1,as:1,os:1,em:1,no:1,na:1,nos:1,nas:1,para:1,com:1,por:1,ou:1,um:1,uma:1,d:1};
+
+  function clean(t){
+    if(O.invis) t = t.replace(/[\u200B\u200C\u2060\uFEFF]/g, "").replace(/[\u00A0\u2007\u202F]/g, " ");
+    t = t.replace(/\r\n?/g, "\n");
+    if(O.aspas) t = t.replace(/[\u2018\u2019\u201A\u2032]/g, "'").replace(/[\u201C\u201D\u201E\u2033]/g, '"').replace(/[\u2013\u2014\u2212]/g, "-").replace(/\u2026/g, "...");
+    if(O.emojis) t = t.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "");
+    if(O.quebras){ t = t.replace(/(\p{L})-\n(?=\p{Ll})/gu, "$1"); t = t.replace(/([^\n])\n(?!\n)/g, "$1 "); }
+    if(O.espacos) t = t.split("\n").map(function(l){ return l.replace(/[ \t]+/g, " ").trim(); }).join("\n");
+    if(O.linhas) t = t.replace(/\n{3,}/g, "\n\n").replace(/^\n+|\n+$/g, "");
+    if(O.dupl){ var seen = {}; t = t.split("\n").filter(function(l){ var k = l.trim(); if(!k) return true; if(seen[k]) return false; seen[k] = 1; return true; }).join("\n"); }
+    if(O.acentos) t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if(caixa === "upper") t = t.toUpperCase();
+    else if(caixa === "lower") t = t.toLowerCase();
+    else if(caixa === "title") t = t.toLowerCase().replace(/\p{L}+/gu, function(w, i){ return (i > 0 && SMALL[w]) ? w : w.charAt(0).toUpperCase() + w.slice(1); });
+    else if(caixa === "sentence") t = t.toLowerCase().replace(/(^|[.!?]\s+|\n)(\p{L})/gu, function(m, a, b){ return a + b.toUpperCase(); });
+    return t;
+  }
+  function words(t){ t = t.trim(); return t ? t.split(/\s+/).length : 0; }
+  function update(){
+    var src = inp.value, res = clean(src);
+    out.value = res;
+    var st = $("#tl-stats");
+    if(!src){ st.innerHTML = ""; return; }
+    var gone = src.length - res.length;
+    st.textContent = "";
+    function stat(n, label, cls){ var sp = document.createElement("span"); if(cls) sp.className = cls; if(n !== null){ var bb = document.createElement("b"); bb.textContent = n; sp.appendChild(bb); sp.appendChild(document.createTextNode(" " + label)); } else { sp.textContent = label; } st.appendChild(sp); }
+    stat(words(res), "palavras"); stat(res.length, "caracteres"); stat(res ? res.split("\n").length : 0, "linhas");
+    if(gone > 0) stat(null, gone + " caracteres a menos", "badge-ok");
+  }
+  function drawOpts(){
+    var box = $("#tl-opts"); box.innerHTML = "";
+    OPTS.forEach(function(o){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "preset"; b.setAttribute("role", "checkbox"); b.setAttribute("aria-checked", String(O[o.k]));
+      var ob = document.createElement("b"), os = document.createElement("small"), ok = document.createElement("span"); ok.className = "tick";
+      ob.textContent = o.t; os.textContent = o.s; b.appendChild(ob); b.appendChild(os); b.appendChild(ok);
+      b.addEventListener("click", function(){ O[o.k] = !O[o.k]; b.setAttribute("aria-checked", String(O[o.k])); update(); });
+      box.appendChild(b);
+    });
+  }
+  document.querySelectorAll("#tl-case button").forEach(function(b){
+    b.addEventListener("click", function(){
+      caixa = b.dataset.c;
+      document.querySelectorAll("#tl-case button").forEach(function(x){ x.setAttribute("aria-checked", String(x === b)); });
+      update();
+    });
+  });
+  inp.addEventListener("input", update);
+  $("#tl-clear").addEventListener("click", function(){ inp.value = ""; update(); note(""); inp.focus(); });
+  $("#tl-ex").addEventListener("click", function(){
+    inp.value = "  Olá,   tudo bem?  \u00A0 Segue o resumo da reunião:\u200B\n\n\n\n\u201CProposta enviada\u201D \u2013 aguardando retorno\u2026\n   Proposta enviada \u2013 aguardando retorno\u2026\n\nO valor total fi-\nca em R$ 1.200,00 e o\nprazo é de dez dias.   \n\n\nAbraços!  \uD83D\uDE00";
+    update();
+  });
+  function note(t){ var n = $("#tl-note"); n.textContent = t; n.hidden = !t; }
+  $("#tl-copy").addEventListener("click", function(){
+    if(!out.value){ note("Cole um texto primeiro."); return; }
+    function fb(){ try{ out.focus(); out.select(); var ok = document.execCommand("copy"); note(ok ? "Copiado!" : "Não deu para copiar. Selecione o texto e copie à mão."); }catch(e){ note("Não deu para copiar. Selecione o texto e copie à mão."); } }
+    try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(out.value).then(function(){ note("Copiado!"); }, fb); } else { fb(); } }catch(e){ fb(); }
+  });
+  $("#tl-dl").addEventListener("click", function(){
+    if(!out.value){ note("Cole um texto primeiro."); return; }
+    VT.gate(function(){ return VT.saveBlob("texto-limpo.txt", new Blob([out.value], {type:"text/plain;charset=utf-8"}), note); });
+  });
+  drawOpts(); update();
+})();
+
+</script>
+<script>
+(function(){
+  var $ = VT.$, D = "recibo";
+  var VALS = {recibo:{}, orcamento:{}, declaracao:{}};
+  var ITENS = [{d:"", q:"1", v:""}];
+  var UN = ["zero","um","dois","três","quatro","cinco","seis","sete","oito","nove","dez","onze","doze","treze","quatorze","quinze","dezesseis","dezessete","dezoito","dezenove"];
+  var DZ = ["","","vinte","trinta","quarenta","cinquenta","sessenta","setenta","oitenta","noventa"];
+  var CT = ["","cento","duzentos","trezentos","quatrocentos","quinhentos","seiscentos","setecentos","oitocentos","novecentos"];
+  function ate999(n){
+    if(n === 100) return "cem";
+    var c = Math.floor(n / 100), r = n % 100, p = [];
+    if(c) p.push(CT[c]);
+    if(r){ p.push(r < 20 ? UN[r] : DZ[Math.floor(r / 10)] + (r % 10 ? " e " + UN[r % 10] : "")); }
+    return p.join(" e ");
+  }
+  function inteiro(n){
+    if(n === 0) return "zero";
+    var parts = [], mi = Math.floor(n / 1000000), mil = Math.floor((n % 1000000) / 1000), r = n % 1000;
+    if(mi) parts.push({n:mi, t:ate999(mi) + (mi === 1 ? " milhão" : " milhões")});
+    if(mil) parts.push({n:mil, t:(mil === 1 ? "mil" : ate999(mil) + " mil")});
+    if(r) parts.push({n:r, t:ate999(r)});
+    var s = parts[0].t;
+    for(var i = 1; i < parts.length; i++){ s += (parts[i].n < 100 || parts[i].n % 100 === 0 ? " e " : " ") + parts[i].t; }
+    return s;
+  }
+  function extenso(v){
+    var c = Math.round(v * 100), r = Math.floor(c / 100), ct = c % 100, s = "";
+    if(r > 0){ s = inteiro(r) + ((r % 1000000 === 0) ? " de" : "") + (r === 1 ? " real" : " reais"); }
+    if(ct > 0){ s += (s ? " e " : "") + inteiro(ct) + (ct === 1 ? " centavo" : " centavos"); }
+    return s || "zero reais";
+  }
+  window.__extenso = extenso;
+  function money(s){
+    s = String(s || "").replace(/[^\d.,]/g, "");
+    if(!s) return NaN;
+    if(s.indexOf(",") >= 0) s = s.replace(/\./g, "").replace(",", ".");
+    else if(/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+    var n = parseFloat(s); return isFinite(n) ? n : NaN;
+  }
+  function brl(n){ return "R$ " + n.toLocaleString("pt-BR", {minimumFractionDigits:2, maximumFractionDigits:2}); }
+  var MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  function hoje(){ var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function dataLonga(iso){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); if(!m) return ""; return (+m[3]) + " de " + MESES[+m[2] - 1] + " de " + m[1]; }
+  function blank(s, n){ return (s && String(s).trim()) ? String(s).trim() : new Array((n || 14) + 1).join("_"); }
+
+  var FIELDS = {
+    recibo:[
+      {k:"valor", l:"Valor recebido (R$)", ph:"Ex.: 1.250,00", inp:"decimal"},
+      {k:"pagador", l:"Recebi de", ph:"Nome de quem pagou"},
+      {k:"ref", l:"Referente a", ph:"Ex.: serviço de pintura, aluguel de dezembro"},
+      {k:"recebedor", l:"Quem recebeu (assina)", ph:"Seu nome ou da sua empresa"},
+      {k:"doc", l:"CPF ou CNPJ (opcional)", ph:"Quem recebeu"},
+      {k:"cidade", l:"Cidade", ph:"Ex.: Porto Alegre"},
+      {k:"data", l:"Data", type:"date"}
+    ],
+    orcamento:[
+      {k:"empresa", l:"De (seu nome ou empresa)", ph:"Quem faz o orçamento"},
+      {k:"cliente", l:"Para (cliente)", ph:"Nome do cliente"},
+      {k:"itens", l:"Itens", special:"itens"},
+      {k:"validade", l:"Validade (dias)", ph:"Ex.: 7", inp:"numeric"},
+      {k:"obs", l:"Observações (opcional)", ph:"Ex.: pagamento em 2x, material incluso", area:true},
+      {k:"cidade", l:"Cidade", ph:"Ex.: Porto Alegre"},
+      {k:"data", l:"Data", type:"date"}
+    ],
+    declaracao:[
+      {k:"nome", l:"Quem declara", ph:"Nome completo"},
+      {k:"doc", l:"CPF (opcional)", ph:"000.000.000-00"},
+      {k:"texto", l:"Declaro que...", ph:"Ex.: resido no endereço Rua das Flores, 100, Porto Alegre.", area:true},
+      {k:"cidade", l:"Cidade", ph:"Ex.: Porto Alegre"},
+      {k:"data", l:"Data", type:"date"}
+    ]
+  };
+  VALS.recibo.data = VALS.orcamento.data = VALS.declaracao.data = hoje();
+
+  function blocks(){
+    var v = VALS[D], b = [];
+    if(D === "recibo"){
+      var n = money(v.valor), has = !isNaN(n);
+      b.push({k:"h", t:"RECIBO"});
+      b.push({k:"box", t:"Valor: " + (has ? brl(n) : "R$ ________")});
+      b.push({k:"p", t:"Recebi de " + blank(v.pagador, 22) + " a importância de " + (has ? brl(n) + " (" + extenso(n) + ")" : "R$ ________ (______________________)") + ", referente a " + blank(v.ref, 24) + "."});
+      b.push({k:"p", t:"Por ser verdade, firmo o presente recibo, dando plena e total quitação."});
+      b.push({k:"meta", t:(v.cidade ? v.cidade.trim() + ", " : "") + (dataLonga(v.data) || "____ de ________ de ____")});
+      b.push({k:"sig", a:blank(v.recebedor, 22), c:v.doc ? "CPF/CNPJ: " + v.doc.trim() : ""});
+    } else if(D === "orcamento"){
+      b.push({k:"h", t:"ORÇAMENTO"});
+      b.push({k:"p", t:"De: " + blank(v.empresa, 22) + "\nPara: " + blank(v.cliente, 22)});
+      var rows = [], tot = 0;
+      ITENS.forEach(function(it){
+        var q = parseFloat(String(it.q).replace(",", ".")), u = money(it.v);
+        if(!it.d.trim() && isNaN(u)) return;
+        if(isNaN(q) || q <= 0) q = 1;
+        var sub = isNaN(u) ? 0 : q * u; tot += sub;
+        rows.push([it.d.trim() || "Item", String(q).replace(".", ","), isNaN(u) ? "-" : brl(u), isNaN(u) ? "-" : brl(sub)]);
+      });
+      if(!rows.length) rows.push(["Descreva os itens ao lado", "1", "-", "-"]);
+      b.push({k:"table", head:["Descrição", "Qtde", "Unitário", "Subtotal"], rows:rows});
+      b.push({k:"tot", t:"Total: " + brl(tot)});
+      var dias = parseInt(v.validade, 10);
+      if(dias > 0) b.push({k:"p", t:"Validade desta proposta: " + dias + (dias === 1 ? " dia" : " dias") + " a partir da data abaixo."});
+      if(v.obs && v.obs.trim()) b.push({k:"p", t:"Observações: " + v.obs.trim()});
+      b.push({k:"meta", t:(v.cidade ? v.cidade.trim() + ", " : "") + (dataLonga(v.data) || "____ de ________ de ____")});
+    } else {
+      b.push({k:"h", t:"DECLARAÇÃO"});
+      b.push({k:"p", t:"Eu, " + blank(v.nome, 24) + (v.doc && v.doc.trim() ? ", inscrito(a) no CPF " + v.doc.trim() : "") + ", declaro, para os devidos fins, que " + ((v.texto && v.texto.trim()) ? v.texto.trim().replace(/^que\s+/i, "") : "________________________________________________.")});
+      b.push({k:"meta", t:(v.cidade ? v.cidade.trim() + ", " : "") + (dataLonga(v.data) || "____ de ________ de ____")});
+      b.push({k:"sig", a:blank(v.nome, 22), c:v.doc && v.doc.trim() ? "CPF: " + v.doc.trim() : ""});
+    }
+    return b;
+  }
+
+  /* prévia */
+  function el(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; }
+  function drawPaper(){
+    var p = $("#pp-paper"); p.innerHTML = "";
+    blocks().forEach(function(b){
+      if(b.k === "h") p.appendChild(el("h3", "", b.t));
+      else if(b.k === "box") p.appendChild(el("div", "box", b.t));
+      else if(b.k === "p"){ var e = el("p"); e.style.whiteSpace = "pre-line"; e.textContent = b.t; p.appendChild(e); }
+      else if(b.k === "meta") p.appendChild(el("p", "meta", b.t));
+      else if(b.k === "tot") p.appendChild(el("p", "tot", b.t));
+      else if(b.k === "sig"){ var s = el("div", "sig", b.a); if(b.c){ s.appendChild(document.createElement("br")); s.appendChild(document.createTextNode(b.c)); } p.appendChild(s); }
+      else if(b.k === "table"){
+        var t = el("table"), th = el("thead"), tr = el("tr");
+        b.head.forEach(function(h, i){ tr.appendChild(el("th", i ? "r" : "", h)); });
+        th.appendChild(tr); t.appendChild(th);
+        var tb = el("tbody");
+        b.rows.forEach(function(r){ var x = el("tr"); r.forEach(function(c, i){ x.appendChild(el("td", i ? "r" : "", c)); }); tb.appendChild(x); });
+        t.appendChild(tb); p.appendChild(t);
+      }
+    });
+  }
+
+  /* formulário */
+  function field(f){
+    var wrap = el("div"); var id = "pp-" + f.k;
+    var lab = el("label", "", f.l); lab.htmlFor = id; wrap.appendChild(lab);
+    if(f.special === "itens"){ wrap.removeChild(lab); wrap.appendChild(el("span", "lbl", f.l)); wrap.appendChild(itensUi()); return wrap; }
+    var i = f.area ? document.createElement("textarea") : document.createElement("input");
+    if(!f.area){ i.type = f.type || "text"; if(f.inp) i.inputMode = f.inp; }
+    else i.style.minHeight = "92px";
+    i.id = id; i.placeholder = f.ph || ""; i.value = VALS[D][f.k] || "";
+    i.addEventListener("input", function(){ VALS[D][f.k] = i.value; drawPaper(); });
+    wrap.appendChild(i); return wrap;
+  }
+  function itensUi(){
+    var box = el("div", "items");
+    ITENS.forEach(function(it, idx){
+      var r = el("div", "item");
+      var d = document.createElement("input"); d.type = "text"; d.placeholder = "Descrição"; d.value = it.d; d.setAttribute("aria-label", "Descrição do item " + (idx + 1));
+      var q = document.createElement("input"); q.type = "text"; q.inputMode = "decimal"; q.placeholder = "Qtde"; q.value = it.q; q.setAttribute("aria-label", "Quantidade do item " + (idx + 1));
+      var v = document.createElement("input"); v.type = "text"; v.inputMode = "decimal"; v.placeholder = "R$ un."; v.value = it.v; v.setAttribute("aria-label", "Valor unitário do item " + (idx + 1));
+      var x = el("button", "x", "×"); x.type = "button"; x.setAttribute("aria-label", "Remover item " + (idx + 1)); x.disabled = ITENS.length < 2;
+      d.addEventListener("input", function(){ it.d = d.value; drawPaper(); });
+      q.addEventListener("input", function(){ it.q = q.value; drawPaper(); });
+      v.addEventListener("input", function(){ it.v = v.value; drawPaper(); });
+      x.addEventListener("click", function(){ ITENS.splice(idx, 1); drawForm(); drawPaper(); });
+      [d, q, v, x].forEach(function(n){ r.appendChild(n); });
+      box.appendChild(r);
+    });
+    var add = el("button", "btn ghost small", "+ Adicionar item"); add.type = "button"; add.style.justifySelf = "start";
+    add.addEventListener("click", function(){ ITENS.push({d:"", q:"1", v:""}); drawForm(); drawPaper(); });
+    box.appendChild(add);
+    return box;
+  }
+  function drawForm(){
+    var f = $("#pp-form"); f.innerHTML = "";
+    var row = null;
+    FIELDS[D].forEach(function(x){ f.appendChild(field(x)); });
+  }
+  document.querySelectorAll("#pp-type button").forEach(function(b){
+    b.addEventListener("click", function(){
+      D = b.dataset.d;
+      document.querySelectorAll("#pp-type button").forEach(function(x){ x.setAttribute("aria-checked", String(x === b)); });
+      drawForm(); drawPaper(); note("");
+    });
+  });
+
+  /* PDF */
+  function safe(s){ return String(s).replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u20AC\u2026]/g, "?").replace(/\u00A0/g, " "); }
+  function wrap(font, size, text, maxW){
+    var out = [];
+    String(text).split("\n").forEach(function(raw){
+      var par = safe(raw), words = par.split(/\s+/), line = "";
+      words.forEach(function(w){
+        var t = line ? line + " " + w : w;
+        if(font.widthOfTextAtSize(t, size) <= maxW || !line){ line = t; } else { out.push(line); line = w; }
+      });
+      out.push(line);
+    });
+    return out;
+  }
+  function build(){
+    var L = window.PDFLib; if(!L) return Promise.reject(new Error("lib"));
+    return L.PDFDocument.create().then(function(doc){
+      return Promise.all([doc.embedFont(L.StandardFonts.Helvetica), doc.embedFont(L.StandardFonts.HelveticaBold)]).then(function(f){
+        var reg = f[0], bold = f[1], W = 595.28, H = 841.89, M = 56, CW = W - 2 * M;
+        var page = doc.addPage([W, H]), y = H - M;
+        var ink = L.rgb(0.08, 0.1, 0.12);
+        function need(h){ if(y - h < M + 20){ page = doc.addPage([W, H]); y = H - M; } }
+        blocks().forEach(function(b){
+          if(b.k === "h"){
+            need(40); var w = bold.widthOfTextAtSize(b.t, 20);
+            page.drawText(safe(b.t), {x:(W - w) / 2, y:y - 20, size:20, font:bold, color:ink}); y -= 44;
+          } else if(b.k === "box"){
+            var s = safe(b.t), w2 = bold.widthOfTextAtSize(s, 14); need(40);
+            page.drawRectangle({x:M, y:y - 30, width:CW, height:30, borderColor:ink, borderWidth:1.2});
+            page.drawText(s, {x:(W - w2) / 2, y:y - 20, size:14, font:bold, color:ink}); y -= 50;
+          } else if(b.k === "p"){
+            wrap(reg, 12, b.t, CW).forEach(function(ln){ need(18); page.drawText(ln, {x:M, y:y - 12, size:12, font:reg, color:ink}); y -= 18; }); y -= 8;
+          } else if(b.k === "meta"){
+            var t = safe(b.t), w3 = reg.widthOfTextAtSize(t, 12); need(30); y -= 8;
+            page.drawText(t, {x:W - M - w3, y:y - 12, size:12, font:reg, color:ink}); y -= 30;
+          } else if(b.k === "tot"){
+            var t2 = safe(b.t), w4 = bold.widthOfTextAtSize(t2, 13); need(30);
+            page.drawText(t2, {x:W - M - w4, y:y - 13, size:13, font:bold, color:ink}); y -= 30;
+          } else if(b.k === "sig"){
+            need(70); y -= 36;
+            page.drawLine({start:{x:(W - 240) / 2, y:y}, end:{x:(W + 240) / 2, y:y}, thickness:0.8, color:ink});
+            var a = safe(b.a), wa = reg.widthOfTextAtSize(a, 11);
+            page.drawText(a, {x:(W - wa) / 2, y:y - 14, size:11, font:reg, color:ink});
+            if(b.c){ var c = safe(b.c), wc = reg.widthOfTextAtSize(c, 10); page.drawText(c, {x:(W - wc) / 2, y:y - 28, size:10, font:reg, color:L.rgb(0.35, 0.4, 0.45)}); }
+            y -= 40;
+          } else if(b.k === "table"){
+            var cols = [CW * 0.46, CW * 0.12, CW * 0.2, CW * 0.22], rowsAll = [b.head].concat(b.rows);
+            rowsAll.forEach(function(r, ri){
+              var fnt = ri === 0 ? bold : reg, lines = wrap(fnt, 11, r[0], cols[0] - 12), h = Math.max(1, lines.length) * 15 + 10;
+              need(h);
+              if(ri === 0) page.drawRectangle({x:M, y:y - h, width:CW, height:h, color:L.rgb(0.93, 0.94, 0.96)});
+              var x = M;
+              for(var ci = 0; ci < 4; ci++){
+                page.drawRectangle({x:x, y:y - h, width:cols[ci], height:h, borderColor:L.rgb(0.8, 0.83, 0.87), borderWidth:0.7});
+                if(ci === 0){ lines.forEach(function(ln, li){ page.drawText(ln, {x:x + 6, y:y - 15 - li * 15, size:11, font:fnt, color:ink}); }); }
+                else { var tx = safe(r[ci]), tw = fnt.widthOfTextAtSize(tx, 11); page.drawText(tx, {x:x + cols[ci] - tw - 6, y:y - 15, size:11, font:fnt, color:ink}); }
+                x += cols[ci];
+              }
+              y -= h;
+            });
+            y -= 14;
+          }
+        });
+        doc.getPages().forEach(function(pg){ pg.drawText("Feito no VetorTools", {x:M, y:28, size:8, font:reg, color:L.rgb(0.55, 0.6, 0.65)}); });
+        return doc.save();
+      });
+    });
+  }
+  function note(t){ var n = $("#pp-note"); n.textContent = t; n.hidden = !t; }
+  function slug(s){ return (s || "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30); }
+  $("#pp-dl").addEventListener("click", function(){
+    VT.gate(function(){
+      return build().then(function(bytes){
+        var v = VALS[D], who = slug(D === "recibo" ? v.pagador : D === "orcamento" ? v.cliente : v.nome);
+        return VT.saveBlob(D + (who ? "-" + who : "") + ".pdf", new Blob([bytes], {type:"application/pdf"}), note);
+      }).catch(function(e){ note(e && e.message === "lib" ? "Não consegui carregar o motor de PDF. Confira a internet." : "Não deu para gerar o PDF agora."); });
+    });
+  });
+  drawForm(); drawPaper();
+})();
+
+</script>
+
+<script>
+(function(){
+  var IDS = ["pdf","peso","papel","texto"], HASH = {peso:"pesozero", papel:"papelpronto", texto:"textolimpo", pdf:"pdfacil"}, NAMES = {peso:"PesoZero", papel:"PapelPronto", texto:"TextoLimpo", pdf:"PDFácil"};
+  function show(id, fromHash){
+    if(IDS.indexOf(id) < 0) id = "pdf";
+    IDS.forEach(function(k){
+      var on = k === id, t = document.getElementById("t-" + k);
+      document.getElementById("p-" + k).hidden = !on;
+      t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1;
+    });
+    document.title = "VetorTools · " + NAMES[id];
+    if(!fromHash){ try{ if(location.hash !== "#" + HASH[id]) location.hash = HASH[id]; }catch(e){} }
+    var t = document.getElementById("t-" + id); if(t && t.scrollIntoView){ try{ t.scrollIntoView({inline:"nearest", block:"nearest"}); }catch(e){} }
+  }
+  function fromHash(){ var h = (location.hash || "").slice(1), id = "pdf"; IDS.forEach(function(k){ if(HASH[k] === h) id = k; }); show(id, true); }
+  document.querySelectorAll(".tab").forEach(function(b){
+    b.addEventListener("click", function(){ show(b.dataset.p); });
+    b.addEventListener("keydown", function(e){
+      var i = IDS.indexOf(b.dataset.p), n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : null;
+      if(n === null) return; e.preventDefault(); n = (n + IDS.length) % IDS.length; show(IDS[n]); document.getElementById("t-" + IDS[n]).focus();
+    });
+  });
+  document.getElementById("btnPdf").addEventListener("click", function(){ show("pdf"); window.scrollTo(0, 0); });
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+})();
+</script>
+</body>
+</html>

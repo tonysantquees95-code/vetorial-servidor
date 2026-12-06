@@ -25,6 +25,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-12-06 | Nova página VetorTools em `/vetortools/` (abas PDFácil, PesoZero, PapelPronto, TextoLimpo; abre no PDFácil, que mostra `/pdf/` dentro; login pelo Vetorial ID). Corrigido o acento quebrado em "PDFácil" | `site/vetortools/`, teste visual `vetortools` |
 | 2026-12-06 | Nomes visíveis trocados: Vindexial → Vlop Clean, Vortexial → RoyalHub, "Vindexial PDF" → PDFácil (endereços, arquivos e chaves internas não mudaram) | `site/`, `servidor/src/`, testes |
 | 2026-12-05 | Brazzuca (jogos de mesa): download, atualização, assinatura, login "brazzuca", Painel Dev e versão web em /brazzuca/ | atualizacao.js, atalhos.js, ci/assinatura.js, dev/github.js, id/conta.js, servidor.yml |
 | 2026-12-04 | Escala: casa em branco no horário principal; escala pronta pode entrar como a vigente, com erros em vermelho, para ajustar | site/escala/app.js |

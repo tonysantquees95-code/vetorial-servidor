@@ -96,7 +96,7 @@
 .vv-marca span{letter-spacing:0}
 .vv-marca small{font-size:12px;color:var(--suave);font-weight:600}
 
-/* A Mayvis AI Vitrine é uma página só dela (sem o menu do site), como o PDFÃ¡cil */
+/* A Mayvis AI Vitrine é uma página só dela (sem o menu do site), como o PDFácil */
 .vv-topo{border-bottom:1px solid var(--borda);background:#070914cc;padding:12px 0}
 .vv-topo .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .vv-selo{font-size:13px;font-weight:700;color:#9be8b5;background:#15803d26;border:1px solid #15803d66;border-radius:99px;padding:6px 12px}
