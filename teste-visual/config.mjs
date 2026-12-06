@@ -178,7 +178,7 @@ export default {
       if (await p.locator("#baixar").isVisible()) throw new Error("Esc não fechou a janela de baixar");
     }],
     ["home-sem-vitrine", "", async (p) => {
-      if ((await p.locator('a[href^="vitrine"]').count()) || /Vitrine/.test(await p.locator("body").innerText())) throw new Error("a home ainda cita a Mayvis AI Vitrine");
+      if ((await p.locator('a[href^="vitrine"]').count()) || /Vitrine/.test(await p.locator("body").innerText())) throw new Error("a home ainda cita a Mayvis Vitrine");
     }],
     ["voxix-espera-erro", "voxix.html", async (p) => {
       await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("on", "in", "visivel", "v")));
@@ -900,7 +900,7 @@ export default {
     }],
     ["vitrine", "vitrine/", async (p) => {
       await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("on", "in", "visivel")));
-      if (await p.locator("nav.abas-m, header.topo, .faixa-ig").count()) throw new Error("a Mayvis AI Vitrine ainda mostra o menu do site da Vetorial Tech");
+      if (await p.locator("nav.abas-m, header.topo, .faixa-ig").count()) throw new Error("a Mayvis Vitrine ainda mostra o menu do site da Vetorial Tech");
       if (!(await p.locator(".vv-topo").isVisible()) || !(await p.locator(".vv-rodape").isVisible())) throw new Error("falta o cabeçalho ou o rodapé próprios da Vitrine");
     }],
     pagina("ferramentas-redireciona", "ferramentas.html"),

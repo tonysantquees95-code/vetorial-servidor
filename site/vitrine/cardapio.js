@@ -1,4 +1,4 @@
-// Aba "Cardápio" da Mayvis AI Vitrine: a pessoa manda foto(s) ou PDF, a IA lê os itens e eles caem no editor do Catálogo para conferir e publicar.
+// Aba "Cardápio" da Mayvis Vitrine: a pessoa manda foto(s) ou PDF, a IA lê os itens e eles caem no editor do Catálogo para conferir e publicar.
 // O Vetorial ID só é pedido na hora de ler (a leitura por IA tem custo e limite diário). Nada do que vem do servidor entra como HTML.
 (() => {
   const arrancar = () => {

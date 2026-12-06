@@ -1,4 +1,4 @@
-// Editor de logo da Mayvis AI Vitrine: fonte, ícone (com busca), layout, cores e neon. Janela única, usada no assistente e na aba Logo.
+// Editor de logo da Mayvis Vitrine: fonte, ícone (com busca), layout, cores e neon. Janela única, usada no assistente e na aba Logo.
 // O desenho sempre vem do servidor (SVG pronto) e entra só como imagem; aqui nunca montamos SVG nem HTML a partir de dados.
 (() => {
   const iniciar = () => {
@@ -24,7 +24,7 @@
       caixa.append(el("h3", "", "Assine a Mayvis AI e libere tudo"));
       caixa.append(el("p", "", `${recurso} é um recurso para assinantes da Mayvis AI.`));
       const ul = el("ul", "fr-assine-lista");
-      for (const t of ["Todos os logos, formatos de página e temas", "Efeito neon e cores livres no logo", "Mais fotos e serviços no site", "Sem a marca “Feito com a Mayvis AI Vitrine”", "E ainda agenda, estoque, vendas e assistente na Mayvis AI"]) ul.append(el("li", "", t));
+      for (const t of ["Todos os logos, formatos de página e temas", "Efeito neon e cores livres no logo", "Mais fotos e serviços no site", "Sem a marca “Feito com a Mayvis Vitrine”", "E ainda agenda, estoque, vendas e assistente na Mayvis AI"]) ul.append(el("li", "", t));
       caixa.append(ul);
       const linha = el("div", "fr-linha"); const ver = el("a", "btn", "Ver planos"); ver.href = "../#preco";
       const jaAssino = el("button", "btn sec", "Já assino, entrar"); jaAssino.type = "button";

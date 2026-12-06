@@ -67,7 +67,7 @@ test("publicar: cria, mostra a página pública, conta visita, serve a foto e at
   const pag = await chamar(env, "GET", "/c/loja-da-ana");
   assert.equal(pag.status, 200); assert.match(pag.headers.get("content-security-policy"), /script-src 'self'/);
   const html = await pag.text();
-  assert.ok(html.includes("Vestido azul") && html.includes("Mayvis AI Vitrine</a>") && html.includes(`/c/loja-da-ana/f/${c.produtos[0].foto}`));
+  assert.ok(html.includes("Vestido azul") && html.includes("Mayvis Vitrine</a>") && html.includes(`/c/loja-da-ana/f/${c.produtos[0].foto}`));
   const foto = await chamar(env, "GET", `/c/loja-da-ana/f/${c.produtos[0].foto}`);
   assert.equal(foto.status, 200); assert.equal(foto.headers.get("content-type"), "image/jpeg");
   assert.equal((await chamar(env, "GET", "/c/nao-existe-mesmo")).status, 404);
@@ -111,5 +111,5 @@ test("plano pago: temas bloqueados, até 60 produtos e sem a marca da Mayvis AI"
   const r = await chamar(env, "POST", "/catalogo", { token: u.token, corpo: base({ tema: "boutique", produtos: muitos }) });
   assert.equal(r.status, 200);
   const j = await r.json(); assert.equal(j.assinante, true); assert.equal(j.catalogo.produtos.length, 30);
-  assert.ok(!(await (await chamar(env, "GET", `/c/${j.catalogo.slug}`)).text()).includes("Mayvis AI Vitrine</a>"));
+  assert.ok(!(await (await chamar(env, "GET", `/c/${j.catalogo.slug}`)).text()).includes("Mayvis Vitrine</a>"));
 });

@@ -1,4 +1,4 @@
-// Catálogo digital da Mayvis AI Vitrine: a página pública /c/<nome>, as fotos e a edição (pede o Vetorial ID só ao publicar).
+// Catálogo digital da Mayvis Vitrine: a página pública /c/<nome>, as fotos e a edição (pede o Vetorial ID só ao publicar).
 import { ErroId, validarSessao } from "../id/conta.js";
 import { semLimite } from "../pdf/uso.js";
 import { CORES, LIMITE_PRODUTOS_GRATIS, LIMITE_PRODUTOS_PAGO, normalizarCatalogo, renderizarCatalogo, slugDe, slugValido, temaPorId, TEMAS } from "./dados.js";

@@ -244,7 +244,7 @@ export function renderizarSite({ loja, cfg, servicos = [], equipe = [], produtos
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script></head><body>${layout === "cartao" ? '<div class="pagina">' : ""}
 ${layout === "lateral" ? `<div class="duas">${cabeca}<div class="conteudo">${partes.join("\n")}</div></div>` : `${cabeca}${layout === "app" ? abasDoApp(partes) : ""}
 ${partes.join("\n")}`}
-${marca === "vitrine" ? '<footer class="rodape">Feito com a <a href="/vitrine/">Mayvis AI Vitrine</a> · <b>VETORIAL TECH</b></footer>' : marca === false ? "" : '<footer class="rodape">Site feito com a Mayvis AI · <b>VETORIAL TECH</b></footer>'}
+${marca === "vitrine" ? '<footer class="rodape">Feito com a <a href="/vitrine/">Mayvis Vitrine</a> · <b>VETORIAL TECH</b></footer>' : marca === false ? "" : '<footer class="rodape">Site feito com a Mayvis AI · <b>VETORIAL TECH</b></footer>'}
 ${layout === "cartao" ? "</div>" : ""}${cta || cta2 ? `<div class="fixa">${cta}${cta2}</div>` : ""}</body></html>`;
 }
 

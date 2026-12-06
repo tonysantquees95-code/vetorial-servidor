@@ -1,4 +1,4 @@
-// Site grátis da Mayvis AI Vitrine: página pública /w/<nome>, fotos, logo e edição (Vetorial ID só ao publicar).
+// Site grátis da Mayvis Vitrine: página pública /w/<nome>, fotos, logo e edição (Vetorial ID só ao publicar).
 // Reaproveita o gerador do "Meu site" (meusite/site.js): HTML puro, sem JavaScript, tudo escapado.
 import { ErroId, validarSessao } from "../id/conta.js";
 import { semLimite } from "../pdf/uso.js";
