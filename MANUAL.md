@@ -25,6 +25,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-12-07 | Teste de nomes também ignora as pastas que a publicação baixa (`venus-core`, `voxix`, `vindex`, `brazzuca-src`): era o que ainda derrubava o deploy | `servidor/teste/nomes.test.mjs` |
 | 2026-12-07 | Teste de nomes do servidor ignora pastas baixadas pela publicação (`demo-src`, `site/app`, `site/pdf`, `site/demo`): cada repositório de origem tem o seu próprio teste | `servidor/teste/nomes.test.mjs` |
 | 2026-12-07 | Ícone novo do VetorTools no padrão da suíte (tile escuro, caixa de ferramentas neon com V, chave e chave de fenda, selo GRÁTIS, animação leve): `icone-vetortools.svg` (animado) e `.png` (512); cabeçalho da página usa o mesmo ícone | `site/icone-vetortools.*`, `site/vetortools/index.html` |
 | 2026-12-07 | Publicação do site voltou a passar: `assinar.js` tinha variável quebrada pela troca de nome; teste novo `servidor/teste/site-sintaxe.test.mjs` confere a sintaxe de todo script do site; cenário `home-sem-baixar` no lugar dos antigos de baixar | `site/assinar.js`, `servidor/teste/`, `teste-visual/config.mjs` |

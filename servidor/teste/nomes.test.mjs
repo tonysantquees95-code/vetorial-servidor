@@ -12,7 +12,7 @@ const PROIBIDOS = [
   ["Mayvis AI Vitrine", "Mayvis Vitrine"], ["Hyperion", "RoyalHub"], ["Valen Robô", "Mayvis Robô"], ["PDFÃ", "PDFácil (acento quebrado)"],
 ];
 // pastas montadas pela publicação a partir de OUTROS repositórios (cada um tem o seu próprio teste)
-const GERADAS = new Set(["demo-src", "site/app", "site/pdf", "site/demo", "site/brazzuca", "site/criar-vitrine"]);
+const GERADAS = new Set(["venus-core", "voxix", "vindex", "brazzuca-src", "site/voxix-app", "demo-src", "site/app", "site/pdf", "site/demo", "site/brazzuca", "site/criar-vitrine"]);
 const PULAR_PASTAS = new Set(["node_modules", ".git", "dist", "build", "target", "migrations", "legado", "gen", "public-pdf", "ocr", "fotos"]);
 // histórico do que já foi mostrado (novidades antigas) e documentos de registro não são texto atual
 const PULAR_ARQUIVOS = new Set(["novidades.ts", "Novidades.kt", "MANUAL.md", "CLAUDE.md", "README.md", "package-lock.json", "nomes.test.mjs", "nomes.permitidos.json", "pdf-lib.min.js"]);
