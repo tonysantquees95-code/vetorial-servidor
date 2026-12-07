@@ -25,6 +25,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-12-06 | VetorTools ganha ícone de caixa de ferramentas e selo "Grátis": cabeçalho da página, cartão em `gratis.html` e primeiro item do menu "Grátis" em todas as páginas | `site/icone-vetortools.svg`, `site/vetortools/`, `site/gratis.html`, `<nav>` de cada página |
 | 2026-12-06 | Teste `nomes.test.mjs`: barra nome antigo em texto visível (roda com os outros testes e na publicação) | `servidor/teste/nomes.test.mjs`, `nomes.permitidos.json` |
 | 2026-12-06 | "Mayvis AI Vitrine" passa a ser "Mayvis Vitrine" em todo o site, páginas públicas e testes | `site/vitrine/`, `servidor/src/{catalogo,sitevitrine,meusite}/` |
 | 2026-12-06 | Nova página VetorTools em `/vetortools/` (abas PDFácil, PesoZero, PapelPronto, TextoLimpo; abre no PDFácil, que mostra `/pdf/` dentro; login pelo Vetorial ID). Corrigido o acento quebrado em "PDFácil" | `site/vetortools/`, teste visual `vetortools` |

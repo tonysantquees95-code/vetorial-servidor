@@ -33,12 +33,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .brand-name small{display:block;font-family:var(--body);font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.02em}
 .btn-install{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:14px;transition:border-color .15s}
 .btn-install:hover{border-color:var(--accent)}
+.free-pill{flex:none;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 </style>
 <header class="top">
   <div class="brand">
-    <div class="brand-mark" aria-hidden="true">V</div>
+    <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="19" height="12.5" rx="3"/><path d="M8.5 8V6.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2V8M2.5 13.5h19"/><rect x="10" y="12" width="4" height="3.4" rx="1" fill="currentColor"/></svg></div>
     <div class="brand-name">VetorTools<small>by Vetorial Tech</small></div>
+    <span class="free-pill">Grátis</span>
   </div>
   <button class="btn-install" id="btnInstall" type="button">
     <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 8v6m0 0-2.5-2.5M12 14l2.5-2.5"/></svg>
