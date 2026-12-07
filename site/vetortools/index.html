@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VetorTools · PDFácil</title>
+<link rel="icon" type="image/svg+xml" href="/icone-vetortools.svg">
 <style>
 /* Plano: casca VetorTools (azul-tinta + cobalto) com o peso em laranja-sinal. Uma coluna, mobile primeiro, cresce para duas colunas no desktop. */
 :root{
@@ -21,6 +22,8 @@ h1,h2,h3,p{margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:560px){.free-pill{display:none}}
+.brand + *{min-width:0}
 </style>
 </head>
 <body>
@@ -28,17 +31,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 <style>
 .top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
-.brand-mark{width:32px;height:32px;border-radius:10px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:17px;flex:none}
+.brand-mark{width:40px;height:40px;border-radius:11px;display:block;flex:none;overflow:hidden}.brand-mark img{width:40px;height:40px;display:block}
 .brand-name{font-family:var(--display);font-weight:700;font-size:15px;line-height:1.1;white-space:nowrap}
 .brand-name small{display:block;font-family:var(--body);font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.02em}
-.btn-install{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:14px;transition:border-color .15s}
+.btn-install{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:14px;transition:border-color .15s}
 .btn-install:hover{border-color:var(--accent)}
 .free-pill{flex:none;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 </style>
 <header class="top">
   <div class="brand">
-    <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="19" height="12.5" rx="3"/><path d="M8.5 8V6.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2V8M2.5 13.5h19"/><rect x="10" y="12" width="4" height="3.4" rx="1" fill="currentColor"/></svg></div>
+    <div class="brand-mark" aria-hidden="true"><img src="/icone-vetortools.svg" alt="" width="40" height="40"></div>
     <div class="brand-name">VetorTools<small>by Vetorial Tech</small></div>
     <span class="free-pill">Grátis</span>
   </div>
