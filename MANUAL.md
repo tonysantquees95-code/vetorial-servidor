@@ -25,6 +25,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-12-07 | Publicação do site voltou a passar: `assinar.js` tinha variável quebrada pela troca de nome; teste novo `servidor/teste/site-sintaxe.test.mjs` confere a sintaxe de todo script do site; cenário `home-sem-baixar` no lugar dos antigos de baixar | `site/assinar.js`, `servidor/teste/`, `teste-visual/config.mjs` |
 | 2026-12-06 | VetorTools ganha ícone de caixa de ferramentas e selo "Grátis": cabeçalho da página, cartão em `gratis.html` e primeiro item do menu "Grátis" em todas as páginas | `site/icone-vetortools.svg`, `site/vetortools/`, `site/gratis.html`, `<nav>` de cada página |
 | 2026-12-06 | Teste `nomes.test.mjs`: barra nome antigo em texto visível (roda com os outros testes e na publicação) | `servidor/teste/nomes.test.mjs`, `nomes.permitidos.json` |
 | 2026-12-06 | "Mayvis AI Vitrine" passa a ser "Mayvis Vitrine" em todo o site, páginas públicas e testes | `site/vitrine/`, `servidor/src/{catalogo,sitevitrine,meusite}/` |

@@ -167,15 +167,11 @@ export default {
       for (const h of ["vyntenial.html", "vindexial.html", "vixial.html#pro", "pdf/"]) if ((await p.locator(`main a[href="${h}"]`).count()) < 1) throw new Error("falta na suíte: " + h);
     }],
     ["home-link-antigo", "#gratis", async (p) => { await p.waitForURL(/suite\.html#gratis/, { timeout: 4000 }); }],
-    ["home-baixar", "", async (p) => {
-      await p.locator(".fim [data-abrir-baixar]").scrollIntoViewIfNeeded(); await p.locator(".fim [data-abrir-baixar]").click(); await p.waitForTimeout(300);
-      for (const id of ["dl-windows", "dl-mac", "dl-web"]) if (!/^https:/.test((await p.locator("#" + id).getAttribute("href")) || "")) throw new Error("falta o endereço de " + id);
+    ["home-sem-baixar", "", async (p) => {
+      // a home não tem mais a janela de baixar: abre a Mayvis AI na web (o APK Android só vai ao administrador)
+      if (await p.locator("[data-abrir-baixar]").count()) throw new Error("a home ainda tem botão de baixar");
       if (await p.locator("#dl-android").count()) throw new Error("o APK Android da Mayvis AI não é mais oferecido");
-      await p.locator("#play-protect summary").click();
-    }],
-    ["home-baixar-fecha", "", async (p) => {
-      await p.locator("footer [data-abrir-baixar]").click(); await p.keyboard.press("Escape"); await p.waitForTimeout(200);
-      if (await p.locator("#baixar").isVisible()) throw new Error("Esc não fechou a janela de baixar");
+      if (!(await p.locator('.fim a[href="app/"]').count())) throw new Error("falta o botão Abrir a Mayvis AI");
     }],
     ["home-sem-vitrine", "", async (p) => {
       if ((await p.locator('a[href^="vitrine"]').count()) || /Vitrine/.test(await p.locator("body").innerText())) throw new Error("a home ainda cita a Mayvis Vitrine");

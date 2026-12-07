@@ -16,9 +16,9 @@
   };
   const motivo = MOTIVOS[Q.get("motivo")] ? Q.get("motivo") : "teste_acabou";
   // quem veio do Vlop Clean precisa de um plano que inclua o Vlop Clean (o da Mayvis AI sozinha não libera)
-  const doVlop Clean = Q.get("app") === "vindex";
-  const sufixo = doVlop Clean ? "&app=vindex" : "";
-  let pacote = doVlop Clean ? "vindex" : "venus";
+  const doVindex = Q.get("app") === "vindex";
+  const sufixo = doVindex ? "&app=vindex" : "";
+  let pacote = doVindex ? "vindex" : "venus";
   const telas = ["carregando", "bloqueio", "pagar", "confirmando", "pago", "demora"];
   const ver = (qual) => telas.forEach((t) => { $(t).hidden = t !== qual; });
   const irLogin = (destino) => { location.href = A.entrar(destino); };
@@ -39,7 +39,7 @@
   }
   function mostrarPlanos(l) {
     const preco = (chave) => ((l.pacotes || []).find((x) => x.chave === chave) || {}).precoCentavos;
-    if (!doVlop Clean) { $("p-preco").textContent = "Mayvis AI Comercial · " + reais(preco("venus") || l.precoCentavos) + " por 30 dias."; return; }
+    if (!doVindex) { $("p-preco").textContent = "Mayvis AI Comercial · " + reais(preco("venus") || l.precoCentavos) + " por 30 dias."; return; }
     $("p-preco").textContent = "Escolha o plano (30 dias):";
     const caixa = $("p-planos");
     caixa.hidden = false;
