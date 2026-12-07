@@ -25,6 +25,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-12-07 | PesoZero aceita foto do Android sem tipo informado (antes era ignorada sem aviso) e mostra mensagem quando o celular não entrega arquivo ou a foto é HEIC | `site/vetortools/index.html` (`addFiles`) |
 | 2026-12-07 | Teste de nomes também ignora as pastas que a publicação baixa (`venus-core`, `voxix`, `vindex`, `brazzuca-src`): era o que ainda derrubava o deploy | `servidor/teste/nomes.test.mjs` |
 | 2026-12-07 | Teste de nomes do servidor ignora pastas baixadas pela publicação (`demo-src`, `site/app`, `site/pdf`, `site/demo`): cada repositório de origem tem o seu próprio teste | `servidor/teste/nomes.test.mjs` |
 | 2026-12-07 | Ícone novo do VetorTools no padrão da suíte (tile escuro, caixa de ferramentas neon com V, chave e chave de fenda, selo GRÁTIS, animação leve): `icone-vetortools.svg` (animado) e `.png` (512); cabeçalho da página usa o mesmo ícone | `site/icone-vetortools.*`, `site/vetortools/index.html` |

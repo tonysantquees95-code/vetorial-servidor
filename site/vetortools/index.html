@@ -431,11 +431,18 @@ textarea:focus,.tf input:focus{outline:3px solid var(--accent);outline-offset:1p
   $("#btnClear").addEventListener("click", function(){ state.files.forEach(function(f){ URL.revokeObjectURL(f.thumb); }); state.files = []; render(); });
 
   function addFiles(list){
-    Array.prototype.forEach.call(list || [], function(file){
-      if(!/^image\//.test(file.type)) return;
-      state.files.push({id:Math.random().toString(36).slice(2), file:file, name:file.name, orig:file.size, thumb:URL.createObjectURL(file), out:null, err:null});
+    var arr = Array.prototype.slice.call(list || []), added = 0, skipped = 0;
+    if(!arr.length){ note("O celular não entregou nenhum arquivo. Toque e escolha a foto de novo."); return; }
+    arr.forEach(function(file){
+      var t = (file.type || "").toLowerCase();
+      /* fotos do Android às vezes chegam sem tipo; só recusa o que claramente não é imagem */
+      if(t && t.indexOf("image/") !== 0 && t !== "application/octet-stream"){ skipped++; return; }
+      var nm = file.name || ("foto-" + (state.files.length + 1) + ".jpg");
+      state.files.push({id:Math.random().toString(36).slice(2), file:file, name:nm, orig:file.size, thumb:URL.createObjectURL(file), out:null, err:null});
+      added++;
     });
-    runAll();
+    note(skipped ? (skipped + (skipped === 1 ? " arquivo não é imagem e foi ignorado." : " arquivos não são imagens e foram ignorados.")) : "");
+    if(added) runAll();
   }
   function makeSample(){
     var c = document.createElement("canvas"); c.width = 3200; c.height = 2400;
@@ -485,7 +492,7 @@ textarea:focus,.tf input:focus{outline:3px solid var(--accent);outline-offset:1p
       chain = chain.then(function(){
         if(my !== state.run) return;
         return convert(f, c).then(function(o){ if(my === state.run){ f.out = o; render(); } })
-          .catch(function(){ if(my === state.run){ f.err = "Não consegui abrir esta imagem."; render(); } });
+          .catch(function(){ if(my === state.run){ f.err = "Não consegui abrir esta imagem. Se for HEIC, tente tirar a foto em JPG."; render(); } });
       });
     });
   }
