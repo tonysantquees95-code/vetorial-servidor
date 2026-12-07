@@ -11,6 +11,8 @@ const PROIBIDOS = [
   ["Vindex PDF", "PDFácil (site) ou PDF (dentro dos apps)"], ["Vênus Vitrine", "Mayvis Vitrine"], ["Venus Vitrine", "Mayvis Vitrine"],
   ["Mayvis AI Vitrine", "Mayvis Vitrine"], ["Hyperion", "RoyalHub"], ["Valen Robô", "Mayvis Robô"], ["PDFÃ", "PDFácil (acento quebrado)"],
 ];
+// pastas montadas pela publicação a partir de OUTROS repositórios (cada um tem o seu próprio teste)
+const GERADAS = new Set(["demo-src", "site/app", "site/pdf", "site/demo", "site/brazzuca", "site/criar-vitrine"]);
 const PULAR_PASTAS = new Set(["node_modules", ".git", "dist", "build", "target", "migrations", "legado", "gen", "public-pdf", "ocr", "fotos"]);
 // histórico do que já foi mostrado (novidades antigas) e documentos de registro não são texto atual
 const PULAR_ARQUIVOS = new Set(["novidades.ts", "Novidades.kt", "MANUAL.md", "CLAUDE.md", "README.md", "package-lock.json", "nomes.test.mjs", "nomes.permitidos.json", "pdf-lib.min.js"]);
@@ -20,6 +22,7 @@ function arquivos(pasta, saida = []) {
   for (const nome of readdirSync(pasta)) {
     if (PULAR_PASTAS.has(nome) || PULAR_ARQUIVOS.has(nome)) continue;
     const caminho = join(pasta, nome);
+    if (GERADAS.has(relative(RAIZ, caminho).split(sep).join("/"))) continue;
     const st = statSync(caminho);
     if (st.isDirectory()) arquivos(caminho, saida);
     else if (EXTENSOES.has(nome.slice(nome.lastIndexOf("."))) && st.size < 2_000_000) saida.push(caminho);
