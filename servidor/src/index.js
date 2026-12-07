@@ -12,6 +12,7 @@
  *   POST /ia/v1/chat/completions, GET /ia/v1/models → IA para os apps (compatível com a OpenAI), só com Vetorial ID — ver ia/proxy.js
  *  POST /organizar                      → V-Space: a IA separa os apps em categorias (só nomes de apps) — ver organizar.js
  *  /id, /id/*                           → Vetorial ID: login único (JWT), dispositivos (3) e sessões (2 ativas), sincronização — ver id/
+ *  /misterio/*                          → Mistério no Boteco (Brazzuca): salas de detetive para 3 a 6 pessoas — ver misterio/
  *  /voxix/*                             → Voxix (chat para gamers): perfis, mensagens, bloqueio, denúncia e ditado — ver voxix/
  *  /dev/*                               → Painel Dev da Vetorial Tech (só o superadministrador) — ver dev/
  *  /agenda/*                            → agenda de serviços (salão, barbearia…): página do cliente, link da equipe e .ics — ver agenda/
@@ -35,6 +36,7 @@ import { ehRotaDeCardapio, tratarCardapio } from "./catalogo/cardapio.js";
 import { ehRotaDeSiteVitrine, tratarSiteVitrine } from "./sitevitrine/rotas.js";
 import { ehRotaDoCriador, tratarCriador, apagarProjetosVencidos } from "./criador/rotas.js";
 import { ehRotaVoxix, tratarVoxix } from "./voxix/rotas.js";
+import { ehRotaDoMisterio, tratarMisterio, limparMisterio } from "./misterio/rotas.js";
 import { ehRotaCofre, tratarCofre } from "./vindex/cofre.js";
 import { ehRotaIcone, tratarIcone } from "./icone.js";
 import { ehRotaVortex, tratarVortex } from "./vortex/saves.js";
@@ -128,6 +130,7 @@ export default {
       if (ehRotaDePanfleto(caminho)) return await tratarPanfleto(req, env, url, caminho);
       if (ehRotaVindex(caminho)) return await tratarVindex(req, env, url, caminho);
       if (ehRotaVoxix(caminho)) return await tratarVoxix(req, env, url, caminho);
+      if (ehRotaDoMisterio(caminho)) return await tratarMisterio(req, env, url, caminho);
       if (ehRotaCofre(caminho)) return await tratarCofre(req, env, url, caminho);
       if (ehRotaIcone(caminho) && req.method === "GET") return await tratarIcone(req, url, caminho);
       if (ehRotaDev(caminho)) return await tratarDev(req, env, url, caminho);
@@ -170,6 +173,7 @@ export default {
     try { await limparDrive(env); } catch (e) { console.error("drive limpeza", e); }
     try { await apagarProjetosVencidos(env); } catch (e) { console.error("criador limpeza", e); }
     try { await limparAgenda(env); } catch (e) { console.error("agenda limpeza", e); }
+    try { await limparMisterio(env); } catch (e) { console.error("misterio limpeza", e); }
     await env.DB.prepare("DELETE FROM cobranca_avisos WHERE criado < ?").bind(Date.now() - 30 * 86400000).run();
   },
 };
