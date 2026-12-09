@@ -54,11 +54,14 @@ export async function verificarBuilds(env, agora = Date.now(), buscar = buildsDo
     let builds;
     try { builds = await buscar(env, p.repo); } catch (e) { console.error("alertas builds", p.id, e && e.message); continue; }
     if (!builds) continue;
-    for (const a of falhasDeBuild(p, buildsDoStatus(p, builds))) if (await gravar(env, a, agora)) novos++;
-    for (const b of builds) { // um build verde mais novo resolve o aviso do mesmo fluxo
-      if (b.estado === "completed" && b.resultado === "success") {
-        await env.DB.prepare("UPDATE dev_alertas SET status = 'resolvido', resolvido_em = ? WHERE tipo = 'build' AND grupo = ? AND status != 'resolvido'").bind(agora, `${p.id}|${b.workflow}`).run();
-      }
+    const falhas = falhasDeBuild(p, buildsDoStatus(p, builds));
+    for (const a of falhas) if (await gravar(env, a, agora)) novos++;
+    // Aviso de build só vale enquanto o ÚLTIMO build do fluxo continua falhando: se o fluxo não falha mais (build verde,
+    // em andamento ou fluxo que sumiu, como um commit antigo com o YAML quebrado), o aviso se resolve sozinho.
+    const aindaFalhando = new Set(falhas.map((a) => a.grupo));
+    const { results: abertos } = await env.DB.prepare("SELECT id, grupo FROM dev_alertas WHERE tipo = 'build' AND app = ? AND status != 'resolvido'").bind(p.id).all();
+    for (const aberto of abertos || []) {
+      if (!aindaFalhando.has(aberto.grupo)) await env.DB.prepare("UPDATE dev_alertas SET status = 'resolvido', resolvido_em = ? WHERE id = ?").bind(agora, aberto.id).run();
     }
   }
   return novos;

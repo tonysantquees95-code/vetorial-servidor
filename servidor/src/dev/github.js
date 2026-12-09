@@ -173,7 +173,13 @@ export async function buildsDoRepo(env, repo) {
         const vistos = new Map();
         for (const x of (await r.json()).workflow_runs || []) {
           if (ehDoDependabot(x)) continue;
-          if (!vistos.has(x.name)) vistos.set(x.name, { id: x.id, workflow: x.name, estado: x.status, resultado: x.conclusion, numero: x.run_number, commit: String(x.head_sha || "").slice(0, 7), quando: Date.parse(x.updated_at) || 0, url: x.html_url, manual: x.event === "workflow_dispatch" });
+          // O fluxo é o ARQUIVO (workflow_id), não o nome: uma execução com o YAML quebrado vem com o caminho no lugar do nome
+          // e, se contasse como outro fluxo, a falha velha ficaria vermelha para sempre mesmo com todos os builds seguintes verdes.
+          const fluxo = x.workflow_id != null ? `id:${x.workflow_id}` : x.name;
+          const nomeBom = !String(x.name || "").startsWith(".github/");
+          const atual = vistos.get(fluxo);
+          if (!atual) vistos.set(fluxo, { id: x.id, workflow: x.name, estado: x.status, resultado: x.conclusion, numero: x.run_number, commit: String(x.head_sha || "").slice(0, 7), quando: Date.parse(x.updated_at) || 0, url: x.html_url, manual: x.event === "workflow_dispatch" });
+          else if (nomeBom && String(atual.workflow).startsWith(".github/")) atual.workflow = x.name; // mostra o nome de verdade do fluxo
         }
         falhaDosBuilds.delete(repo);
         return [...vistos.values()];

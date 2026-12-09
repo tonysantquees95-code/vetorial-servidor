@@ -83,3 +83,27 @@ test("falha do Dependabot não esconde nem substitui o build da versão principa
     globalThis.fetch = original;
   }
 });
+
+test("builds: execução com o YAML quebrado (nome = caminho) é do mesmo fluxo e um build verde depois a resolve", async () => {
+  const run = (o) => ({ id: 1, workflow_id: 442439685, name: "Brazzuca (APK)", status: "completed", conclusion: "success", run_number: 1, head_sha: "abcdef123", updated_at: "2026-12-09T00:00:00Z", html_url: "u", event: "push", head_branch: "main", actor: { login: "dono" }, ...o });
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ workflow_runs: [
+    run({ id: 3 }),
+    run({ id: 2, name: ".github/workflows/app.yml", conclusion: "failure" }),
+  ] }));
+  try {
+    const builds = await buildsDoRepo({ GITHUB_TOKEN: "t" }, "dono/brazzuca-teste");
+    assert.equal(builds.length, 1);
+    assert.equal(builds[0].workflow, "Brazzuca (APK)");
+    assert.equal(estadoGeral(builds), "ok");
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("alertas: aviso de build de fluxo que não falha mais (inclusive o de nome antigo) se resolve sozinho", async () => {
+  const env = mk();
+  await env.DB.prepare("INSERT INTO dev_alertas (criado, tipo, app, grupo, titulo, detalhe, chave) VALUES (1, 'build', 'brazzuca', 'brazzuca|.github/workflows/app.yml', 't', 'd', 'build:brazzuca:1')").run();
+  await verificarBuilds(env, 7000, async () => [b({ id: 3, workflow: "Brazzuca (APK)", resultado: "success" })]);
+  assert.equal((await listarAlertas(env)).alertas.filter((a) => a.app === "brazzuca").length, 0);
+});
