@@ -132,7 +132,8 @@ export default {
     }],
     ["home-suite-gaming", "suite.html", async (p) => {
       await p.locator('[data-area="gaming"]').click(); await p.waitForTimeout(700);
-      if (!(await p.locator('a[href="vortexial.html"]').isVisible()) || (await p.locator('a[href="vyntenial.html"]').isVisible())) throw new Error("a área Gaming não trocou");
+      // O menu do topo também tem esses links (fechados, ficam invisíveis): conferir só dentro da suíte.
+      if ((await p.locator('#suite a[href="vortexial.html"]:visible').count()) === 0 || (await p.locator('#suite a[href="vyntenial.html"]:visible').count()) > 0) throw new Error("a área Gaming não trocou");
       await p.locator("#suite").scrollIntoViewIfNeeded();
     }],
     ["home-precos", "", async (p) => {
