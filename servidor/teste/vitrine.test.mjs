@@ -175,3 +175,40 @@ test("foto do catálogo interno vai reduzida para o servidor e aparece na vitrin
   await chamar(env, "PUT", "/loja/vitrine/itens", l.token, { produtos: [{ sku: "6", nome: "Gel", preco_centavos: 2000 }] });
   assert.equal((await chamar(env, "GET", `/v/${l.slug}/foto/5`)).status, 404);
 });
+
+test("identidade da loja: cor de apoio e logo enviado aparecem na vitrine, e lixo é descartado", async () => {
+  const env = mk();
+  const l = await registrarLoja(env, { nome: "Identidade" });
+  const png = "data:image/png;base64,iVBORw0KGgo=";
+  const loja = { ...(await env.DB.prepare("SELECT * FROM lojas WHERE id = ?").bind(l.id).first()), cor: "#0EA5E9", cor_apoio: "#FDF4FF", logo_dados: png };
+  const pagina = paginaDaVitrine(loja, [], "https://venus.test/v/identidade");
+  assert.match(pagina, /--apoio:#FDF4FF/);
+  assert.ok(pagina.includes(`src="${png}"`));
+  const { logoDadosValido, corApoioValida } = await import("../src/loja/vitrine.js");
+  assert.equal(logoDadosValido('data:image/png;base64,AAAA"onerror="x'), "");
+  assert.equal(logoDadosValido("data:image/svg+xml;base64,AAAA"), "");
+  assert.equal(logoDadosValido("javascript:alert(1)"), "");
+  assert.equal(corApoioValida("vermelho"), "");
+  assert.equal(corApoioValida("#abcdef"), "#ABCDEF");
+  const semApoio = paginaDaVitrine({ ...loja, cor_apoio: "", logo_dados: "" }, [], "https://venus.test/v/identidade");
+  assert.match(semApoio, /--apoio:#ffffff/);
+  assert.ok(!semApoio.includes("data:image"));
+});
+
+test("PUT /loja/vitrine guarda a identidade e só muda o que vem no pedido", async () => {
+  const env = mk();
+  const l = await registrarLoja(env, { nome: "Salva Identidade" });
+  const png = "data:image/png;base64,iVBORw0KGgo=";
+  assert.equal((await chamar(env, "PUT", "/loja/vitrine", l.token, { cor: "#0ea5e9", corApoio: "#fdf4ff", logoDados: png })).status, 200);
+  let v = await (await chamar(env, "GET", "/loja/vitrine", l.token)).json();
+  assert.equal(v.corApoio, "#FDF4FF");
+  assert.equal(v.temLogoEnviado, true);
+  await chamar(env, "PUT", "/loja/vitrine", l.token, { titulo: "Outro nome" }); // não mexe na identidade
+  v = await (await chamar(env, "GET", "/loja/vitrine", l.token)).json();
+  assert.equal(v.corApoio, "#FDF4FF");
+  assert.equal(v.temLogoEnviado, true);
+  await chamar(env, "PUT", "/loja/vitrine", l.token, { corApoio: "", logoDados: "" }); // "" tira
+  v = await (await chamar(env, "GET", "/loja/vitrine", l.token)).json();
+  assert.equal(v.corApoio, "");
+  assert.equal(v.temLogoEnviado, false);
+});

@@ -4,7 +4,7 @@ import { ErroCanal } from "../canais/comum.js";
 import { hmacHex, iguais, segredoDoCanal } from "./cripto.js";
 import { lerIdentidade } from "./identidade.js";
 import { acessoLiberado, comPrivilegios, criarLojaExtra, ErroLoja, lojaDoPedido, lojasDaConta, MAX_LOJAS, registrarLoja } from "./lojas.js";
-import { endereco, esc, html, corValida, lerAtributos, paginaDaVitrine, paginaDoProduto, RESERVADAS, urlHttps, validarCodigo, soDigitos } from "./vitrine.js";
+import { endereco, esc, html, corValida, corApoioValida, logoDadosValido, lerAtributos, paginaDaVitrine, paginaDoProduto, RESERVADAS, urlHttps, validarCodigo, soDigitos } from "./vitrine.js";
 import { aleatorio } from "./cripto.js";
 import { ehServico, tratarServico } from "./servicos.js";
 import { PAINEL } from "./painel.js";
@@ -237,8 +237,11 @@ export async function tratarLoja(req, env, ctx, url, caminho) {
       const d = await corpoJson(req);
       const logo = d.logo ? urlHttps(d.logo) : "";
       if (d.logo && !logo) throw new ErroLoja(400, "logo_invalida", "O logo precisa ser um endereço https.");
-      await env.DB.prepare("UPDATE lojas SET titulo = ?, descricao = ?, cor = ?, logo = ?, whatsapp = ? WHERE id = ?")
-        .bind(String(d.titulo ?? loja.titulo).slice(0, 80), String(d.descricao ?? loja.descricao).slice(0, 300), corValida(d.cor ?? loja.cor), logo ?? loja.logo, soDigitos(d.whatsapp ?? loja.whatsapp).slice(0, 15), loja.id).run();
+      // identidade da loja (a mesma do app e da web): só muda quando o campo vem no pedido; "" tira
+      const apoio = d.corApoio === undefined ? loja.cor_apoio || "" : corApoioValida(d.corApoio);
+      const logoDados = d.logoDados === undefined ? loja.logo_dados || "" : logoDadosValido(d.logoDados);
+      await env.DB.prepare("UPDATE lojas SET titulo = ?, descricao = ?, cor = ?, logo = ?, whatsapp = ?, cor_apoio = ?, logo_dados = ? WHERE id = ?")
+        .bind(String(d.titulo ?? loja.titulo).slice(0, 80), String(d.descricao ?? loja.descricao).slice(0, 300), corValida(d.cor ?? loja.cor), logo ?? loja.logo, soDigitos(d.whatsapp ?? loja.whatsapp).slice(0, 15), apoio, logoDados, loja.id).run();
       return json({ ok: true, url: endereco(env, req, loja.slug) });
     }
     if (caminho === "/loja/vitrine/itens" && req.method === "PUT") {
@@ -286,7 +289,7 @@ export async function tratarLoja(req, env, ctx, url, caminho) {
     }
     if (caminho === "/loja/vitrine" && req.method === "GET") {
       const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM vitrine_itens WHERE loja = ?").bind(loja.id).first();
-      return json({ url: endereco(env, req, loja.slug), titulo: loja.titulo, descricao: loja.descricao, cor: loja.cor, logo: loja.logo, whatsapp: loja.whatsapp, itensDoApp: n.n });
+      return json({ url: endereco(env, req, loja.slug), titulo: loja.titulo, descricao: loja.descricao, cor: loja.cor, corApoio: loja.cor_apoio || "", logo: loja.logo, temLogoEnviado: !!loja.logo_dados, whatsapp: loja.whatsapp, itensDoApp: n.n });
     }
     if (caminho === "/loja/vitrine/itens" && req.method === "GET") {
       // os produtos que o lojista mandou (do celular ou do computador): a web edita e manda a lista inteira de volta
