@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Enviar ao DeepNux</title>
+<link rel="icon" href="../favicon.png" type="image/png">
+<meta name="theme-color" content="#0b1020">
+<link rel="stylesheet" href="enviar.css">
+</head><body>
+<main>
+  <h1>Enviar ao DeepNux</h1>
+  <p class="mut">Mande textos, links e arquivos do celular para o computador. Eles chegam na Caixa de entrada do DeepNux e ficam guardados por 7 dias.</p>
+  <section id="entrar" class="card" hidden>
+    <p>Entre com o seu Vetorial ID para enviar.</p>
+    <button id="btn-entrar" class="pri" type="button">Entrar com o Vetorial ID</button>
+  </section>
+  <section id="envio" hidden>
+    <div class="card">
+      <h2>Texto ou link</h2>
+      <label for="texto">Cole aqui</label>
+      <textarea id="texto" rows="4" maxlength="20000"></textarea>
+      <button id="btn-texto" class="pri" type="button">Enviar texto</button>
+    </div>
+    <div class="card">
+      <h2>Arquivos</h2>
+      <p class="mut">Fotos, vídeos, documentos. Até 25 MB por arquivo.</p>
+      <label for="arquivos">Escolher arquivos</label>
+      <input id="arquivos" type="file" multiple>
+      <button id="btn-arquivos" class="pri" type="button">Enviar arquivos</button>
+    </div>
+    <button id="btn-sair" type="button" class="leve">Sair deste aparelho</button>
+  </section>
+  <ul id="lista" aria-live="polite"></ul>
+</main>
+<script src="../config.js"></script>
+<script src="enviar.js"></script>
+</body></html>
