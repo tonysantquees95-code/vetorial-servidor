@@ -1,0 +1,38 @@
+/* Cabeçalho (e menu de baixo no celular) IGUAIS em todas as páginas do site: home, suíte, apps, grátis, planos.
+   Mesmo markup em cada página; mudou o menu? Mude em todas (e confira o cenário "menu-topo" do teste visual). */
+html{--cb-barra:#ffffffeb;--cb-lista:#fff;--cb-linha:#1c13301f;--cb-tx:#1c1330;--cb-suave:#564b70;--cb-marca:#6d3fd1;--cb-cta:#f5a524}
+html[data-tema=escuro]{--cb-barra:#150e26f2;--cb-lista:#1a1230;--cb-linha:#ffffff26;--cb-tx:#f2ecfb;--cb-suave:#b9acd6;--cb-marca:#a98bff}
+html header.topo.topo{position:sticky;top:env(safe-area-inset-top);z-index:30;padding:10px 12px;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html header.topo.topo>div.vidro{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 16px;border-radius:20px;background:var(--cb-barra);border:1px solid var(--cb-linha);color:var(--cb-tx);font-family:Manrope,system-ui,sans-serif;backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3)}
+html header.topo .marca{display:block;margin-right:auto;flex:none;letter-spacing:0}
+html header.topo .marca img{height:46px;width:auto;max-width:none;background:#1c1330;border-radius:12px;padding:4px 10px;display:block}
+html header.topo nav{display:none;align-items:center;gap:20px;font-weight:600;font-size:14px;color:var(--cb-tx);white-space:nowrap;margin:0}
+html header.topo nav a,html header.topo nav summary{min-height:40px;display:flex;align-items:center;gap:5px;color:var(--cb-tx);font-size:14px;font-weight:600;padding:0;text-decoration:none}
+html header.topo nav a:hover,html header.topo nav summary:hover,html header.topo details.mn[open] summary{color:var(--cb-marca)}
+html header.topo nav a[aria-current]{color:var(--cb-marca);font-weight:800}
+html header.topo nav a#entrar-topo{background:var(--cb-cta);color:#1c1330;padding:0 18px;border-radius:99px;font-weight:800;box-shadow:0 6px 18px #f5a52440}
+.mn{position:relative}.mn summary{list-style:none;cursor:pointer;user-select:none}.mn summary::-webkit-details-marker{display:none}
+.mn summary::after{content:"";width:6px;height:6px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.mn[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
+html header.topo details.mn{border:0;background:none;box-shadow:none;padding:0;margin:0;border-radius:0}
+html header.topo details.mn summary{border:0;background:none;padding:0;margin:0;font-weight:600}
+html header.topo .mn-lista{position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);min-width:240px;display:grid;gap:2px;padding:8px;border-radius:16px;background:var(--cb-lista);border:1px solid var(--cb-linha);box-shadow:0 20px 50px #1c133033;white-space:normal;z-index:40}
+html header.topo .mn-lista a{display:block;min-height:0;padding:10px 12px;border-radius:10px;font-size:14px;color:var(--cb-tx)}
+html header.topo .mn-lista a:hover{background:color-mix(in srgb,var(--cb-marca) 12%,transparent);color:var(--cb-tx)}
+html header.topo .mn-lista small{display:block;color:var(--cb-suave);font-size:12px;font-weight:500;margin-top:2px}
+html header.topo .ig{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 13px;margin:0;border-radius:99px;border:1px solid var(--cb-linha);background:none;box-shadow:none;color:var(--cb-tx);font-weight:800;font-size:13px;text-decoration:none;transform:none}
+html header.topo .ig:hover{border-color:var(--cb-marca);transform:none;box-shadow:none}
+html header.topo .tema-bt{margin-left:0}
+@media(min-width:960px){html header.topo nav{display:flex}}
+@media(min-width:960px) and (max-width:1199px){html header.topo .ig span{display:none}html header.topo .ig{padding:0 12px}html header.topo nav{gap:14px}html header.topo nav a,html header.topo nav summary{font-size:13px}}
+@media(max-width:379px){html header.topo .ig span{display:none}html header.topo .marca img{height:38px}}
+@media(max-height:500px){html header.topo.topo>div.vidro{padding:5px 12px}html header.topo .marca img{height:34px}html header.topo .ig{min-height:36px}}
+/* menu de baixo (celular e tablet) */
+.dock{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:4px;padding:6px;border-radius:99px;background:var(--cb-barra);border:1px solid var(--cb-linha);width:max-content;max-width:calc(100% - 16px);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);font-family:Manrope,system-ui,sans-serif}
+.dock a{min-height:44px;padding:0 12px;display:flex;align-items:center;border-radius:99px;font-weight:600;font-size:13px;color:var(--cb-tx);text-decoration:none;white-space:nowrap}
+.dock a[aria-current]{background:linear-gradient(100deg,#6d3fd1,#8a4fe0);color:#fff;font-weight:800}
+@media(max-width:379px){.dock{gap:0;padding:4px}.dock a{padding:0 7px;font-size:11.5px}}
+@media(max-height:500px){.dock{bottom:6px;padding:3px}.dock a{min-height:36px}}
+@media(max-width:959px){footer:not(:has(img)){padding-bottom:calc(110px + env(safe-area-inset-bottom))}}
+@media(min-width:960px){.dock{display:none}}
+@media(max-width:520px){html header.topo .ig span{display:none!important}html header.topo .ig{padding:0 12px}html header.topo.topo>div.vidro{gap:10px;padding:8px 12px}}

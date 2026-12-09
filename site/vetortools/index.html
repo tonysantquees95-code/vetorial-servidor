@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>VetorTools · PDFácil</title>
+<title>VetorTools · PesoZero</title>
 <link rel="icon" type="image/svg+xml" href="/icone-vetortools.svg">
 <style>
 /* Plano: casca VetorTools (azul-tinta + cobalto) com o peso em laranja-sinal. Uma coluna, mobile primeiro, cresce para duas colunas no desktop. */
@@ -21,7 +21,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16p
 h1,h2,h3,p{margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.app-icon .blk{animation:squeeze 3.2s ease-in-out infinite!important}.app-icon .arr{animation:nudge 3.2s ease-in-out infinite!important}}
 @media (max-width:560px){.free-pill{display:none}}
 .brand + *{min-width:0}
 </style>
@@ -115,15 +115,64 @@ textarea:focus,.tf input:focus{outline:3px solid var(--accent);outline-offset:1p
 .chip-row{display:flex;gap:10px;flex-wrap:wrap}
 </style>
 
+<style>
+/* Novas ferramentas: CalcFácil, PreçoCerto, EtiquetaFácil, RachaConta, SenhaForte */
+.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.key{min-height:50px;min-width:0;padding:0 4px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font-weight:700;font-size:17px;line-height:1.1}
+.key:active{transform:translateY(1px)}
+.key.fn{font-size:14px;color:var(--muted)}
+.key.op{background:var(--soft);color:var(--accent)}
+.key.eq{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.key.del{color:var(--signal)}
+.key[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.disp{display:grid;gap:4px;padding:12px 14px;border-radius:14px;background:var(--bg);border:2px solid var(--line);margin-bottom:12px}
+.disp input{font:inherit;font-size:22px;font-weight:700;border:0;background:none;color:var(--ink);width:100%;min-width:0;padding:4px 0;text-align:right;outline:0;font-variant-numeric:tabular-nums}
+.disp:focus-within{border-color:var(--accent)}
+.disp output{display:block;text-align:right;min-height:26px;font-size:19px;color:var(--muted);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.disp output.big{color:var(--ink);font-weight:800;font-size:26px}
+.disp output.bad{color:var(--signal);font-size:15px;font-weight:700}
+.hist{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.hist button{width:100%;text-align:right;display:grid;gap:2px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);min-width:0}
+.hist small{color:var(--muted);overflow-wrap:anywhere}.hist b{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.kv{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.kv li{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.kv li span:first-child{color:var(--muted);min-width:0}.kv li span:last-child{font-weight:700;text-align:right;overflow-wrap:anywhere}
+.kv li.tot{border-bottom:0;font-size:18px;padding-top:12px}.kv li.tot span:last-child{color:var(--signal);font-family:var(--display);font-size:24px;font-weight:800}
+.bigres{padding:14px;border-radius:14px;background:var(--bg);display:grid;gap:4px}
+.bigres b{font-family:var(--display);font-size:30px;line-height:1.05;color:var(--signal);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.bigres span{color:var(--muted);font-size:14px}
+.warn{font-size:14px;color:var(--signal);font-weight:700}
+.mini{display:grid;gap:10px}
+.mini .two{align-items:end}
+.sheet{display:grid;gap:0;background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px;box-shadow:0 6px 22px rgba(11,27,43,.12);color:#14181f}
+.sheet .cells{display:grid;gap:0}
+.cell{border:1px dashed #9aa6b4;padding:6px 8px;display:grid;align-content:space-between;gap:2px;min-width:0;overflow:hidden;font-family:Arial,Helvetica,sans-serif}
+.cell .n{font-weight:700;font-size:12px;line-height:1.15;overflow-wrap:anywhere;max-height:2.4em;overflow:hidden}
+.cell .p{font-weight:800;font-size:22px;line-height:1;overflow-wrap:anywhere}
+.cell .c{font-size:10px;color:#5b6b7c}
+.cell .a{font-size:11px;line-height:1.25;overflow-wrap:anywhere}
+.cell .a b{font-size:13px}
+.pw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.pw output{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;overflow-wrap:anywhere;padding:14px;border-radius:12px;background:var(--bg);border:2px solid var(--line);min-width:0;line-height:1.35}
+.meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;border-radius:99px;background:var(--signal);transition:width .3s,background .3s}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 4px;font-weight:700}
+.chk input{width:22px;height:22px;accent-color:var(--accent)}
+@media (max-width:420px){.key{min-height:46px;font-size:16px}.disp input{font-size:20px}.keys{gap:6px}.bigres b{font-size:26px}}
+</style>
+
 <main class="wrap">
-  <div class="tabs" role="tablist" aria-label="Ferramentas do VetorTools">
-    <button class="tab" role="tab" id="t-pdf" data-p="pdf" aria-selected="true" aria-controls="p-pdf" type="button">PDFácil</button>
-    <button class="tab" role="tab" id="t-peso" data-p="peso" aria-selected="false" aria-controls="p-peso" tabindex="-1" type="button">PesoZero</button>
+    <div class="tabs" role="tablist" aria-label="Ferramentas do VetorTools">
+    <button class="tab" role="tab" id="t-peso" data-p="peso" aria-selected="true" aria-controls="p-peso" type="button">PesoZero</button>
     <button class="tab" role="tab" id="t-papel" data-p="papel" aria-selected="false" aria-controls="p-papel" tabindex="-1" type="button">PapelPronto</button>
     <button class="tab" role="tab" id="t-texto" data-p="texto" aria-selected="false" aria-controls="p-texto" tabindex="-1" type="button">TextoLimpo</button>
+    <button class="tab" role="tab" id="t-calc" data-p="calc" aria-selected="false" aria-controls="p-calc" tabindex="-1" type="button">CalcFácil</button>
+    <button class="tab" role="tab" id="t-preco" data-p="preco" aria-selected="false" aria-controls="p-preco" tabindex="-1" type="button">PreçoCerto</button>
+    <button class="tab" role="tab" id="t-etiq" data-p="etiq" aria-selected="false" aria-controls="p-etiq" tabindex="-1" type="button">EtiquetaFácil</button>
+    <button class="tab" role="tab" id="t-racha" data-p="racha" aria-selected="false" aria-controls="p-racha" tabindex="-1" type="button">RachaConta</button>
+    <button class="tab" role="tab" id="t-senha" data-p="senha" aria-selected="false" aria-controls="p-senha" tabindex="-1" type="button">SenhaForte</button>
   </div>
 
-  <div class="panel" id="p-peso" role="tabpanel" aria-labelledby="t-peso" hidden>
+  <div class="panel" id="p-peso" role="tabpanel" aria-labelledby="t-peso">
   <section class="hero" aria-labelledby="h1">
     <div class="app-icon" aria-hidden="true">
       <svg viewBox="0 0 50 50"><g class="blk"><rect x="9" y="8" width="32" height="32" rx="7" fill="#fff"/><path d="M15 33l7-9 5 6 4-5 6 8z" fill="#1F4BFF" opacity=".85"/><circle cx="20" cy="17" r="3" fill="#F2560F"/></g><path class="arr" d="M25 2v10m0 0-4-4m4 4 4-4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -135,7 +184,7 @@ textarea:focus,.tf input:focus{outline:3px solid var(--accent);outline-offset:1p
   </section>
 
   <div class="grid">
-    <div class="grid" style="gap:18px">
+    <div class="stack">
       <section class="card" aria-labelledby="h-send">
         <h2 id="h-send">1. Escolha as imagens</h2>
         <style>
@@ -165,7 +214,7 @@ textarea:focus,.tf input:focus{outline:3px solid var(--accent);outline-offset:1p
         .presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0;margin:0;border:0}
         .preset{position:relative;display:grid;gap:2px;text-align:left;padding:14px 14px 14px 14px;border-radius:14px;border:2px solid var(--line);background:var(--surface);min-height:72px}
         .preset b{font-family:var(--display);font-size:16px}
-        .preset b,.preset small{padding-right:30px}
+        .preset b,.preset small{padding-right:30px;min-width:0;overflow-wrap:anywhere}
         .preset small{color:var(--muted);font-size:12.5px;line-height:1.3}
         .preset .tick{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
         .preset .tick::after{content:"";width:5px;height:10px;border:solid var(--accent-ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px);opacity:0}
@@ -217,9 +266,9 @@ textarea:focus,.tf input:focus{outline:3px solid var(--accent);outline-offset:1p
       .rsz .pct{color:var(--good);font-weight:700}
       .rbar{height:6px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}
       .rbar i{display:block;height:100%;background:var(--signal)}
-      .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700}
+      .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;min-height:44px;padding:8px 16px;max-width:100%;text-align:center;line-height:1.25;overflow-wrap:anywhere;border-radius:12px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700}
       .btn.ghost{background:var(--surface);color:var(--ink);border:2px solid var(--line)}
-      .btn.small{min-height:40px;padding:0 12px}
+      .btn.small{min-height:40px;padding:6px 12px}
       .btn[disabled]{opacity:.6;cursor:default}
       .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
       .note{font-size:13px;color:var(--muted);margin-top:10px}
@@ -250,8 +299,8 @@ textarea:focus,.tf input:focus{outline:3px solid var(--accent);outline-offset:1p
   .foot{text-align:center;color:var(--muted);font-size:13px}
   </style>
   <aside class="next" aria-label="Próximo passo">
-    <div><b>Precisa juntar ou separar PDFs?</b><span>O PDFácil faz isso aqui mesmo, com o mesmo Vetorial ID.</span></div>
-    <button class="btn" type="button" id="btnPdf">Abrir o PDFácil</button>
+    <div><b>Precisa juntar ou separar PDFs?</b><span>O PDFácil tem página própria, grátis e com o mesmo Vetorial ID.</span></div>
+    <a class="btn" href="/pdf/">Abrir o PDFácil</a>
   </aside>
   </div>
 <div class="panel" id="p-papel" role="tabpanel" aria-labelledby="t-papel" hidden>
@@ -333,9 +382,222 @@ textarea:focus,.tf input:focus{outline:3px solid var(--accent);outline-offset:1p
     </section>
   </div>
 </div>
-<div class="panel" id="p-pdf" role="tabpanel" aria-labelledby="t-pdf">
-  <style>.pdfframe{width:100%;height:max(560px,calc(100vh - 150px));border:1px solid var(--line);border-radius:var(--r);background:var(--surface);display:block}</style>
-  <iframe class="pdfframe" id="pdfFrame" title="PDFácil: ferramentas de PDF" src="/pdf/"></iframe>
+<div class="panel" id="p-calc" role="tabpanel" aria-labelledby="t-calc" hidden>
+  <section class="hero" aria-labelledby="h-cc">
+    <div class="app-icon" aria-hidden="true" style="background:#0E8A5F;box-shadow:0 8px 24px rgba(14,138,95,.35)">
+      <svg viewBox="0 0 50 50"><rect x="12" y="5" width="26" height="40" rx="5" fill="#fff"/><rect x="17" y="10" width="16" height="9" rx="2" fill="#0E8A5F"/><g fill="#0E8A5F"><circle cx="19" cy="26" r="2.3"/><circle cx="25" cy="26" r="2.3"/><circle cx="31" cy="26" r="2.3"/><circle cx="19" cy="32" r="2.3"/><circle cx="25" cy="32" r="2.3"/><circle cx="31" cy="32" r="2.3"/><circle cx="19" cy="38" r="2.3"/><circle cx="25" cy="38" r="2.3"/><rect x="29" y="36" width="4.6" height="4.6" rx="1.2"/></g></svg>
+    </div>
+    <div>
+      <h1 id="h-cc">Calc<span>Fácil</span></h1>
+      <p>Calculadora científica: seno, log, raiz, potência, fatorial e porcentagem. Digite ou toque nas teclas.</p>
+    </div>
+  </section>
+  <div class="grid">
+    <section class="card" aria-labelledby="h-cc1">
+      <h2 id="h-cc1">Conta</h2>
+      <div class="disp">
+        <input id="cc-in" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0" aria-label="Conta">
+        <output id="cc-out" aria-live="polite"></output>
+      </div>
+      <div class="keys" id="cc-keys"></div>
+    </section>
+    <section class="card" aria-labelledby="h-cc2">
+      <h2 id="h-cc2">Contas anteriores</h2>
+      <p class="empty" id="cc-empty">Suas contas aparecem aqui. Toque numa para usar de novo.</p>
+      <ul class="hist" id="cc-hist"></ul>
+      <div class="actions"><button class="btn ghost small" id="cc-clear" type="button" hidden>Limpar lista</button></div>
+    </section>
+  </div>
+</div>
+
+<div class="panel" id="p-preco" role="tabpanel" aria-labelledby="t-preco" hidden>
+  <section class="hero" aria-labelledby="h-pc">
+    <div class="app-icon" aria-hidden="true" style="background:#D97706;box-shadow:0 8px 24px rgba(217,119,6,.35)">
+      <svg viewBox="0 0 50 50"><path d="M7 25 25 7h18v18L25 43z" fill="#fff"/><circle cx="35" cy="15" r="2.4" fill="#D97706"/><circle cx="21" cy="30" r="2.6" fill="#D97706"/><circle cx="31" cy="35" r="2.6" fill="#D97706" opacity="0"/><path d="M32 18 17 33" stroke="#D97706" stroke-width="2.8" stroke-linecap="round"/><circle cx="29" cy="31" r="2.6" fill="#D97706"/></svg>
+    </div>
+    <div>
+      <h1 id="h-pc">Preço<span>Certo</span></h1>
+      <p>Descubra por quanto vender sem perder dinheiro, e faça desconto e porcentagem sem decorar fórmula.</p>
+    </div>
+  </section>
+  <div class="seg auto" role="radiogroup" aria-label="O que você quer calcular" id="pc-mode">
+    <button type="button" role="radio" aria-checked="true" data-m="preco">Preço de venda</button>
+    <button type="button" role="radio" aria-checked="false" data-m="desc">Desconto</button>
+    <button type="button" role="radio" aria-checked="false" data-m="pct">Porcentagem</button>
+  </div>
+
+  <div class="grid" id="pc-preco">
+    <section class="card" aria-labelledby="h-pc1">
+      <h2 id="h-pc1">1. Quanto custa e o que sai do preço</h2>
+      <div class="tf">
+        <div><label for="pc-custo">Custo do produto (R$)</label><input id="pc-custo" type="text" inputmode="decimal" placeholder="Ex.: 35,00"></div>
+        <div class="two">
+          <div><label for="pc-imp">Imposto (%)</label><input id="pc-imp" type="text" inputmode="decimal" placeholder="Ex.: 6"></div>
+          <div><label for="pc-cart">Taxa do cartão/Pix (%)</label><input id="pc-cart" type="text" inputmode="decimal" placeholder="Ex.: 4,5"></div>
+        </div>
+        <div class="two">
+          <div><label for="pc-com">Comissão ou frete (%)</label><input id="pc-com" type="text" inputmode="decimal" placeholder="Ex.: 5"></div>
+          <div><label for="pc-luc">Lucro que você quer (%)</label><input id="pc-luc" type="text" inputmode="decimal" placeholder="Ex.: 30" value="30"></div>
+        </div>
+        <p class="note" style="margin:0">As porcentagens são sobre o preço de venda, como a maquininha cobra.</p>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="h-pc2" aria-live="polite">
+      <h2 id="h-pc2">2. Venda por</h2>
+      <p class="empty" id="pc-empty">Digite o custo para ver o preço.</p>
+      <div id="pc-box" hidden>
+        <div class="bigres"><span>Preço de venda sugerido</span><b id="pc-final">R$ 0,00</b><span id="pc-sub"></span></div>
+        <ul class="kv" id="pc-list" style="margin-top:10px"></ul>
+        <div class="actions"><button class="btn ghost small" id="pc-copy" type="button">Copiar preço</button></div>
+      </div>
+      <p class="warn" id="pc-warn" hidden></p>
+      <p class="note" id="pc-note" hidden></p>
+    </section>
+  </div>
+
+  <div class="grid" id="pc-desc" hidden>
+    <section class="card" aria-labelledby="h-pd1">
+      <h2 id="h-pd1">1. Preço e percentual</h2>
+      <div class="tf">
+        <div><label for="pd-val">Preço (R$)</label><input id="pd-val" type="text" inputmode="decimal" placeholder="Ex.: 199,90"></div>
+        <div><label for="pd-pct">Percentual (%)</label><input id="pd-pct" type="text" inputmode="decimal" placeholder="Ex.: 15"></div>
+        <div class="seg" role="radiogroup" aria-label="Tipo" id="pd-tipo" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+          <button type="button" role="radio" aria-checked="true" data-t="desc">Desconto</button>
+          <button type="button" role="radio" aria-checked="false" data-t="acr">Acréscimo</button>
+        </div>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="h-pd2" aria-live="polite">
+      <h2 id="h-pd2">2. Resultado</h2>
+      <p class="empty" id="pd-empty">Digite o preço e o percentual.</p>
+      <div id="pd-box" hidden>
+        <div class="bigres"><span id="pd-lab">Preço final</span><b id="pd-final">R$ 0,00</b><span id="pd-sub"></span></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid" id="pc-pct" hidden>
+    <div class="stack">
+      <section class="card mini" aria-labelledby="h-pp-a">
+        <h2 id="h-pp-a" style="margin:0">Quanto é tanto % de um valor?</h2>
+        <div class="two"><div><label for="pa-p">Percentual (%)</label><input id="pa-p" type="text" inputmode="decimal" placeholder="Ex.: 12"></div><div><label for="pa-v">De quanto?</label><input id="pa-v" type="text" inputmode="decimal" placeholder="Ex.: 850"></div></div>
+        <div class="bigres" aria-live="polite"><span id="pa-lab">Resultado</span><b id="pa-res">-</b></div>
+      </section>
+      <section class="card mini" aria-labelledby="h-pp-b">
+        <h2 id="h-pp-b" style="margin:0">Um valor é quantos % de outro?</h2>
+        <div class="two"><div><label for="pb-a">Valor</label><input id="pb-a" type="text" inputmode="decimal" placeholder="Ex.: 45"></div><div><label for="pb-b">Do total</label><input id="pb-b" type="text" inputmode="decimal" placeholder="Ex.: 300"></div></div>
+        <div class="bigres" aria-live="polite"><span>Resultado</span><b id="pb-res">-</b></div>
+      </section>
+    </div>
+    <section class="card mini" aria-labelledby="h-pp-c">
+      <h2 id="h-pp-c" style="margin:0">Quanto subiu ou desceu?</h2>
+      <div class="two"><div><label for="pcc-a">Valor antes</label><input id="pcc-a" type="text" inputmode="decimal" placeholder="Ex.: 80"></div><div><label for="pcc-b">Valor agora</label><input id="pcc-b" type="text" inputmode="decimal" placeholder="Ex.: 92"></div></div>
+      <div class="bigres" aria-live="polite"><span id="pcc-lab">Variação</span><b id="pcc-res">-</b></div>
+    </section>
+  </div>
+</div>
+
+<div class="panel" id="p-etiq" role="tabpanel" aria-labelledby="t-etiq" hidden>
+  <section class="hero" aria-labelledby="h-et">
+    <div class="app-icon" aria-hidden="true" style="background:#DB2777;box-shadow:0 8px 24px rgba(219,39,119,.35)">
+      <svg viewBox="0 0 50 50"><rect x="6" y="12" width="38" height="26" rx="5" fill="#fff"/><circle cx="14" cy="25" r="3" fill="#DB2777"/><g fill="#DB2777"><rect x="21" y="18" width="2.4" height="14"/><rect x="25.5" y="18" width="1.6" height="14"/><rect x="29" y="18" width="3" height="14"/><rect x="34" y="18" width="1.6" height="14"/></g></svg>
+    </div>
+    <div>
+      <h1 id="h-et">Etiqueta<span>Fácil</span></h1>
+      <p>Etiquetas de preço e de endereço em folha A4, prontas para imprimir e recortar.</p>
+    </div>
+  </section>
+  <div class="seg" role="radiogroup" aria-label="Tipo de etiqueta" id="et-tipo" style="grid-template-columns:repeat(2,minmax(0,1fr));max-width:420px">
+    <button type="button" role="radio" aria-checked="true" data-t="preco">Preço</button>
+    <button type="button" role="radio" aria-checked="false" data-t="end">Endereço</button>
+  </div>
+  <div class="grid">
+    <div class="stack">
+      <section class="card" aria-labelledby="h-et1">
+        <h2 id="h-et1">1. O que vai na etiqueta</h2>
+        <div class="tf" id="et-form"></div>
+      </section>
+      <section class="card" aria-labelledby="h-et2">
+        <h2 id="h-et2">2. Tamanho na folha</h2>
+        <div class="presets" role="radiogroup" aria-label="Tamanho" id="et-folha"></div>
+      </section>
+    </div>
+    <section class="card" aria-labelledby="h-et3">
+      <h2 id="h-et3">3. Confira e baixe</h2>
+      <div class="sheet" id="et-sheet" aria-label="Prévia da folha"></div>
+      <p class="note" id="et-info"></p>
+      <div class="actions"><button class="btn" id="et-dl" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4"/><path d="M5 19.5h14"/></svg>Baixar PDF</button></div>
+      <p class="note" id="et-note" hidden></p>
+    </section>
+  </div>
+</div>
+
+<div class="panel" id="p-racha" role="tabpanel" aria-labelledby="t-racha" hidden>
+  <section class="hero" aria-labelledby="h-rc">
+    <div class="app-icon" aria-hidden="true" style="background:#0891B2;box-shadow:0 8px 24px rgba(8,145,178,.35)">
+      <svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="17" fill="#fff"/><path d="M25 25V8a17 17 0 0 1 14.7 8.5z" fill="#0891B2"/><path d="M25 25 39.7 33.5A17 17 0 0 1 25 42z" fill="#0891B2" opacity=".45"/></svg>
+    </div>
+    <div>
+      <h1 id="h-rc">Racha<span>Conta</span></h1>
+      <p>Dividiu a conta no bar ou no almoço? Veja quanto cada um paga, com ou sem gorjeta.</p>
+    </div>
+  </section>
+  <div class="grid">
+    <section class="card" aria-labelledby="h-rc1">
+      <h2 id="h-rc1">1. A conta</h2>
+      <div class="tf">
+        <div><label for="rc-total">Total da conta (R$)</label><input id="rc-total" type="text" inputmode="decimal" placeholder="Ex.: 240,00"></div>
+        <div class="two">
+          <div><label for="rc-n">Pessoas</label><input id="rc-n" type="text" inputmode="numeric" value="4"></div>
+          <div><label for="rc-tip">Gorjeta (%)</label><input id="rc-tip" type="text" inputmode="decimal" value="10"></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="rc-up"> Arredondar para cima (sem centavos)</label>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="h-rc2" aria-live="polite">
+      <h2 id="h-rc2">2. Cada um paga</h2>
+      <p class="empty" id="rc-empty">Digite o total da conta.</p>
+      <div id="rc-box" hidden>
+        <div class="bigres"><span>Por pessoa</span><b id="rc-each">R$ 0,00</b><span id="rc-sub"></span></div>
+        <ul class="kv" id="rc-list" style="margin-top:10px"></ul>
+        <div class="actions"><button class="btn ghost small" id="rc-copy" type="button">Copiar para o grupo</button></div>
+        <p class="note" id="rc-note" hidden></p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="panel" id="p-senha" role="tabpanel" aria-labelledby="t-senha" hidden>
+  <section class="hero" aria-labelledby="h-sf">
+    <div class="app-icon" aria-hidden="true" style="background:#475569;box-shadow:0 8px 24px rgba(71,85,105,.35)">
+      <svg viewBox="0 0 50 50"><rect x="11" y="22" width="28" height="21" rx="5" fill="#fff"/><path d="M17 22v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="25" cy="31" r="3" fill="#475569"/><path d="M25 33v5" stroke="#475569" stroke-width="2.6" stroke-linecap="round"/></svg>
+    </div>
+    <div>
+      <h1 id="h-sf">Senha<span>Forte</span></h1>
+      <p>Gera senhas difíceis de adivinhar, na hora. Nada é guardado nem enviado.</p>
+    </div>
+  </section>
+  <div class="grid">
+    <section class="card" aria-labelledby="h-sf1">
+      <h2 id="h-sf1">1. Como você quer</h2>
+      <div class="tf">
+        <div class="field"><label for="sf-len" style="display:flex;justify-content:space-between;gap:8px">Tamanho <output id="sf-lenOut">16</output></label><input id="sf-len" type="range" min="8" max="64" step="1" value="16"></div>
+        <label class="chk"><input type="checkbox" id="sf-up" checked> Letras maiúsculas (A-Z)</label>
+        <label class="chk"><input type="checkbox" id="sf-lo" checked> Letras minúsculas (a-z)</label>
+        <label class="chk"><input type="checkbox" id="sf-nu" checked> Números (0-9)</label>
+        <label class="chk"><input type="checkbox" id="sf-sy" checked> Símbolos (!@#$)</label>
+        <label class="chk"><input type="checkbox" id="sf-am"> Evitar letras parecidas (0 O 1 l I)</label>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="h-sf2" aria-live="polite">
+      <h2 id="h-sf2">2. Sua senha</h2>
+      <div class="pw"><output id="sf-out"></output></div>
+      <div style="display:grid;gap:6px;margin-top:12px"><div class="meter" aria-hidden="true"><i id="sf-bar"></i></div><div class="stats"><span id="sf-force"></span><span id="sf-bits"></span></div></div>
+      <div class="actions"><button class="btn" id="sf-new" type="button">Gerar outra</button><button class="btn ghost" id="sf-copy" type="button">Copiar</button></div>
+      <p class="note" id="sf-note" hidden></p>
+      <p class="note">Dica: use uma senha diferente para cada site e guarde num cofre, como o Vlop Clean.</p>
+    </section>
+  </div>
 </div>
   <p class="foot">Grátis por tempo indeterminado, sem anúncios. Seus arquivos e textos não saem do aparelho.</p>
 </main>
@@ -936,10 +1198,439 @@ textarea:focus,.tf input:focus{outline:3px solid var(--accent);outline-offset:1p
 </script>
 
 <script>
+/* Ajudantes comuns das novas ferramentas (tudo no aparelho, nada é enviado) */
 (function(){
-  var IDS = ["pdf","peso","papel","texto"], HASH = {peso:"pesozero", papel:"papelpronto", texto:"textolimpo", pdf:"pdfacil"}, NAMES = {peso:"PesoZero", papel:"PapelPronto", texto:"TextoLimpo", pdf:"PDFácil"};
+  VT.el = function(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; };
+  VT.brl = function(n){ return "R$ " + n.toLocaleString("pt-BR", {minimumFractionDigits:2, maximumFractionDigits:2}); };
+  VT.num = function(s){
+    s = String(s == null ? "" : s).replace(/R\$|%|\s/g, "");
+    if(!s) return NaN;
+    if(s.indexOf(",") >= 0) s = s.replace(/\./g, "").replace(",", ".");
+    else if(/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+    var n = parseFloat(s); return isFinite(n) && /^-?[\d.]+$/.test(s) ? n : NaN;
+  };
+  VT.pct = function(n){ return (Math.round(n * 100) / 100).toLocaleString("pt-BR", {maximumFractionDigits:2}) + "%"; };
+  VT.copy = function(text, say){
+    function fb(){ var t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); var ok = false; try{ ok = document.execCommand("copy"); }catch(e){} t.remove(); say(ok ? "Copiado!" : "Não deu para copiar. Selecione o texto e copie à mão."); }
+    try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(function(){ say("Copiado!"); }, fb); } else { fb(); } }catch(e){ fb(); }
+  };
+  VT.say = function(node){ return function(t){ node.textContent = t; node.hidden = !t; }; };
+})();
+</script>
+<script>
+/* CalcFácil: calculadora científica. A conta é lida por um leitor próprio (sem eval). */
+(function(){
+  var $ = VT.$, el = VT.el, inp = $("#cc-in"), out = $("#cc-out"), hist = [], ans = 0, deg = true;
+  var NOMES = ["asin","acos","atan","sqrt","sin","cos","tan","log","ln","ans","pi","e"];
+  function fail(m){ var e = new Error(m || "conta"); e.conta = true; throw e; }
+  function calcular(src){
+    var s = String(src).replace(/×/g, "*").replace(/÷/g, "/").replace(/[−–—]/g, "-").replace(/,/g, ".").replace(/√/g, "sqrt").replace(/π/g, "pi").replace(/\s+/g, "").toLowerCase();
+    if(!s) fail("vazia");
+    var i = 0, lastPct = false;
+    function peek(){ return s.charAt(i); }
+    function trig(v, f){ var r = f(deg ? v * Math.PI / 180 : v); return Math.abs(r) < 1e-14 ? 0 : r; }
+    function inv(r){ return deg ? r * 180 / Math.PI : r; }
+    function nome(){ var rest = s.slice(i); for(var k = 0; k < NOMES.length; k++){ if(rest.indexOf(NOMES[k]) === 0) return NOMES[k]; } return null; }
+    function primary(){
+      var c = peek();
+      if(c === "("){ i++; var v = expr(); if(peek() === ")") i++; else if(i < s.length) fail(); return v; }
+      var m = /^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));
+      if(m){ i += m[0].length; return parseFloat(m[0]); }
+      var n = nome(); if(!n) fail();
+      i += n.length;
+      if(n === "pi") return Math.PI; if(n === "e") return Math.E; if(n === "ans") return ans;
+      if(peek() !== "(") fail();
+      i++; var x = expr(); if(peek() === ")") i++; else if(i < s.length) fail();
+      switch(n){
+        case "sin": return trig(x, Math.sin);
+        case "cos": return trig(x, Math.cos);
+        case "tan": if(deg && Math.abs(x % 180) === 90) fail("tan"); return trig(x, Math.tan);
+        case "asin": if(Math.abs(x) > 1) fail(); return inv(Math.asin(x));
+        case "acos": if(Math.abs(x) > 1) fail(); return inv(Math.acos(x));
+        case "atan": return inv(Math.atan(x));
+        case "sqrt": if(x < 0) fail("raiz"); return Math.sqrt(x);
+        case "log": if(x <= 0) fail("log"); return Math.log10(x);
+        case "ln": if(x <= 0) fail("log"); return Math.log(x);
+      }
+      fail();
+    }
+    function postfix(){
+      lastPct = false;
+      var v = primary();
+      for(;;){
+        var c = peek();
+        if(c === "!"){ i++; if(v < 0 || Math.floor(v) !== v || v > 170) fail("fatorial"); var f = 1; for(var k = 2; k <= v; k++) f *= k; v = f; lastPct = false; }
+        else if(c === "%"){ i++; v = v / 100; lastPct = true; }
+        else break;
+      }
+      return v;
+    }
+    function power(){ var b = postfix(); if(peek() === "^"){ i++; var e = unary(); var r = Math.pow(b, e); if(!isFinite(r)) fail(); lastPct = false; return r; } return b; }
+    function unary(){ var c = peek(); if(c === "-"){ i++; return -unary(); } if(c === "+"){ i++; return unary(); } return power(); }
+    var termoUnico = false;
+    function term(){
+      var v = unary(), n = 1, soPct = lastPct;
+      for(;;){
+        var c = peek();
+        if(c === "*" || c === "/"){ i++; var r = unary(); if(c === "/"){ if(r === 0) fail("zero"); v /= r; } else v *= r; n++; soPct = false; }
+        else if(c === "(" || /[a-z.0-9]/.test(c)){ v *= unary(); n++; soPct = false; }
+        else break;
+      }
+      termoUnico = n === 1 && soPct; return v;
+    }
+    function expr(){
+      var v = term();
+      for(;;){
+        var c = peek();
+        if(c !== "+" && c !== "-") break;
+        i++; var r = term(); if(termoUnico) r = v * r;
+        v = c === "+" ? v + r : v - r;
+      }
+      return v;
+    }
+    var res = expr();
+    if(i < s.length) fail();
+    if(!isFinite(res)) fail();
+    return res;
+  }
+  function fmt(v){
+    var r = parseFloat(v.toPrecision(12)); if(r === 0) r = 0;
+    var a = Math.abs(r);
+    if(a !== 0 && (a >= 1e15 || a < 1e-9)) return r.toExponential(8).replace(/\.?0+e/, "e").replace(".", ",").replace("e+", "e");
+    return r.toLocaleString("pt-BR", {maximumFractionDigits:10});
+  }
+  window.__calc = function(t, d){ var o = deg; if(d !== undefined) deg = d; try{ return fmt(calcular(t)); }catch(e){ return e.conta ? "erro" : "falha"; } finally { deg = o; } };
+  var MSG = {zero:"Não dá para dividir por zero.", raiz:"Não existe raiz de número negativo.", log:"O log só existe para números maiores que zero.", fatorial:"O fatorial só vale para inteiros de 0 a 170.", tan:"A tangente não existe nesse ângulo."};
+  function pre(){
+    out.className = ""; var t = inp.value.trim();
+    if(!t){ out.textContent = ""; return; }
+    try{ var v = calcular(t); if(/[-+×÷*\/^!%(]|sin|cos|tan|log|ln|√|sqrt|pi|π/i.test(t.replace(/^-/, ""))) out.textContent = "= " + fmt(v); else out.textContent = ""; }catch(e){ out.textContent = ""; }
+  }
+  function igual(){
+    var t = inp.value.trim(); if(!t) return;
+    try{
+      var v = calcular(t), r = fmt(v);
+      ans = v; hist.unshift({c:t, r:r}); if(hist.length > 12) hist.pop(); drawHist();
+      out.className = "big"; out.textContent = "= " + r; inp.value = r.replace(/\./g, "").replace("×", "×");
+      if(/e/.test(r)) inp.value = r;
+    }catch(e){ out.className = "bad"; out.textContent = e.conta ? (MSG[e.message] || "Não consegui entender essa conta.") : "Não consegui calcular."; }
+  }
+  function drawHist(){
+    var ul = $("#cc-hist"); ul.textContent = "";
+    hist.forEach(function(h){
+      var li = el("li"), b = el("button"); b.type = "button";
+      b.appendChild(el("small", "", h.c)); b.appendChild(el("b", "", "= " + h.r));
+      b.addEventListener("click", function(){ inp.value = h.c; pre(); inp.focus(); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+    $("#cc-empty").hidden = hist.length > 0; $("#cc-clear").hidden = !hist.length;
+  }
+  $("#cc-clear").addEventListener("click", function(){ hist = []; drawHist(); });
+  function inserir(t){
+    var a = inp.selectionStart == null ? inp.value.length : inp.selectionStart, b = inp.selectionEnd == null ? a : inp.selectionEnd;
+    inp.value = inp.value.slice(0, a) + t + inp.value.slice(b);
+    var p = a + t.length; try{ inp.setSelectionRange(p, p); }catch(e){} pre();
+  }
+  var TECLAS = [
+    ["deg","Graus","fn"],["sin(","sin","fn"],["cos(","cos","fn"],["tan(","tan","fn"],["del","⌫","del"],
+    ["π","π","fn"],["ln(","ln","fn"],["log(","log","fn"],["√(","√","fn"],["clr","C","del"],
+    ["(","(","fn"],[")",")","fn"],["^","xʸ","fn"],["!","n!","fn"],["÷","÷","op"],
+    ["7","7"],["8","8"],["9","9"],["%","%","fn"],["×","×","op"],
+    ["4","4"],["5","5"],["6","6"],["inv","1/x","fn"],["−","−","op"],
+    ["1","1"],["2","2"],["3","3"],["ANS","ANS","fn"],["+","+","op"],
+    ["0","0"],[",",","],["e","e","fn"],["sq","x²","fn"],["=","=","eq"]
+  ];
+  var box = $("#cc-keys");
+  TECLAS.forEach(function(k){
+    var b = el("button", "key" + (k[2] ? " " + k[2] : ""), k[1]); b.type = "button";
+    if(k[0] === "deg"){ b.setAttribute("aria-pressed", "true"); b.setAttribute("aria-label", "Ângulos em graus"); }
+    if(k[0] === "del") b.setAttribute("aria-label", "Apagar");
+    if(k[0] === "clr") b.setAttribute("aria-label", "Limpar tudo");
+    b.addEventListener("click", function(){
+      var id = k[0];
+      if(id === "deg"){ deg = !deg; b.textContent = deg ? "Graus" : "Rad"; b.setAttribute("aria-pressed", String(deg)); b.setAttribute("aria-label", deg ? "Ângulos em graus" : "Ângulos em radianos"); pre(); return; }
+      if(id === "del"){ var a = inp.selectionStart == null ? inp.value.length : inp.selectionStart, z = inp.selectionEnd == null ? a : inp.selectionEnd; if(a !== z){ inp.value = inp.value.slice(0, a) + inp.value.slice(z); } else if(a > 0){ inp.value = inp.value.slice(0, a - 1) + inp.value.slice(a); a--; } try{ inp.setSelectionRange(a, a); }catch(e){} out.className = ""; pre(); return; }
+      if(id === "clr"){ inp.value = ""; out.className = ""; out.textContent = ""; return; }
+      if(id === "="){ igual(); return; }
+      if(id === "inv"){ if(inp.value.trim()){ inp.value = "1÷(" + inp.value + ")"; pre(); } return; }
+      if(id === "sq"){ inserir("^2"); return; }
+      inserir(id);
+    });
+    box.appendChild(b);
+  });
+  inp.addEventListener("input", function(){ out.className = ""; pre(); });
+  inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); igual(); } else if(e.key === "Escape"){ inp.value = ""; out.textContent = ""; } });
+  drawHist();
+})();
+</script>
+<script>
+/* PreçoCerto: preço de venda, desconto e porcentagem */
+(function(){
+  var $ = VT.$, el = VT.el, num = VT.num, brl = VT.brl;
+  var ids = {preco:"pc-preco", desc:"pc-desc", pct:"pc-pct"};
+  document.querySelectorAll("#pc-mode button").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll("#pc-mode button").forEach(function(x){ x.setAttribute("aria-checked", String(x === b)); });
+      Object.keys(ids).forEach(function(k){ $("#" + ids[k]).hidden = k !== b.dataset.m; });
+    });
+  });
+  /* 1. preço de venda: preço = custo / (1 - soma das % / 100) */
+  var last = "";
+  function preco(){
+    var custo = num($("#pc-custo").value), imp = num($("#pc-imp").value) || 0, car = num($("#pc-cart").value) || 0, com = num($("#pc-com").value) || 0, luc = num($("#pc-luc").value) || 0;
+    var warn = $("#pc-warn"); warn.hidden = true; $("#pc-note").hidden = true;
+    if(isNaN(custo) || custo <= 0){ $("#pc-empty").hidden = false; $("#pc-box").hidden = true; return; }
+    var soma = imp + car + com + luc;
+    if(soma >= 100){ $("#pc-empty").hidden = true; $("#pc-box").hidden = true; warn.textContent = "As porcentagens somam " + VT.pct(soma) + ". Passou de 100%: não existe preço que feche essa conta. Diminua o lucro ou as taxas."; warn.hidden = false; return; }
+    $("#pc-empty").hidden = true; $("#pc-box").hidden = false;
+    var p = custo / (1 - soma / 100), r = function(x){ return p * x / 100; };
+    last = brl(p);
+    $("#pc-final").textContent = last;
+    $("#pc-sub").textContent = "Margem sobre o custo (markup): " + VT.pct((p / custo - 1) * 100);
+    var ul = $("#pc-list"); ul.textContent = "";
+    function row(a, b, cls){ var li = el("li", cls || ""); li.appendChild(el("span", "", a)); li.appendChild(el("span", "", b)); ul.appendChild(li); }
+    row("Custo do produto", brl(custo));
+    if(imp) row("Imposto (" + VT.pct(imp) + ")", brl(r(imp)));
+    if(car) row("Taxa do cartão/Pix (" + VT.pct(car) + ")", brl(r(car)));
+    if(com) row("Comissão ou frete (" + VT.pct(com) + ")", brl(r(com)));
+    row("Lucro no bolso (" + VT.pct(luc) + ")", brl(r(luc)));
+    row("Você cobra", last, "tot");
+  }
+  ["pc-custo","pc-imp","pc-cart","pc-com","pc-luc"].forEach(function(i){ $("#" + i).addEventListener("input", preco); });
+  $("#pc-copy").addEventListener("click", function(){ VT.copy(last, VT.say($("#pc-note"))); });
+  /* 2. desconto ou acréscimo */
+  var tipo = "desc";
+  document.querySelectorAll("#pd-tipo button").forEach(function(b){
+    b.addEventListener("click", function(){ tipo = b.dataset.t; document.querySelectorAll("#pd-tipo button").forEach(function(x){ x.setAttribute("aria-checked", String(x === b)); }); desc(); });
+  });
+  function desc(){
+    var v = num($("#pd-val").value), p = num($("#pd-pct").value), ok = !isNaN(v) && !isNaN(p);
+    $("#pd-empty").hidden = ok; $("#pd-box").hidden = !ok; if(!ok) return;
+    var d = v * p / 100, f = tipo === "desc" ? v - d : v + d;
+    $("#pd-lab").textContent = tipo === "desc" ? "Preço com desconto" : "Preço com acréscimo";
+    $("#pd-final").textContent = brl(f);
+    $("#pd-sub").textContent = (tipo === "desc" ? "Você economiza " : "Aumenta ") + brl(d) + " (de " + brl(v) + ")";
+  }
+  ["pd-val","pd-pct"].forEach(function(i){ $("#" + i).addEventListener("input", desc); });
+  /* 3. porcentagem */
+  function pa(){ var p = num($("#pa-p").value), v = num($("#pa-v").value), r = $("#pa-res"); if(isNaN(p) || isNaN(v)){ r.textContent = "-"; return; } r.textContent = (Math.round(v * p) / 100).toLocaleString("pt-BR", {maximumFractionDigits:2}); $("#pa-lab").textContent = VT.pct(p) + " de " + v.toLocaleString("pt-BR", {maximumFractionDigits:2}) + " é"; }
+  function pb(){ var a = num($("#pb-a").value), b = num($("#pb-b").value), r = $("#pb-res"); if(isNaN(a) || isNaN(b) || b === 0){ r.textContent = "-"; return; } r.textContent = VT.pct(a / b * 100); }
+  function pcc(){ var a = num($("#pcc-a").value), b = num($("#pcc-b").value), r = $("#pcc-res"); if(isNaN(a) || isNaN(b) || a === 0){ r.textContent = "-"; $("#pcc-lab").textContent = "Variação"; return; } var x = (b - a) / Math.abs(a) * 100; r.textContent = (x > 0 ? "+" : "") + VT.pct(x); $("#pcc-lab").textContent = x > 0 ? "Subiu" : x < 0 ? "Caiu" : "Ficou igual"; }
+  ["pa-p","pa-v"].forEach(function(i){ $("#" + i).addEventListener("input", pa); });
+  ["pb-a","pb-b"].forEach(function(i){ $("#" + i).addEventListener("input", pb); });
+  ["pcc-a","pcc-b"].forEach(function(i){ $("#" + i).addEventListener("input", pcc); });
+  window.__preco = {custo:function(c, imp, car, com, luc){ var s = imp + car + com + luc; return s >= 100 ? NaN : Math.round(c / (1 - s / 100) * 100) / 100; }};
+})();
+</script>
+<script>
+/* EtiquetaFácil: etiquetas de preço e de endereço em folha A4 */
+(function(){
+  var $ = VT.$, el = VT.el, num = VT.num, brl = VT.brl;
+  var T = "preco", F = "3x8";
+  var ITENS = [{n:"", p:"", q:"1", c:""}];
+  var END = {dest:"", rua:"", cid:"", cep:"", rem:"", q:"1"};
+  var FOLHAS = {"2x5":{c:2, r:5, t:"Grande", s:"10 por folha"}, "3x8":{c:3, r:8, t:"Média", s:"24 por folha"}, "4x10":{c:4, r:10, t:"Pequena", s:"40 por folha"}};
+  var W = 595.28, H = 841.89, M = 20;
+  function lista(){
+    var out = [];
+    if(T === "preco"){
+      ITENS.forEach(function(it){
+        var n = (it.n || "").trim(), p = num(it.p); if(!n && isNaN(p)) return;
+        var q = Math.max(1, Math.min(200, parseInt(it.q, 10) || 1));
+        for(var k = 0; k < q; k++) out.push({n:n || "Produto", p:isNaN(p) ? "" : brl(p), c:(it.c || "").trim()});
+      });
+    } else if(END.dest.trim() || END.rua.trim() || END.cid.trim() || END.cep.trim()){
+      var q = Math.max(1, Math.min(200, parseInt(END.q, 10) || 1));
+      for(var k = 0; k < q; k++) out.push({dest:END.dest.trim(), rua:END.rua.trim(), cid:END.cid.trim(), cep:END.cep.trim(), rem:END.rem.trim()});
+    }
+    return out;
+  }
+  window.__etiquetas = function(){ return lista().length; };
+  function cellDom(l){
+    var c = el("div", "cell");
+    if(T === "preco"){
+      c.appendChild(el("div", "n", l.n)); c.appendChild(el("div", "p", l.p || ""));
+      if(l.c) c.appendChild(el("div", "c", l.c));
+    } else {
+      var a = el("div", "a"); a.appendChild(el("small", "", "PARA")); a.appendChild(document.createElement("br"));
+      a.appendChild(el("b", "", l.dest || "")); a.appendChild(document.createElement("br")); a.appendChild(document.createTextNode(l.rua + (l.rua && (l.cid || l.cep) ? " - " : "") + [l.cid, l.cep].filter(Boolean).join(" · ")));
+      c.appendChild(a); if(l.rem) c.appendChild(el("div", "c", "De: " + l.rem));
+    }
+    return c;
+  }
+  function draw(){
+    var f = FOLHAS[F], sheet = $("#et-sheet"); sheet.textContent = "";
+    var ls = lista(), porPagina = f.c * f.r, paginas = Math.max(1, Math.ceil(ls.length / porPagina));
+    var g = el("div", "cells"); g.style.gridTemplateColumns = "repeat(" + f.c + ",minmax(0,1fr))";
+    var cw = (W - 2 * M) / f.c, ch = (H - 2 * M) / f.r;
+    for(var i = 0; i < porPagina; i++){
+      var l = ls[i], c = l ? cellDom(l) : el("div", "cell");
+      c.style.aspectRatio = cw + " / " + ch;
+      if(!l){ c.style.opacity = ".35"; }
+      g.appendChild(c);
+    }
+    sheet.appendChild(g);
+    $("#et-info").textContent = ls.length ? (ls.length + (ls.length === 1 ? " etiqueta" : " etiquetas") + " em " + paginas + (paginas === 1 ? " folha A4." : " folhas A4.") + (ls.length > porPagina ? " A prévia mostra a primeira folha." : "")) : "Preencha ao lado para ver as etiquetas.";
+  }
+  function field(label, id, ph, val, set, o){
+    var w = el("div"), lb = el("label", "", label); lb.htmlFor = id; w.appendChild(lb);
+    var i = document.createElement("input"); i.type = "text"; i.id = id; i.placeholder = ph || ""; i.value = val; if(o && o.inp) i.inputMode = o.inp;
+    i.addEventListener("input", function(){ set(i.value); draw(); }); w.appendChild(i); return w;
+  }
+  function form(){
+    var f = $("#et-form"); f.textContent = "";
+    if(T === "preco"){
+      var box = el("div", "items");
+      ITENS.forEach(function(it, idx){
+        var r = el("div", "item"), n = document.createElement("input"), q = document.createElement("input"), p = document.createElement("input"), x = el("button", "x", "×");
+        n.type = "text"; n.placeholder = "Produto"; n.value = it.n; n.setAttribute("aria-label", "Nome do produto " + (idx + 1));
+        q.type = "text"; q.inputMode = "numeric"; q.placeholder = "Qtde"; q.value = it.q; q.setAttribute("aria-label", "Quantas etiquetas do produto " + (idx + 1));
+        p.type = "text"; p.inputMode = "decimal"; p.placeholder = "R$"; p.value = it.p; p.setAttribute("aria-label", "Preço do produto " + (idx + 1));
+        x.type = "button"; x.setAttribute("aria-label", "Remover produto " + (idx + 1)); x.disabled = ITENS.length < 2;
+        n.addEventListener("input", function(){ it.n = n.value; draw(); }); q.addEventListener("input", function(){ it.q = q.value; draw(); }); p.addEventListener("input", function(){ it.p = p.value; draw(); });
+        x.addEventListener("click", function(){ ITENS.splice(idx, 1); form(); draw(); });
+        [n, q, p, x].forEach(function(e){ r.appendChild(e); }); box.appendChild(r);
+      });
+      f.appendChild(box);
+      var add = el("button", "btn ghost small", "+ Adicionar produto"); add.type = "button"; add.style.justifySelf = "start";
+      add.addEventListener("click", function(){ ITENS.push({n:"", p:"", q:"1", c:""}); form(); draw(); var ins = f.querySelectorAll(".item"); var u = ins[ins.length - 1]; if(u) u.querySelector("input").focus(); });
+      f.appendChild(add);
+      f.appendChild(el("p", "note", "Qtde é quantas etiquetas desse produto você quer."));
+    } else {
+      f.appendChild(field("Para (nome de quem recebe)", "et-dest", "Nome completo", END.dest, function(v){ END.dest = v; }));
+      f.appendChild(field("Endereço", "et-rua", "Rua, número, complemento", END.rua, function(v){ END.rua = v; }));
+      var d = el("div", "two"); d.appendChild(field("Cidade/UF", "et-cid", "Porto Alegre/RS", END.cid, function(v){ END.cid = v; })); d.appendChild(field("CEP", "et-cep", "00000-000", END.cep, function(v){ END.cep = v; }, {inp:"numeric"})); f.appendChild(d);
+      f.appendChild(field("De (opcional)", "et-rem", "Seu nome ou da sua loja", END.rem, function(v){ END.rem = v; }));
+      f.appendChild(field("Quantas etiquetas iguais", "et-q", "1", END.q, function(v){ END.q = v; }, {inp:"numeric"}));
+    }
+  }
+  document.querySelectorAll("#et-tipo button").forEach(function(b){
+    b.addEventListener("click", function(){ T = b.dataset.t; document.querySelectorAll("#et-tipo button").forEach(function(x){ x.setAttribute("aria-checked", String(x === b)); }); form(); draw(); note(""); });
+  });
+  function folhas(){
+    var box = $("#et-folha"); box.textContent = "";
+    Object.keys(FOLHAS).forEach(function(k){
+      var f = FOLHAS[k], b = el("button", "preset"); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(F === k));
+      b.appendChild(el("b", "", f.t)); b.appendChild(el("small", "", f.c + " × " + f.r + " · " + f.s)); b.appendChild(el("span", "tick"));
+      b.addEventListener("click", function(){ F = k; folhas(); draw(); });
+      box.appendChild(b);
+    });
+  }
+  /* PDF */
+  function safe(s){ return String(s).replace(/[^\x20-\x7E -ÿ–—‘’“”•€…]/g, "?").replace(/ /g, " "); }
+  function ajusta(font, text, size, min, maxW){ while(size > min && font.widthOfTextAtSize(text, size) > maxW) size -= 0.5; return size; }
+  function quebra(font, size, text, maxW, maxL){
+    var words = safe(text).split(/\s+/), lines = [], line = "";
+    words.forEach(function(w){ var t = line ? line + " " + w : w; if(font.widthOfTextAtSize(t, size) <= maxW || !line){ line = t; } else { lines.push(line); line = w; } });
+    if(line) lines.push(line);
+    if(lines.length > maxL){ lines = lines.slice(0, maxL); var u = lines[maxL - 1]; while(u.length > 1 && font.widthOfTextAtSize(u + "...", size) > maxW) u = u.slice(0, -1); lines[maxL - 1] = u + "..."; }
+    return lines;
+  }
+  function build(){
+    var L = window.PDFLib; if(!L) return Promise.reject(new Error("lib"));
+    var ls = lista(), f = FOLHAS[F], cw = (W - 2 * M) / f.c, ch = (H - 2 * M) / f.r, por = f.c * f.r;
+    return L.PDFDocument.create().then(function(doc){
+      return Promise.all([doc.embedFont(L.StandardFonts.Helvetica), doc.embedFont(L.StandardFonts.HelveticaBold)]).then(function(fs){
+        var reg = fs[0], bold = fs[1], ink = L.rgb(0.08, 0.1, 0.12), gray = L.rgb(0.4, 0.45, 0.5), page = null;
+        ls.forEach(function(l, idx){
+          if(idx % por === 0) page = doc.addPage([W, H]);
+          var k = idx % por, col = k % f.c, row = Math.floor(k / f.c), x = M + col * cw, y = H - M - (row + 1) * ch, pad = Math.max(6, Math.min(cw, ch) * 0.07), iw = cw - 2 * pad;
+          page.drawRectangle({x:x, y:y, width:cw, height:ch, borderColor:L.rgb(0.6, 0.65, 0.7), borderWidth:0.6, borderDashArray:[3, 3]});
+          if(T === "preco"){
+            var ns = Math.min(15, ch * 0.2), nl = quebra(bold, ns, l.n, iw, 2), ty = y + ch - pad - ns;
+            nl.forEach(function(t, i){ page.drawText(t, {x:x + pad, y:ty - i * (ns + 1), size:ns, font:bold, color:ink}); });
+            if(l.p){ var ps = ajusta(bold, safe(l.p), Math.min(40, ch * 0.42), 10, iw); page.drawText(safe(l.p), {x:x + pad, y:y + pad + (l.c ? 9 : 2), size:ps, font:bold, color:ink}); }
+            if(l.c) page.drawText(safe(l.c).slice(0, 40), {x:x + pad, y:y + pad - 1, size:7, font:reg, color:gray});
+          } else {
+            var s1 = Math.min(10, ch * 0.13), yy = y + ch - pad - s1;
+            page.drawText("PARA", {x:x + pad, y:yy, size:s1 * 0.75, font:reg, color:gray}); yy -= s1 * 1.35;
+            var ds = ajusta(bold, safe(l.dest), Math.min(14, ch * 0.2), 8, iw); page.drawText(safe(l.dest), {x:x + pad, y:yy, size:ds, font:bold, color:ink}); yy -= ds * 1.3;
+            var rua = l.rua, cid = [l.cid, l.cep].filter(Boolean).join(" - ");
+            [rua, cid].forEach(function(t){ if(!t) return; quebra(reg, s1, t, iw, 2).forEach(function(ln){ if(yy > y + pad + (l.rem ? 10 : 0)){ page.drawText(ln, {x:x + pad, y:yy, size:s1, font:reg, color:ink}); yy -= s1 * 1.25; } }); });
+            if(l.rem) page.drawText(safe("De: " + l.rem).slice(0, 60), {x:x + pad, y:y + pad - 1, size:Math.max(6, s1 * 0.8), font:reg, color:gray});
+          }
+        });
+        return doc.save();
+      });
+    });
+  }
+  function note(t){ var n = $("#et-note"); n.textContent = t; n.hidden = !t; }
+  $("#et-dl").addEventListener("click", function(){
+    if(!lista().length){ note("Preencha pelo menos um produto ou o endereço primeiro."); return; }
+    VT.gate(function(){
+      return build().then(function(bytes){ return VT.saveBlob("etiquetas-" + (T === "preco" ? "preco" : "endereco") + ".pdf", new Blob([bytes], {type:"application/pdf"}), note); })
+        .catch(function(e){ note(e && e.message === "lib" ? "Não consegui carregar o motor de PDF. Confira a internet." : "Não deu para gerar o PDF agora."); });
+    });
+  });
+  folhas(); form(); draw();
+})();
+</script>
+<script>
+/* RachaConta */
+(function(){
+  var $ = VT.$, el = VT.el, num = VT.num, brl = VT.brl, txt = "";
+  function calc(){
+    var total = num($("#rc-total").value), n = parseInt($("#rc-n").value, 10), tip = num($("#rc-tip").value) || 0;
+    var ok = !isNaN(total) && total > 0 && n >= 1; $("#rc-empty").hidden = ok; $("#rc-box").hidden = !ok; if(!ok) return;
+    if(n > 500) n = 500;
+    var gor = total * tip / 100, tudo = total + gor, cada = tudo / n, up = $("#rc-up").checked;
+    if(up) cada = Math.ceil(cada - 1e-9); else cada = Math.round(cada * 100) / 100;
+    var sobra = cada * n - tudo;
+    $("#rc-each").textContent = brl(cada);
+    $("#rc-sub").textContent = n === 1 ? "Só uma pessoa paga tudo" : "para cada uma das " + n + " pessoas";
+    var ul = $("#rc-list"); ul.textContent = "";
+    function row(a, b, cls){ var li = el("li", cls || ""); li.appendChild(el("span", "", a)); li.appendChild(el("span", "", b)); ul.appendChild(li); }
+    row("Conta", brl(total));
+    if(tip) row("Gorjeta (" + VT.pct(tip) + ")", brl(gor));
+    row("Total com gorjeta", brl(tudo));
+    row("Sem gorjeta, cada um", brl(Math.round(total / n * 100) / 100));
+    if(up && sobra > 0.004) row("Sobra para a gorjeta extra", brl(sobra));
+    row("Cada um paga", brl(cada), "tot");
+    txt = "Conta de " + brl(total) + (tip ? " + " + VT.pct(tip) + " de gorjeta = " + brl(tudo) : "") + ", dividida em " + n + ": " + brl(cada) + " por pessoa.";
+  }
+  ["rc-total","rc-n","rc-tip"].forEach(function(i){ $("#" + i).addEventListener("input", calc); });
+  $("#rc-up").addEventListener("change", calc);
+  $("#rc-copy").addEventListener("click", function(){ VT.copy(txt, VT.say($("#rc-note"))); });
+  calc();
+})();
+</script>
+<script>
+/* SenhaForte: senhas sorteadas com o gerador seguro do navegador (crypto) */
+(function(){
+  var $ = VT.$, cur = "";
+  var SET = {up:"ABCDEFGHIJKLMNOPQRSTUVWXYZ", lo:"abcdefghijklmnopqrstuvwxyz", nu:"0123456789", sy:"!@#$%&*?+-_=.:;"};
+  var AMB = /[0O1lI|]/g;
+  function sorteio(n){
+    var c = window.crypto || window.msCrypto, lim = Math.floor(4294967296 / n) * n, a = new Uint32Array(1);
+    do { c.getRandomValues(a); } while(a[0] >= lim);
+    return a[0] % n;
+  }
+  function gerar(){
+    var len = +$("#sf-len").value, grupos = [];
+    ["up","lo","nu","sy"].forEach(function(k){ if($("#sf-" + k).checked){ var s = SET[k]; if($("#sf-am").checked) s = s.replace(AMB, ""); if(s) grupos.push(s); } });
+    if(!grupos.length){ $("#sf-out").textContent = "Escolha pelo menos um tipo de caractere."; $("#sf-bar").style.width = "0"; $("#sf-force").textContent = ""; $("#sf-bits").textContent = ""; cur = ""; return; }
+    var all = grupos.join(""), p = [];
+    grupos.forEach(function(g){ p.push(g.charAt(sorteio(g.length))); });
+    while(p.length < len) p.push(all.charAt(sorteio(all.length)));
+    p = p.slice(0, Math.max(len, grupos.length));
+    for(var i = p.length - 1; i > 0; i--){ var j = sorteio(i + 1), t = p[i]; p[i] = p[j]; p[j] = t; }
+    cur = p.join(""); $("#sf-out").textContent = cur;
+    var bits = Math.round(p.length * Math.log(all.length) / Math.LN2), nivel = bits < 50 ? ["Fraca", "#E11D48", 25] : bits < 70 ? ["Razoável", "#F59E0B", 50] : bits < 100 ? ["Forte", "#0E8A5F", 78] : ["Muito forte", "#0E8A5F", 100];
+    $("#sf-bar").style.width = nivel[2] + "%"; $("#sf-bar").style.background = nivel[1]; $("#sf-force").textContent = nivel[0]; $("#sf-bits").textContent = bits + " bits";
+  }
+  window.__senha = function(){ return cur; };
+  $("#sf-len").addEventListener("input", function(){ $("#sf-lenOut").textContent = $("#sf-len").value; gerar(); });
+  ["up","lo","nu","sy","am"].forEach(function(k){ $("#sf-" + k).addEventListener("change", gerar); });
+  $("#sf-new").addEventListener("click", gerar);
+  $("#sf-copy").addEventListener("click", function(){ if(!cur) return; VT.copy(cur, VT.say($("#sf-note"))); });
+  gerar();
+})();
+</script>
+<script>
+(function(){
+  var IDS = ["peso","papel","texto","calc","preco","etiq","racha","senha"], HASH = {peso:"pesozero", papel:"papelpronto", texto:"textolimpo", calc:"calcfacil", preco:"precocerto", etiq:"etiquetafacil", racha:"rachaconta", senha:"senhaforte"}, NAMES = {peso:"PesoZero", papel:"PapelPronto", texto:"TextoLimpo", calc:"CalcFácil", preco:"PreçoCerto", etiq:"EtiquetaFácil", racha:"RachaConta", senha:"SenhaForte"};
   function show(id, fromHash){
-    if(IDS.indexOf(id) < 0) id = "pdf";
+    if(IDS.indexOf(id) < 0) id = "peso";
     IDS.forEach(function(k){
       var on = k === id, t = document.getElementById("t-" + k);
       document.getElementById("p-" + k).hidden = !on;
@@ -949,7 +1640,7 @@ textarea:focus,.tf input:focus{outline:3px solid var(--accent);outline-offset:1p
     if(!fromHash){ try{ if(location.hash !== "#" + HASH[id]) location.hash = HASH[id]; }catch(e){} }
     var t = document.getElementById("t-" + id); if(t && t.scrollIntoView){ try{ t.scrollIntoView({inline:"nearest", block:"nearest"}); }catch(e){} }
   }
-  function fromHash(){ var h = (location.hash || "").slice(1), id = "pdf"; IDS.forEach(function(k){ if(HASH[k] === h) id = k; }); show(id, true); }
+  function fromHash(){ var h = (location.hash || "").slice(1), id = "peso"; IDS.forEach(function(k){ if(HASH[k] === h) id = k; }); show(id, true); }
   document.querySelectorAll(".tab").forEach(function(b){
     b.addEventListener("click", function(){ show(b.dataset.p); });
     b.addEventListener("keydown", function(e){
@@ -957,7 +1648,6 @@ textarea:focus,.tf input:focus{outline:3px solid var(--accent);outline-offset:1p
       if(n === null) return; e.preventDefault(); n = (n + IDS.length) % IDS.length; show(IDS[n]); document.getElementById("t-" + IDS[n]).focus();
     });
   });
-  document.getElementById("btnPdf").addEventListener("click", function(){ show("pdf"); window.scrollTo(0, 0); });
   window.addEventListener("hashchange", fromHash);
   fromHash();
 })();

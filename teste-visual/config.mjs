@@ -517,7 +517,7 @@ export default {
     }]),
     ["menu-topo", "enterprises.html", async (p) => {
       const largura = await p.evaluate(() => window.innerWidth);
-      if (largura <= 1000) return; // no celular quem manda são as abas de baixo
+      if (largura < 960) return; // no celular quem manda é o menu de baixo (.dock)
       const itens = await p.locator(".topo nav > a:visible, .topo nav > details:visible").count();
       if (itens > 6) throw new Error("o menu do topo está com itens demais na mesma linha: " + itens);
       const nomes = await p.locator(".topo nav > details:visible > summary").allInnerTexts();
@@ -530,6 +530,26 @@ export default {
       for (const h of ["gaming.html", "vortexial.html", "voxix.html", "vixial.html#gaming"]) if (!(await p.locator(`.topo details.mn[open] a[href="${h}"]`).isVisible())) throw new Error("falta na lista de Gaming: " + h);
       await p.click(".topo details.mn:nth-of-type(3) summary");
       if (!(await p.locator('.topo details.mn[open] a[href="criar/"]').isVisible())) throw new Error("falta Criar meu site na lista Grátis");
+      if (!(await p.locator('.topo details.mn[open] a[href="vetortools/"]').isVisible())) throw new Error("falta o VetorTools na lista Grátis");
+    }],
+    ["cabecalho-igual", "enterprises.html", async (p) => {
+      const base = new URL(p.url()).origin; // o cabeçalho e o menu de baixo são os MESMOS em toda página (o Toni reclamou que o layout mudava ao entrar num app)
+      const ref = {};
+      for (const pg of ["index.html", "suite.html", "enterprises.html", "gaming.html", "gratis.html", "vyntenial.html", "vindexial.html", "vixial.html", "vortexial.html", "voxix.html", "quem-somos.html"]) {
+        await p.goto("about:blank"); await p.goto(`${base}/${pg}`);
+        const f = await p.evaluate(() => ({
+          menus: [...document.querySelectorAll(".topo nav > details > summary")].map((e) => e.textContent.trim()).join("|"),
+          links: [...document.querySelectorAll(".topo nav > a")].map((e) => e.textContent.trim()).join("|"),
+          dock: [...document.querySelectorAll(".dock a")].map((e) => e.textContent.trim()).join("|"),
+          antigos: document.querySelectorAll("nav.abas-m, .faixa-ig, .topo .wrap").length,
+        }));
+        if (f.antigos) throw new Error(pg + " ainda tem o cabeçalho antigo (abas-m, faixa-ig ou .wrap no topo)");
+        if (f.menus !== "Enterprises|Gaming|Grátis") throw new Error(pg + " com menus diferentes: " + f.menus);
+        if (!/Entrar/.test(f.links) || !/Preço/.test(f.links)) throw new Error(pg + " sem Preço/Entrar no topo: " + f.links);
+        if (f.dock !== "Mayvis AI|Suíte|Grátis|Planos|Dúvidas") throw new Error(pg + " com menu de baixo diferente: " + f.dock);
+        ref[pg] = f.links;
+        if (f.links.replace(/^Mayvis AI/, "") !== (ref["index.html"] || f.links).replace(/^Mayvis AI/, "")) throw new Error(pg + " com links do topo diferentes da home: " + f.links);
+      }
     }],
     ["areas-da-suite", "enterprises.html", async (p) => {
       await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("v")));
@@ -818,7 +838,7 @@ export default {
     ["gratis-escolha", "gratis.html", async (p) => {
       await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("v")));
       for (const h of ["pdf/"]) if (!(await p.locator(`main a[href="${h}"]`).first().isVisible())) throw new Error("a página Grátis não oferece " + h);
-      if ((await p.locator('.abas-m a[href="gratis.html"]').count()) !== 1) throw new Error("a aba Grátis do celular deveria levar à página gratis.html");
+      if ((await p.locator('.dock a[href="gratis.html"]').count()) !== 1) throw new Error("o menu de baixo do celular deveria ter Grátis levando à página gratis.html");
     }],
     ["areas-gaming", "gaming.html", async (p) => {
       await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("v")));
@@ -901,13 +921,45 @@ export default {
     }],
     pagina("ferramentas-redireciona", "ferramentas.html"),
     ["vetortools", "vetortools/", async (p) => {
-      // A aba de PDF mostra a página de PDF do site dentro (a página real é montada na publicação; aqui ela é simulada).
-      await p.route("**/pdf/", (rota) => rota.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: "<!doctype html><title>PDF</title><p>PDFácil</p>" }));
-      await p.reload();
-      if (!(await p.locator("#p-pdf iframe").isVisible())) throw new Error("o VetorTools deve abrir já na aba PDFácil, com a página de PDF dentro");
-      if ((await p.locator(".tab").first().textContent()).trim() !== "PDFácil") throw new Error("a primeira aba do VetorTools deve ser o PDFácil");
-      for (const aba of ["peso", "papel", "texto"]) { await p.locator(`#t-${aba}`).click(); if (!(await p.locator(`#p-${aba}`).isVisible())) throw new Error("a aba " + aba + " não abriu"); }
-      await p.locator("#t-pdf").click();
+      // O PDFácil saiu do VetorTools (decisão de 2026-12-09): a primeira aba é o PesoZero e não há aba nem iframe de PDF.
+      if ((await p.locator(".tab").first().textContent()).trim() !== "PesoZero") throw new Error("a primeira aba do VetorTools deve ser o PesoZero");
+      if ((await p.locator("#t-pdf, #p-pdf, iframe").count()) > 0) throw new Error("o PDFácil não deve mais ficar dentro do VetorTools");
+      for (const aba of ["papel", "texto", "calc", "preco", "etiq", "racha", "senha"]) { await p.locator(`#t-${aba}`).click(); if (!(await p.locator(`#p-${aba}`).isVisible())) throw new Error("a aba " + aba + " não abriu"); }
+      await p.locator("#t-peso").click();
+      await ESPERA(p);
+    }],
+    ["vetortools-calc", "vetortools/", async (p) => {
+      await p.locator("#t-calc").click();
+      const conta = async (t) => p.evaluate((x) => window.__calc(x), t);
+      for (const [t, r] of [["2+3×4", "14"], ["50+10%", "55"], ["sin(30)", "0,5"], ["√(16)", "4"], ["5!", "120"], ["1÷0", "erro"], ["0,1+0,2", "0,3"]]) if ((await conta(t)) !== r) throw new Error(`a calculadora errou ${t}: deu ${await conta(t)}, era ${r}`);
+      await p.locator("#cc-keys .key", { hasText: /^7$/ }).click(); await p.locator("#cc-keys .key", { hasText: /^×$/ }).click(); await p.locator("#cc-keys .key", { hasText: /^6$/ }).click(); await p.locator("#cc-keys .key", { hasText: /^=$/ }).click();
+      if ((await p.locator("#cc-out").textContent()).trim() !== "= 42") throw new Error("7×6 deveria dar 42 pelas teclas");
+      await ESPERA(p);
+    }],
+    ["vetortools-preco", "vetortools/", async (p) => {
+      await p.locator("#t-preco").click();
+      await p.fill("#pc-custo", "35"); await p.fill("#pc-imp", "6"); await p.fill("#pc-cart", "4,5"); await p.fill("#pc-com", "5"); await p.fill("#pc-luc", "30");
+      if (!/64,22/.test(await p.locator("#pc-final").textContent())) throw new Error("preço de venda errado (esperado R$ 64,22)");
+      await p.fill("#pc-luc", "90"); if (!(await p.locator("#pc-warn").isVisible())) throw new Error("soma de % acima de 100 deveria avisar");
+      await p.fill("#pc-luc", "30"); await p.locator('#pc-mode button[data-m="desc"]').click(); await p.fill("#pd-val", "199,90"); await p.fill("#pd-pct", "15");
+      if (!/169,92/.test(await p.locator("#pd-final").textContent())) throw new Error("desconto de 15% sobre 199,90 deveria dar R$ 169,92");
+      await ESPERA(p);
+    }],
+    ["vetortools-etiqueta", "vetortools/", async (p) => {
+      await p.locator("#t-etiq").click();
+      await p.fill("#et-form .item input:nth-child(1)", "Camiseta Preta M"); await p.fill("#et-form .item input:nth-child(3)", "59,9"); await p.fill("#et-form .item input:nth-child(2)", "30");
+      if ((await p.evaluate(() => window.__etiquetas())) !== 30) throw new Error("deveria haver 30 etiquetas");
+      if (!/2 folhas/.test(await p.locator("#et-info").textContent())) throw new Error("30 etiquetas médias (24 por folha) deveriam ocupar 2 folhas");
+      await p.locator("#et-tipo button[data-t=end]").click(); await p.fill("#et-dest", "Maria Souza");
+      if ((await p.evaluate(() => window.__etiquetas())) !== 1) throw new Error("etiqueta de endereço deveria ser 1");
+      await ESPERA(p);
+    }],
+    ["vetortools-racha-senha", "vetortools/", async (p) => {
+      await p.locator("#t-racha").click(); await p.fill("#rc-total", "240");
+      if (!/66,00/.test(await p.locator("#rc-each").textContent())) throw new Error("240 + 10% dividido por 4 deveria dar R$ 66,00");
+      await p.locator("#t-senha").click();
+      const s1 = await p.evaluate(() => window.__senha()); await p.locator("#sf-new").click(); const s2 = await p.evaluate(() => window.__senha());
+      if (s1.length !== 16 || s1 === s2) throw new Error("a senha deveria ter 16 caracteres e mudar a cada geração");
       await ESPERA(p);
     }],
     ...["Escala", "Equipe", "Regras", "Importar", "Alertas"].map((aba) => [`escala-${aba.toLowerCase()}`, "escala/", async (p) => {

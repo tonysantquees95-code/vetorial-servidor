@@ -25,6 +25,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-12-09 | VetorTools sem o PDFácil (que vive só em `/pdf/`); abas novas CalcFácil (calculadora científica sem eval), PreçoCerto, EtiquetaFácil (PDF A4 de preço/endereço), RachaConta e SenhaForte. Cabeçalho e menu de baixo iguais em TODAS as páginas do site (`cabecalho.css`, mesmo markup em cada página); correção dos botões do PesoZero no PC (grade dentro de grade) | `site/vetortools/index.html`, `site/cabecalho.css`, `teste-visual/config.mjs` |
 | 2026-12-07 | PesoZero aceita foto do Android sem tipo informado (antes era ignorada sem aviso) e mostra mensagem quando o celular não entrega arquivo ou a foto é HEIC | `site/vetortools/index.html` (`addFiles`) |
 | 2026-12-07 | Teste de nomes também ignora as pastas que a publicação baixa (`venus-core`, `voxix`, `vindex`, `brazzuca-src`): era o que ainda derrubava o deploy | `servidor/teste/nomes.test.mjs` |
 | 2026-12-07 | Teste de nomes do servidor ignora pastas baixadas pela publicação (`demo-src`, `site/app`, `site/pdf`, `site/demo`): cada repositório de origem tem o seu próprio teste | `servidor/teste/nomes.test.mjs` |
