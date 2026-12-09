@@ -13,6 +13,7 @@
  *  POST /organizar                      → V-Space: a IA separa os apps em categorias (só nomes de apps) — ver organizar.js
  *  /id, /id/*                           → Vetorial ID: login único (JWT), dispositivos (3) e sessões (2 ativas), sincronização — ver id/
  *  /misterio/*                          → Mistério no Boteco (Brazzuca): salas de detetive para 3 a 6 pessoas — ver misterio/
+ *  /brazzuca/online/*                   → Brazzuca online: apelido, amigos, convites e mesas em dupla — ver brazzuca/
  *  /voxix/*                             → Voxix (chat para gamers): perfis, mensagens, bloqueio, denúncia e ditado — ver voxix/
  *  /dev/*                               → Painel Dev da Vetorial Tech (só o superadministrador) — ver dev/
  *  /agenda/*                            → agenda de serviços (salão, barbearia…): página do cliente, link da equipe e .ics — ver agenda/
@@ -37,6 +38,7 @@ import { ehRotaDeSiteVitrine, tratarSiteVitrine } from "./sitevitrine/rotas.js";
 import { ehRotaDoCriador, tratarCriador, apagarProjetosVencidos } from "./criador/rotas.js";
 import { ehRotaVoxix, tratarVoxix } from "./voxix/rotas.js";
 import { ehRotaDoMisterio, tratarMisterio, limparMisterio } from "./misterio/rotas.js";
+import { ehRotaDoBrazzucaOnline, tratarBrazzucaOnline, limparBrazzucaOnline } from "./brazzuca/online.js";
 import { ehRotaCofre, tratarCofre } from "./vindex/cofre.js";
 import { ehRotaIcone, tratarIcone } from "./icone.js";
 import { ehRotaVortex, tratarVortex } from "./vortex/saves.js";
@@ -131,6 +133,7 @@ export default {
       if (ehRotaVindex(caminho)) return await tratarVindex(req, env, url, caminho);
       if (ehRotaVoxix(caminho)) return await tratarVoxix(req, env, url, caminho);
       if (ehRotaDoMisterio(caminho)) return await tratarMisterio(req, env, url, caminho);
+      if (ehRotaDoBrazzucaOnline(caminho)) return await tratarBrazzucaOnline(req, env, url, caminho);
       if (ehRotaCofre(caminho)) return await tratarCofre(req, env, url, caminho);
       if (ehRotaIcone(caminho) && req.method === "GET") return await tratarIcone(req, url, caminho);
       if (ehRotaDev(caminho)) return await tratarDev(req, env, url, caminho);
@@ -174,6 +177,7 @@ export default {
     try { await apagarProjetosVencidos(env); } catch (e) { console.error("criador limpeza", e); }
     try { await limparAgenda(env); } catch (e) { console.error("agenda limpeza", e); }
     try { await limparMisterio(env); } catch (e) { console.error("misterio limpeza", e); }
+    try { await limparBrazzucaOnline(env); } catch (e) { console.error("brazzuca online limpeza", e); }
     await env.DB.prepare("DELETE FROM cobranca_avisos WHERE criado < ?").bind(Date.now() - 30 * 86400000).run();
   },
 };

@@ -127,3 +127,23 @@ test("plano pago em andamento: pede para falar com a gente", async () => {
   const r = await apagar(env, a);
   assert.deepEqual([r.s, r.j.codigo], [409, "assinatura_ativa"]);
 });
+
+test("Brazzuca online: apagar a conta tira apelido, amizades, convites e mesas, e deixa as de outras pessoas", async () => {
+  const env = novoAmbiente();
+  const a = await cadastrar(env, "bz-a@ex.com", 71), b = await cadastrar(env, "bz-b@ex.com", 72), c = await cadastrar(env, "bz-c@ex.com", 73);
+  const db = env.DB._db;
+  for (const [u, ap] of [[a.id, "Aaa"], [b.id, "Bbb"], [c.id, "Ccc"]]) db.prepare("INSERT INTO bz_perfis (usuario, apelido, chave, criado) VALUES (?, ?, ?, 1)").run(u, ap, ap.toLowerCase());
+  db.prepare("INSERT INTO bz_amigos (de, para, estado, criado) VALUES (?, ?, 'amigos', 1), (?, ?, 'amigos', 1)").run(a.id, b.id, b.id, c.id);
+  db.prepare("INSERT INTO bz_convites (codigo, para, de, de_nome, jogo, criado) VALUES ('AAAAA', ?, ?, 'Aaa', 'velha', 1), ('BBBBB', ?, ?, 'Bbb', 'velha', 1)").run(b.id, a.id, c.id, b.id);
+  db.prepare("INSERT INTO bz_mesas (codigo, jogo, estado, atualizado) VALUES ('AAAAA', 'velha', ?, 1), ('CCCCC', 'velha', ?, 1)").run(
+    JSON.stringify({ jogadores: [{ u: a.id, nome: "Aaa" }, { u: b.id, nome: "Bbb" }] }), JSON.stringify({ jogadores: [{ u: b.id, nome: "Bbb" }, { u: c.id, nome: "Ccc" }] }));
+  assert.equal((await apagar(env, a)).s, 200);
+  assert.equal(contar(db, "bz_perfis", "usuario", a.id), 0);
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM bz_amigos WHERE de = ? OR para = ?").get(a.id, a.id).n, 0);
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM bz_convites WHERE de = ? OR para = ?").get(a.id, a.id).n, 0);
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM bz_mesas WHERE codigo = 'AAAAA'").get().n, 0);
+  assert.equal(contar(db, "bz_perfis", "usuario", b.id), 1, "os outros ficam");
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM bz_amigos").get().n, 1);
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM bz_convites").get().n, 1);
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM bz_mesas WHERE codigo = 'CCCCC'").get().n, 1);
+});
