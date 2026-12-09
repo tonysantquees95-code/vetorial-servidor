@@ -13,8 +13,8 @@ function mesaDe(jogo) {
 const velha = (e, lances) => { for (const c of lances) { const r = jogar(e, e.vez, e.lances.length, c); assert.ok(r.ok, r.erro); } };
 
 test("mesa: só jogos com modo online, segunda pessoa começa a partida, nome repetido ganha número", () => {
-  assert.ok(novaMesa("truco", "u1", "Ana", 1).erro);
-  assert.deepEqual(Object.keys(JOGOS).sort(), ["damas", "velha", "xadrez"]);
+  assert.ok(novaMesa("ludo", "u1", "Ana", 1).erro);
+  assert.ok(["velha", "damas", "xadrez", "domino", "memoria", "viracor", "truco", "jong", "sudoku", "numeros", "caca", "paciencia", "forca"].every((j) => JOGOS[j]));
   const { estado: e } = novaMesa("velha", "u1", "  <b>Ana</b>\u0000 ", 1);
   assert.equal(e.jogadores[0].nome, "bAna/b");
   assert.equal(e.comecou, false);
@@ -65,8 +65,8 @@ test("damas e xadrez: só a forma do lance é conferida; resultado vale quando o
 
 test("desistir, sair, sumir: vitória só depois de 90 s sem sinal do outro", () => {
   const e = mesaDe("xadrez");
-  assert.ok(sumiu(e, 0, 1000, 1000 + SUMIU_MS - 1).erro);
-  assert.ok(sumiu(e, 0, 1000, 1000 + SUMIU_MS).ok);
+  assert.ok(sumiu(e, 0, [1000, 1000], 1000 + SUMIU_MS - 1).erro);
+  assert.ok(sumiu(e, 0, [1000, 1000], 1000 + SUMIU_MS).ok);
   assert.deepEqual(e.fim, { v: 0, motivo: "abandono" });
   const d = mesaDe("damas");
   assert.ok(desistir(d, 1).ok);
@@ -207,7 +207,7 @@ test("convite: só para amigo, recusar apaga, e o jogo precisa ter modo online",
   await chamar(env, "ana", "PUT", "/brazzuca/online/perfil", { apelido: "Ana" });
   await chamar(env, "beto", "PUT", "/brazzuca/online/perfil", { apelido: "Beto" });
   assert.equal((await chamar(env, "ana", "POST", "/brazzuca/online/mesa/criar", { jogo: "damas", convidar: "Beto" })).status, 400, "não são amigos");
-  assert.equal((await chamar(env, "ana", "POST", "/brazzuca/online/mesa/criar", { jogo: "truco" })).status, 400);
+  assert.equal((await chamar(env, "ana", "POST", "/brazzuca/online/mesa/criar", { jogo: "ludo" })).status, 400);
   await doisAmigos(env);
   const ok = await chamar(env, "ana", "POST", "/brazzuca/online/mesa/criar", { jogo: "damas", convidar: "beto10" });
   assert.equal(ok.status, 200);

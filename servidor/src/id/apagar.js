@@ -11,7 +11,7 @@ export const POR_USUARIO = [
   "voxix_perfis", "voxix_bloqueios", "voxix_uso", "voxix_membros", "voxix_expulsos", "voxix_limpezas", "voxix_jogando", "voxix_jogos",
   "voxix_conquistas", "voxix_apelidos_reservados",
   "pdf_uso", "panfleto_uso", "logo_uso", "cardapio_uso", "caixa_entradas", "links_curtos", "catalogos", "sites_vitrine", "sites_criados", "sites_criados_fotos",
-  "escalas", "escala_acessos", "escala_leituras", "bz_perfis",
+  "escalas", "escala_acessos", "escala_leituras", "bz_perfis", "bz_bloqueios",
 ];
 /** pagamentos fica de propósito (registro financeiro). */
 export const POR_LOJA = [
@@ -77,6 +77,8 @@ export async function apagarConta(env, id, agora = Date.now()) {
   for (const t of POR_USUARIO) await run(`DELETE FROM ${t} WHERE usuario = ?`, id);
   await run("DELETE FROM bz_amigos WHERE de = ? OR para = ?", id, id);
   await run("DELETE FROM bz_convites WHERE de = ? OR para = ?", id, id);
+  await run("DELETE FROM bz_bloqueios WHERE bloqueado = ?", id);
+  await run("DELETE FROM bz_denuncias WHERE de = ? OR contra = ?", id, id);
   await run("DELETE FROM bz_mesas WHERE instr(estado, ?) > 0", `"u":"${id}"`);
   await run("DELETE FROM voxix_bloqueios WHERE bloqueado = ?", id);
   await run("DELETE FROM voxix_limpezas WHERE outro = ?", id);
