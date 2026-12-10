@@ -101,6 +101,8 @@ test("atualização: escolhe a maior versão certa de cada app", () => {
   assert.equal(escolherVersao(lista, "vindex-linux"), null);
   assert.equal(escolherVersao([{ tag_name: "1.107", assets: [{ name: "Vindex.deb" }] }], "vindex-linux").numero, 107);
   assert.equal(escolherVersao([{ tag_name: "1.28", assets: [{ name: "VynxOS.deb" }] }], "vynx-linux").numero, 28);
+  assert.equal(escolherVersao([{ tag_name: "v1.3", assets: [{ name: "vibemusic-hub.deb" }, { name: "vibemusic-hub.AppImage" }] }], "vibemusic-linux").numero, 3);
+  assert.equal(escolherVersao([{ tag_name: "v1.3", assets: [{ name: "vibemusic-hub.deb" }, { name: "vibemusic-hub.AppImage" }] }], "vibemusic-appimage").numero, 3);
   assert.equal(escolherVersao(lista, "windows").numero, 7);
   assert.equal(escolherVersao(lista, "robo").numero, 3);
   assert.equal(escolherVersao(lista, "venus").numero, 12); // 1.N sem filtro de arquivo extra: pega o APK

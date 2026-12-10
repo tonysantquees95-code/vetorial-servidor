@@ -9,6 +9,7 @@ export const REPO_DRIVE = "tonysantquees95-code/vetorial-drive";
 export const REPO_VOXIX = "tonysantquees95-code/voxix";
 export const REPO_VYNTEM = "tonysantquees95-code/Vyntem";
 export const REPO_VYNX = "tonysantquees95-code/vynx";
+export const REPO_VIBEMUSIC = "tonysantquees95-code/vibemusic-hub";
 export const REPO_VSPACE = "tonysantquees95-code/v-space";
 export const REPO_VETOGOSHI = "tonysantquees95-code/vetogoshi";
 export const REPO_AETHERIS = "tonysantquees95-code/aetheris";
@@ -80,6 +81,10 @@ export const PROJETOS = [
   { id: "vynx", nome: "DeepNux", repo: REPO_VYNX, descricao: "Antigo Vynx OS: espaço para desenvolver e testar no computador (Linux e Windows).", apks: [
       { app: "vynx-windows", rotulo: "DeepNux (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VynxSetup\.exe$/i.test(n) },
       { app: "vynx-linux", rotulo: "DeepNux (Linux)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VynxOS\.deb$/i.test(n) },
+    ] },
+  { id: "vibemusic", nome: "VibeMusic Hub", repo: REPO_VIBEMUSIC, descricao: "Todos os seus streamings de música (Deezer, Spotify e outros) num app só para Linux. Instalador .deb (Mint, Ubuntu, Debian) e AppImage (qualquer distro).", apks: [
+      { app: "vibemusic-linux", rotulo: "VibeMusic Hub (Linux .deb)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^vibemusic-hub\.deb$/i.test(n) },
+      { app: "vibemusic-appimage", rotulo: "VibeMusic Hub (AppImage)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^vibemusic-hub\.AppImage$/i.test(n) },
     ] },
   { id: "servidor", nome: "Servidor · Vetorial Tech", repo: REPO_SERVIDOR, descricao: "O servidor único (login, assinaturas, IA, atualização dos apps, Painel Dev) e o site vetorial.tech. Se ele cair, tudo para: fique de olho no build.", apks: [] },
   { id: "desejo", nome: "Desejo de Intimidade", repo: REPO_DESEJO, descricao: "Loja online (site, banco e cobrança) e app de celular da loja. O app baixa pelo próprio site da loja.", apks: [] },

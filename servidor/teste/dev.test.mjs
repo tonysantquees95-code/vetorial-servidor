@@ -71,7 +71,7 @@ test("painel: projetos, fases e progresso (RoyalHub já vem ligado ao repositór
   const env = ENV();
   const a = await admin(env);
   const { d } = await chamar(env, a.token, "/dev/painel");
-  assert.deepEqual(d.projetos.map((p) => p.id), ["venus", "devcenter", "vindex", "vortex", "velox", "drive", "voxix", "vspace", "aetheris", "brazzuca", "vetogoshi", "vyntem", "vexperyon", "vynx", "servidor", "desejo"]);
+  assert.deepEqual(d.projetos.map((p) => p.id), ["venus", "devcenter", "vindex", "vortex", "velox", "drive", "voxix", "vspace", "aetheris", "brazzuca", "vetogoshi", "vyntem", "vexperyon", "vynx", "vibemusic", "servidor", "desejo"]);
   const venus = d.projetos[0];
   assert.ok(venus.fases.length >= 8);
   assert.equal(venus.conectado, false); // sem GITHUB_TOKEN no teste
@@ -262,7 +262,7 @@ test("atalho /venus/web leva à Mayvis AI web (iPhone)", () => {
 test("atalhos do Vlop Clean e projeto Vlop Clean ligado ao repositório", async () => {
   const u = new URL("https://v.test/x");
   assert.equal(ehAtalho("/vindex/windows"), true);
-  for (const c of ["/vindex/linux", "/deepnux", "/deepnux/linux", "/deepnux/windows"]) assert.equal(ehAtalho(c), true, c);
+  for (const c of ["/vindex/linux", "/deepnux", "/deepnux/linux", "/deepnux/windows", "/vibemusic", "/vibemusic/linux", "/vibemusic/appimage"]) assert.equal(ehAtalho(c), true, c);
   assert.equal(responderAtalho(u, "/vindex/android").headers.get("location"), "https://github.com/tonysantquees95-code/Vindex-/releases/latest/download/Vindex.apk");
   assert.match(await responderAtalho(u, "/vindex").text(), /<h1>Vlop Clean<\/h1>[\s\S]*\/vindex\/windows/);
   assert.equal(ehAtalho("/vortex/android") && ehAtalho("/vortex"), true);
