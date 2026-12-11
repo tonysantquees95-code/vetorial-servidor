@@ -3,8 +3,8 @@
 //   GET /icone/vindex.png | /icone/vortex.png | /icone/venus.png | /icone/velox.png | /icone/voxix.png
 import { comPrazo } from "./prazo.js";
 const FONTES = {
-  vindex: "https://raw.githubusercontent.com/tonysantquees95-code/Vindex-/main/app/assets/icon-only.png",
-  vortex: "https://raw.githubusercontent.com/tonysantquees95-code/Vortex/main/app/assets/icon-only.png",
+  vindex: "https://raw.githubusercontent.com/tonysantquees95-code/vlop-clean/main/app/assets/icon-only.png",
+  vortex: "https://raw.githubusercontent.com/tonysantquees95-code/royalhub/main/app/assets/icon-only.png",
   voxix: "https://raw.githubusercontent.com/tonysantquees95-code/voxix/main/app/assets/icon-only.png",
 };
 const TTL_S = 600;
