@@ -13,6 +13,9 @@ on:
     paths: ["servidor/**", "site/**", ".github/workflows/servidor.yml"]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: servidor
   cancel-in-progress: false
@@ -49,7 +52,7 @@ jobs:
         continue-on-error: true
         uses: actions/checkout@v4
         with:
-          repository: tonysantquees95-code/Vindex
+          repository: tonysantquees95-code/vlop-clean
           path: demo-src/vindex
           sparse-checkout: app
       - name: Montar a demonstração do vindex em site/demo/vindex
@@ -66,7 +69,7 @@ jobs:
         continue-on-error: true
         uses: actions/checkout@v4
         with:
-          repository: tonysantquees95-code/vortex
+          repository: tonysantquees95-code/royalhub
           path: demo-src/vortex
           sparse-checkout: app
       - name: Montar a demonstração do vortex em site/demo/vortex
@@ -100,7 +103,7 @@ jobs:
         continue-on-error: true
         uses: actions/checkout@v4
         with:
-          repository: tonysantquees95-code/velox-gaming-search
+          repository: tonysantquees95-code/15-browser
           path: demo-src/velox
           sparse-checkout: app/src/main/assets
       - name: Montar a demonstração do velox em site/demo/velox
@@ -113,7 +116,7 @@ jobs:
         continue-on-error: true
         uses: actions/checkout@v4
         with:
-          repository: tonysantquees95-code/vyntem
+          repository: tonysantquees95-code/vyntenial
           path: demo-src/vyntem
           sparse-checkout: app
       - name: Montar a demonstração do vyntem em site/demo/vyntem
@@ -131,7 +134,7 @@ jobs:
       - name: Buscar o código da Vênus web (leitura)
         uses: actions/checkout@v4
         with:
-          repository: tonysantquees95-code/Venus-core
+          repository: tonysantquees95-code/mayvis-ai
           token: ${{ secrets.VENUS_GITHUB_LEITURA }}
           path: venus-core
           sparse-checkout: venus-apps
@@ -210,7 +213,7 @@ jobs:
         continue-on-error: true
         uses: actions/checkout@v4
         with:
-          repository: tonysantquees95-code/Vindex
+          repository: tonysantquees95-code/vlop-clean
           path: vindex
           sparse-checkout: app
       - name: Montar o PDFácil web em site/pdf
@@ -242,6 +245,10 @@ jobs:
           rm -rf site/brazzuca
           cp -r brazzuca-src/web site/brazzuca
 
+      - name: Testes do servidor (IA, lojistas, canais e estoque)
+        working-directory: .
+        run: node --test servidor/teste/*.test.mjs
+
       - name: Banco D1 (cria na primeira vez)
         run: |
           id=$($WRANGLER d1 list --json | jq -r '.[] | select(.name=="venus") | .uuid' | head -1)
@@ -255,10 +262,6 @@ jobs:
 
       - name: Atualizar as tabelas
         run: $WRANGLER d1 migrations apply venus --remote
-
-      - name: Testes do servidor (IA, lojistas, canais e estoque)
-        working-directory: .
-        run: node --test servidor/teste/*.test.mjs
 
       # Cache vetorial e limite por IP: tentam criar o que falta. Se a chave da Cloudflare não tiver
       # permissão (KV, Vectorize), segue sem o cache: o servidor atual nunca deixa de ser publicado.
@@ -420,22 +423,17 @@ jobs:
           done
 
       # Painel Dev da Vetorial Tech: o convite do primeiro acesso do administrador. Use o segredo DEV_CONVITE do
-      # repositório; sem ele, sai um código derivado (estável), mostrado no resumo desta execução (só quem tem acesso ao repositório vê).
+      # repositório; sem ele, sai um código derivado (estável). O valor NUNCA é impresso (repositório público):
+      # para saber o código, crie o segredo DEV_CONVITE no repositório com o valor que você quiser.
       - name: Convite do Painel Dev
         env:
           DEV_CONVITE: ${{ secrets.DEV_CONVITE }}
         run: |
-          derivado=no
           if [ -z "$DEV_CONVITE" ]; then
+            echo "::warning::Sem o segredo DEV_CONVITE: usando um convite derivado. Crie DEV_CONVITE nos segredos do repositório para fixar o código."
             DEV_CONVITE=$(printf 'venus-dev-convite|%s' "$CLOUDFLARE_API_TOKEN" | sha256sum | cut -c1-16)
-            derivado=sim
           fi
           printf '%s' "$DEV_CONVITE" | $WRANGLER secret put DEV_CONVITE
-          if [ "$derivado" = "sim" ]; then
-            echo "Convite do Painel Dev (repositório privado): $DEV_CONVITE"
-            echo "### Painel Dev: convite do primeiro acesso" >> "$GITHUB_STEP_SUMMARY"
-            echo "Código: \`$DEV_CONVITE\` (só é usado uma vez, para criar a senha do administrador; para trocar, crie o segredo DEV_CONVITE no repositório)." >> "$GITHUB_STEP_SUMMARY"
-          fi
 
       - name: Conferir se está no ar
         run: |
