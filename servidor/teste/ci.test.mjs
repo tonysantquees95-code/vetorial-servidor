@@ -30,6 +30,14 @@ test("OIDC: só aceita repositório permitido, ramo main, destinatário certo, a
   assert.equal(await verificarOidc(await token({}, outro.privateKey), [jwk], AGORA), null); // assinado por outra chave
   assert.equal(await verificarOidc(await token({}, par.privateKey, "desconhecida"), [jwk], AGORA), null);
   assert.equal(await verificarOidc("lixo", [jwk], AGORA), null);
+  // importação do cofre: só disparo manual do dono, no público próprio
+  const { PUBLICO_COFRE } = await import("../src/ci/assinatura.js");
+  const regras = { publico: PUBLICO_COFRE, repos: ["tonysantquees95-code/vetorial-dev-center"], eventos: ["workflow_dispatch"], ator: "tonysantquees95-code" };
+  const bom = { aud: PUBLICO_COFRE, repository: "tonysantquees95-code/vetorial-dev-center", event_name: "workflow_dispatch", actor: "tonysantquees95-code" };
+  assert.equal((await verificarOidc(await token(bom), [jwk], AGORA, regras)).repo, "tonysantquees95-code/vetorial-dev-center");
+  assert.equal(await verificarOidc(await token({ ...bom, actor: "outra-pessoa" }), [jwk], AGORA, regras), null);
+  assert.equal(await verificarOidc(await token({ ...bom, event_name: "push" }), [jwk], AGORA, regras), null);
+  assert.equal(await verificarOidc(await token({ ...bom, aud: PUBLICO }), [jwk], AGORA, regras), null);
 });
 
 test("chave de assinatura: primeira compilação guarda, as seguintes recebem a mesma; um repositório não lê a do outro", async () => {
