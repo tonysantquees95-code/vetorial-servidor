@@ -168,7 +168,7 @@ export async function historico(env, limite = 30) {
 }
 
 // ------------------------------------------------------------------ importação dos segredos do GitHub
-const IGNORAR = new Set(["GITHUB_TOKEN", "CHAVE_COFRE", "VEXPERYON_ACTIONS_TOKEN"]);
+const IGNORAR = new Set(["GITHUB_TOKEN", "CHAVE_COFRE", "VEXPERYON_ACTIONS_TOKEN", "COFRE_CODIGO_IMPORTACAO", "DEV_CONVITE", "JWT_SEGREDO"]);
 const sha = async (t) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 /** Gera um código de uso único (15 min) para o workflow de importação. Só o hash fica guardado. */
@@ -184,13 +184,24 @@ export async function gerarCodigo(env, agora = Date.now()) {
  * Recebe os segredos de um repositório (o workflow manda toJSON(secrets)). O código só vale uma vez.
  * Chaves que já estão no cofre NÃO são sobrescritas (a menos que `sobrescrever` venha true).
  */
-export async function importar(env, codigo, segredos, { sobrescrever = false, origem = "" } = {}, agora = Date.now()) {
+export const MAX_FALHAS_IMPORTACAO = 10;
+export async function importar(env, codigo, segredos, { sobrescrever = false, origem = "", ip = "", autenticado = false } = {}, agora = Date.now()) {
   esquecerChavesGuardadas();
-  const h = await sha(String(codigo ?? ""));
-  const c = await env.DB.prepare("SELECT expira, usado FROM cofre_codigos WHERE hash = ?").bind(h).first();
-  if (!c || c.usado || c.expira < agora) throw new ErroLoja(403, "codigo_invalido", "Código de importação inválido ou vencido. Gere outro no Painel.");
-  // queima o código antes de qualquer coisa: se algo falhar, gera-se outro
-  await env.DB.prepare("UPDATE cofre_codigos SET usado = 1 WHERE hash = ?").bind(h).run();
+  if (!autenticado) {
+    // trava contra chute de código: 10 falhas do mesmo endereço em 15 minutos fecham a porta
+    const marca = String(ip || "?").slice(0, 60);
+    const falhas = await env.DB.prepare("SELECT COUNT(*) AS n FROM cofre_log WHERE acao = 'importar_falha' AND nome = ? AND quando > ?").bind(marca, agora - 15 * 60_000).first();
+    if ((falhas?.n || 0) >= MAX_FALHAS_IMPORTACAO) throw new ErroLoja(429, "importacao_travada", "Muitas tentativas de importação. Espere 15 minutos e gere um código novo no Painel.");
+    const h = await sha(String(codigo ?? ""));
+    const c = await env.DB.prepare("SELECT expira, usado FROM cofre_codigos WHERE hash = ?").bind(h).first();
+    if (!c || c.usado || c.expira < agora) {
+      await registrar(env, "importar_falha", marca, false, agora);
+      throw new ErroLoja(403, "codigo_invalido", "Código de importação inválido ou vencido. Gere outro no Painel.");
+    }
+    // queima o código antes de qualquer coisa: se algo falhar, gera-se outro
+    await env.DB.prepare("UPDATE cofre_codigos SET usado = 1 WHERE hash = ?").bind(h).run();
+    sobrescrever = false; // com código, nunca troca chave existente: sobrescrever só pelo caminho OIDC do dono
+  }
   if (!segredos || typeof segredos !== "object" || Array.isArray(segredos)) throw new ErroLoja(400, "corpo_invalido", "Faltou a lista de segredos.");
   const guardados = [], pulados = [], existentes = [];
   const ja = new Set((await env.DB.prepare("SELECT nome FROM cofre_chaves").all()).results.map((r) => r.nome));
