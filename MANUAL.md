@@ -6,7 +6,7 @@ Servidor único (Cloudflare Worker + banco D1 + R2) e o site vetorial.tech.
 
 ## Onde fica cada coisa
 - `servidor/src/index.js`: porta de entrada. Módulos: `id/` (Vetorial ID), `loja/` (planos, teste grátis, cobrança, webhooks), `dev/` (Painel Dev: avisos, assinaturas, visitas, manual), `feedback/`, `atualizacao.js` (mapa app→repositório→tag), `baixar.js`, `ci/` (entrega a chave de assinatura ao GitHub), `ia/`, `voxix/`, `vortex/`, `drive/`, `vindex/`, `financas/`, `pdf/`, `agenda/`, `meusite/`, `catalogo/`, `panfleto/`, `ferramentas/`, `sitevitrine/`.
-- `servidor/migrations/` (0001 a 0049): mudanças do banco, só para frente. `servidor/wrangler.toml`: liga banco, armazenamento e tarefas de 10 em 10 minutos.
+- `servidor/migrations/` (0001 a 0062): mudanças do banco, só para frente. `servidor/wrangler.toml`: liga banco, armazenamento e tarefas de 10 em 10 minutos.
 - `servidor/teste/`: testes (incl. `seguranca.test.mjs` com ataques simulados). `site/`: o site. `scripts/montar-demo*.mjs`: demos da home. `teste-visual/`: site em 7 tamanhos.
 - `.github/workflows/servidor.yml`: testa e publica o Worker (se um teste falha, nada sobe).
 
@@ -25,6 +25,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-12-11 | Lote 1 da auditoria: constantes/checkouts nos repos novos (mayvis-ai, vlop-clean, royalhub, 15-browser, vyntenial, deepnux; ids internos e nomes de arquivo ficam; link do DeepNux continua no nome antigo p/ o app instalado), CORS por lista de origens em `/dev/*` e `/id/*`, `permissions:` mínimas e testes antes das migrações no `servidor.yml`, convite nunca impresso em log, importação do cofre por OIDC do dono (código antigo com trava de tentativas e sem sobrescrever) | `atualizacao.js`, `dev/github.js`, `icone.js`, `atalhos.js`, `index.js`, `ia/cors.js`, `dev/rotas.js`, `id/rotas.js`, `dev/cofre.js`, `ci/assinatura.js`, `.github/workflows/servidor.yml` |
 | 2026-12-10 | Leitura da foto da Escala mais rápida: foto de até 1800 px; a IA lê primeiro cabeçalho e nomes e depois as linhas em grupos de 4, ao mesmo tempo, com nova tentativa por grupo (grupo perdido vira "?") | `servidor/src/escala/foto.js` (`lerEmEtapas`), `site/escala/foto.js` |
 | 2026-12-09 | Página `/enviar/` para mandar texto, link e arquivos do celular à Caixa de entrada (só o dono; sem instalar nada) | `site/enviar/` |
 | 2026-12-04 | Caixa de entrada do DeepNux (`/entrada`, só o dono): 25 MB por arquivo, 100 MB na fila, vence em 7 dias; migração 0062 | `servidor/src/entrada/`, `src/id/apagar.js` |
