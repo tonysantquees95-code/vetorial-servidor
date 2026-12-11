@@ -1,9 +1,9 @@
 // Atalhos curtos e fáceis de digitar: /venus (página de download), /venus/android, /venus/windows e /paineldev. Também /voxix, /velox, /drive e /paineldev/android|windows.
 export const PAINEL_DEV = "https://tonysantquees95-code.github.io/vetorial-dev-center/";
 
-export const VORTEX_BAIXAR = "https://github.com/tonysantquees95-code/Vortex/releases/latest/download";
+export const VORTEX_BAIXAR = "https://github.com/tonysantquees95-code/royalhub/releases/latest/download";
 
-export const VINDEX_BAIXAR = "https://github.com/tonysantquees95-code/Vindex-/releases/latest/download";
+export const VINDEX_BAIXAR = "https://github.com/tonysantquees95-code/vlop-clean/releases/latest/download";
 
 export function ehAtalho(caminho) {
   return /^\/(venus|vindex|vortex)(\/(android|windows|web))?$|^\/venus\/mac$|^\/paineldev(\/(android|windows))?$|^\/(voxix|velox|vyntem)(\/(android|windows))?$|^\/(drive|vspace|vetogoshi|aetheris)(\/android)?$|^\/vexperyon\/(android|windows)$|^\/brazzuca\/android$|^\/vindex\/linux$|^\/deepnux(\/(windows|linux))?$|^\/vibemusic(\/(linux|appimage))?$/i.test(caminho.toLowerCase());
@@ -21,17 +21,17 @@ const pagina = (origem) => `<!doctype html><html lang="pt-BR"><head><meta charse
 
 const paginaVortex = (origem) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RoyalHub · Vetorial Tech</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#04040a;color:#e8ecf4;font:16px system-ui,sans-serif}main{max-width:420px;padding:24px;text-align:center}h1{margin:0 0 6px;letter-spacing:.3em;text-shadow:0 0 24px #ff2a3d}p{color:#9aa6bd}a{display:block;margin:10px 0;padding:14px;border-radius:12px;background:#ff2a3d;color:#fff;text-decoration:none;font-weight:700}</style>
-<body><main><h1>VORTEX</h1><p>Central de jogos retrô. Baixe o app:</p>
+<body><main><h1>RoyalHub</h1><p>Central de jogos retrô. Baixe o app:</p>
 <a href="${origem}/vortex/android">Baixar para Android</a><a href="${origem}/vortex/windows">Baixar para Windows</a></main></body></html>`;
 
 const paginaVindex = (origem) => pagina(origem).replace("<h1>Mayvis AI</h1><p>Assistente e central da sua loja. Baixe o app:</p>", "<h1>Vlop Clean</h1><p>Otimizador e organizador de arquivos. Baixe o app:</p>").replace(`<a href="${origem}/app/">Android: usar pela web</a>`, `<a href="${origem}/vindex/android">Baixar para Android</a>`).replace(`${origem}/venus/windows`, `${origem}/vindex/windows`).replace("<title>Mayvis AI", "<title>Vlop Clean").replace(/<a href="[^"]*\/venus\/mac">[^<]*<\/a>/, "").replace(/<div class="q">[\s\S]*?<\/div>\n?/g, "").replace(/<a href="[^"]*\/app\/">[^<]*<\/a>/, "").replace('<a class="s"', `<a href="${origem}/vindex/linux">Baixar para Linux (.deb)</a><a class="s"`);
 
-/** Páginas curtas de download dos apps que só têm atalho (Voxix, Vixial, Vetorial Drive). */
+/** Páginas curtas de download dos apps que só têm atalho (Voxix, 15 Browser, Vetorial Drive). */
 const APPS_COM_PAGINA = {
   deepnux: { nome: "DeepNux", frase: "Ambiente de desenvolvimento da Vetorial Tech. Baixe o app:", cor: "#22d3ee", botoes: [["linux", "Baixar para Linux (.deb)"], ["windows", "Baixar para Windows"]] },
   vibemusic: { nome: "VibeMusic Hub", frase: "Seus streamings de música num app só, para Linux. Escolha o formato:", cor: "#a78bfa", botoes: [["linux", "Baixar para Linux (.deb)"], ["appimage", "Baixar AppImage (qualquer Linux)"]] },
   voxix: { nome: "Voxix", frase: "Gaming chat da Vetorial Tech. Em breve: o download ainda não está liberado.", cor: "#ef2b3d", botoes: [] },
-  velox: { nome: "Vixial", frase: "Busca e central gamer. Baixe o app:", cor: "#19e3ff", botoes: [["android", "Baixar para Android"], ["windows", "Baixar para Windows"]] },
+  velox: { nome: "15 Browser", frase: "Busca e central gamer. Baixe o app:", cor: "#19e3ff", botoes: [["android", "Baixar para Android"], ["windows", "Baixar para Windows"]] },
   vyntem: { nome: "Vyntenial", frase: "Finanças com inteligência artificial. Baixe o app:", cor: "#22E3C4", botoes: [["android", "Baixar para Android"], ["windows", "Baixar para Windows"]] },
   vspace: { nome: "V-Space", frase: "O launcher da suíte Vetorial. Sua tela inicial, do seu jeito. Baixe o app:", cor: "#22d3ee", botoes: [["android", "Baixar para Android"]] },
   aetheris: { nome: "Aetheris", frase: "RPG 3D de exploração e captura de criaturas. Em testes. Baixe o app:", cor: "#1f9e94", botoes: [["android", "Baixar para Android"]] },
