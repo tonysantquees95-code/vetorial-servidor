@@ -21,8 +21,11 @@ import * as cofre from "./cofre.js";
 import { listarRodadas, lerArquivo } from "../vexperyon/resultados.js";
 import { situacaoDoTeste, pedirTeste } from "../vexperyon/testar.js";
 import { lerSegredo } from "./cofre.js";
+import { comCors, preflight } from "../ia/cors.js";
+import { verificarOidc, chavesDoGithub, PUBLICO_COFRE } from "../ci/assinatura.js";
 
-const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization,content-type", "access-control-allow-methods": "GET,POST,PUT,DELETE,OPTIONS" };
+// CORS de verdade vem de ia/cors.js (lista de origens), aplicado na porta de entrada de cada rota.
+const CORS = {};
 const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...CORS } });
 export const ehRotaDev = (c) => c === "/dev" || c.startsWith("/dev/");
 
@@ -262,17 +265,38 @@ async function receberTelemetria(env, req, agora) {
 }
 
 export async function tratarDev(req, env, url, caminho) {
-  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+  const origem = req.headers.get("origin");
+  if (req.method === "OPTIONS") return preflight(origem, env, { propria: url.origin, metodos: "GET,POST,PUT,DELETE,OPTIONS" });
+  return comCors(await tratarDevInterno(req, env, url, caminho), origem, env, url.origin);
+}
+
+async function tratarDevInterno(req, env, url, caminho) {
   const agora = Date.now();
   try {
     if (caminho === "/dev/entrar" && req.method === "POST") return json(await entrarAdmin(env, await corpo(req), agora));
     if (caminho === "/dev/primeiro-acesso" && req.method === "POST") return json(await criarAdmin(env, await corpo(req), agora), 201);
     if (caminho === "/dev/telemetria" && req.method === "POST") return json(await receberTelemetria(env, req, agora));
 
-    // importação de segredos pelo workflow do GitHub: autenticada por um código de uso único gerado no Painel
+    // Importação de segredos pelo workflow do GitHub. Caminho novo: token OIDC do próprio Actions
+    // (repo da suíte, ramo main, disparo manual, só o dono) — nenhum código para colar em input público.
+    // Caminho antigo (outros repos ainda usam): código de uso único gerado no Painel, com trava de
+    // tentativas e sem poder sobrescrever chave existente.
     if (caminho === "/dev/cofre/importar" && req.method === "POST") {
-      const d = await corpo(req);
-      return json(await cofre.importar(env, d.codigo, d.segredos, { sobrescrever: d.sobrescrever === true, origem: d.origem }, agora));
+      const d = await corpo(req, 200_000);
+      const ip = req.headers.get("cf-connecting-ip") || "";
+      if (env.LIMITADOR && !(await env.LIMITADOR.limit({ key: `cofre-importar:${ip || "?"}` })).success)
+        throw new ErroId(429, "muitas_tentativas", "Muitas tentativas. Espere um minuto.");
+      const auth = req.headers.get("authorization") || "";
+      let autenticado = false, origemOidc = "";
+      if (auth.startsWith("Bearer ") && !d.codigo) {
+        const repos = [...new Set(PROJETOS.map((p) => p.repo).filter(Boolean))];
+        let quem = null;
+        try { quem = await verificarOidc(auth.slice(7), await chavesDoGithub(), agora / 1000, { publico: PUBLICO_COFRE, repos, eventos: ["workflow_dispatch"], ator: "tonysantquees95-code" }); } catch { quem = null; }
+        if (!quem) throw new ErroId(403, "oidc_invalido", "Identidade do GitHub não aceita para importar segredos.");
+        autenticado = true;
+        origemOidc = quem.repo.split("/")[1] || "";
+      }
+      return json(await cofre.importar(env, d.codigo, d.segredos, { sobrescrever: autenticado && d.sobrescrever === true, origem: origemOidc || d.origem, ip, autenticado }, agora));
     }
     // widget do Pixo: aceita a chave própria dele (só lê este resumo) ou a sessão do administrador
     if (caminho === "/dev/widget" && req.method === "GET") {
