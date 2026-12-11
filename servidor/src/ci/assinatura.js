@@ -19,6 +19,11 @@ export const APELIDOS = {
 };
 export const EMISSOR = "https://token.actions.githubusercontent.com";
 export const PUBLICO = "venus-assinatura";
+// Importação de segredos para o cofre pelo workflow (OIDC, sem código em input público).
+export const PUBLICO_COFRE = "vetorial-cofre-importar";
+// mayvis-ai e deepnux NÃO entram aqui de propósito: hoje não assinam pelo servidor (fora do
+// assinar-apk.sh compartilhado). Habilitar é decisão do Toni, porque a primeira compilação
+// guardaria uma chave nova — diferente da chave que esses apps já usam.
 // Repositório que também roda outras coisas (o laboratório do Vexperyon): a chave só sai para o fluxo que compila o app.
 export const FLUXO_EXIGIDO = { "tonysantquees95-code/vexperyon": "/.github/workflows/app.yml@refs/heads/main" };
 const EVENTOS = ["push", "workflow_dispatch", "schedule"];
@@ -29,7 +34,7 @@ const texto = (s) => new TextDecoder().decode(deB64u(s));
 
 /** Confere um token OIDC do GitHub Actions. `chaves` é a lista de chaves públicas (JWKS) do GitHub. Devolve as informações ou null. */
 export async function verificarOidc(token, chaves, agora = Date.now() / 1000, regras = {}) {
-  const { publico = PUBLICO, repos = REPOS_PERMITIDOS, apelidos = APELIDOS } = regras;
+  const { publico = PUBLICO, repos = REPOS_PERMITIDOS, apelidos = APELIDOS, eventos = EVENTOS, ator = "" } = regras;
   try {
     const [h, p, s] = String(token).split(".");
     if (!h || !p || !s) return null;
@@ -45,7 +50,8 @@ export async function verificarOidc(token, chaves, agora = Date.now() / 1000, re
     // o GitHub não diferencia maiúsculas nos nomes de repositório (o nome pode vir como "Velox-..." ou "velox-..."): vale o nome da lista
     const nomeLower = String(c.repository || "").toLowerCase();
     const permitido = repos.find((r) => r.toLowerCase() === nomeLower) ?? apelidos[nomeLower];
-    if (!permitido || c.ref !== "refs/heads/main" || !EVENTOS.includes(c.event_name)) return null;
+    if (!permitido || c.ref !== "refs/heads/main" || !eventos.includes(c.event_name)) return null;
+    if (ator && c.actor !== ator) return null;
     const fluxo = publico === PUBLICO ? FLUXO_EXIGIDO[permitido] : undefined;
     if (fluxo && String(c.job_workflow_ref || "").toLowerCase() !== (permitido + fluxo).toLowerCase()) return null;
     return { repo: permitido, ref: c.ref, evento: c.event_name };
