@@ -8,7 +8,15 @@ import { comPrazo } from "../prazo.js";
 export const ehRotaCi = (c) => c === "/ci/assinatura";
 export const REPOS_PERMITIDOS = ["tonysantquees95-code/vetorial-dev-center", "tonysantquees95-code/Vindex-", "tonysantquees95-code/Vortex", "tonysantquees95-code/velox-gaming-search", "tonysantquees95-code/Vetorial-Drive", "tonysantquees95-code/voxix", "tonysantquees95-code/Vyntem", "tonysantquees95-code/v-space", "tonysantquees95-code/vetogoshi", "tonysantquees95-code/vexperyon", "tonysantquees95-code/aetheris", "tonysantquees95-code/brazzuca"];
 // O repositório do Vlop Clean hoje se chama "Vlop Clean", mas a chave de assinatura já guardada está sob "Vindex-": o apelido leva a ela (outra chave impediria atualizar por cima do app instalado).
-export const APELIDOS = { "tonysantquees95-code/vindex": "tonysantquees95-code/Vindex-" };
+// Renomeação dos repositórios (2026-12): os nomes novos apontam para a identidade antiga,
+// para a chave de assinatura guardada continuar a mesma após a troca de nome no GitHub.
+export const APELIDOS = {
+  "tonysantquees95-code/vindex": "tonysantquees95-code/Vindex-",
+  "tonysantquees95-code/vlop-clean": "tonysantquees95-code/Vindex-",
+  "tonysantquees95-code/royalhub": "tonysantquees95-code/Vortex",
+  "tonysantquees95-code/15-browser": "tonysantquees95-code/velox-gaming-search",
+  "tonysantquees95-code/vyntenial": "tonysantquees95-code/Vyntem",
+};
 export const EMISSOR = "https://token.actions.githubusercontent.com";
 export const PUBLICO = "venus-assinatura";
 // Repositório que também roda outras coisas (o laboratório do Vexperyon): a chave só sai para o fluxo que compila o app.
@@ -79,3 +87,4 @@ export async function tratarCi(req, env, url, caminho, opcoes = {}) {
   }
   return json({ error: "método não permitido" }, 405);
 }
+
