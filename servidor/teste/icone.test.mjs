@@ -16,7 +16,7 @@ test("pega a imagem do repositório do app", async () => {
     const r = await tratarIcone(new Request(url("/icone/vortex.png")), url("/icone/vortex.png"), "/icone/vortex.png");
     assert.equal(r.status, 200);
     assert.equal(r.headers.get("content-type"), "image/png");
-    assert.match(pedido, /Vortex\/main\/app\/assets\/icon-only\.png$/);
+    assert.match(pedido, /royalhub\/main\/app\/assets\/icon-only\.png$/);
   } finally { globalThis.fetch = antes; }
 });
 test("se o GitHub falha, cai no arquivo do site", async () => {
