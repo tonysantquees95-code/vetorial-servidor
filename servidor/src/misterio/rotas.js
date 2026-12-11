@@ -2,6 +2,7 @@
  * Mistério no Boteco (Brazzuca), jogo de detetive para 3 a 6 pessoas, cada uma no seu celular.
  *
  *   POST /misterio/criar               {nome}                      → {codigo, token, ...visão}
+ *   POST /misterio/criar               {nome, adversarios:["facil","medio","dificil"]}  → sala solo já começada (2 ou 3 do computador)
  *   POST /misterio/entrar              {codigo, nome}              → {codigo, token, ...visão}
  *   GET  /misterio/sala/<COD>?v=<n>    (Authorization: Bearer <token da sala>) → visão, ou {mudou:false} se nada mudou
  *   POST /misterio/sala/<COD>/<acao>   iniciar | mover | palpitar | acusar | passar | sair
@@ -10,7 +11,7 @@
  * A sala fica numa linha da tabela misterio_salas; cada jogada usa a coluna `versao` para duas pessoas
  * jogando ao mesmo tempo não pisarem uma na outra.
  */
-import { novaSala, entrar, iniciar, mover, palpitar, acusar, passar, sair, visao } from "./jogo.js";
+import { novaSala, novaSalaSolo, jogarBots, entrar, iniciar, mover, palpitar, acusar, passar, sair, visao } from "./jogo.js";
 
 const CABECALHOS = {
   "content-type": "application/json; charset=utf-8",
@@ -99,7 +100,7 @@ export async function tratarMisterio(req, env, url, caminho) {
     const token = novoToken();
     for (let t = 0; t < 6; t++) {
       const codigo = aleatorio(5, ALFABETO);
-      const n = novaSala(codigo, c.nome, token);
+      const n = Array.isArray(c.adversarios) ? novaSalaSolo(codigo, c.nome, token, c.adversarios, rndSeguro) : novaSala(codigo, c.nome, token);
       if (n.erro) return json({ error: n.erro }, 400);
       const r = await env.DB.prepare("INSERT OR IGNORE INTO misterio_salas (codigo, estado, versao, atualizado) VALUES (?, ?, 1, ?)")
         .bind(codigo, JSON.stringify(n.estado), Date.now()).run();
@@ -138,6 +139,7 @@ export async function tratarMisterio(req, env, url, caminho) {
     if (!(await limitar(req, env, "misterio-jogada"))) return json({ error: "Calma, muitas jogadas seguidas." }, 429);
     const c = await corpoJson(req);
     let fn;
+    const comBots = (f) => (e, q) => { const r = f(e, q); if (!r.erro && !r.vazia) jogarBots(e, rndSeguro); return r; };
     if (acao === "iniciar") fn = (e, q) => iniciar(e, q, rndSeguro);
     else if (acao === "mover") fn = (e, q) => mover(e, q, c.sala);
     else if (acao === "palpitar") fn = (e, q) => palpitar(e, q, c.suspeito, c.objeto, rndSeguro);
@@ -145,6 +147,7 @@ export async function tratarMisterio(req, env, url, caminho) {
     else if (acao === "passar") fn = (e, q) => passar(e, q);
     else if (acao === "sair") fn = (e, q) => { const r = sair(e, q); return r.erro ? r : { ...r, saiu: true }; };
     else return json({ error: "não encontrado" }, 404);
+    fn = comBots(fn);
     const r = await aplicar(env, codigo, token, fn);
     return json(r.corpo, r.status);
   }

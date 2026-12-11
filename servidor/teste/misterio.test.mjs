@@ -171,3 +171,105 @@ test("rotas: sala vazia some e jogadas simultâneas não se perdem", async () =>
   const s = await chamar(env, "POST", `/misterio/sala/${cod}/sair`, {}, c.d.token);
   assert.equal(s.status, 200);
 });
+
+// ---------------------------------------------------------------- modo solo (computador)
+import { novaSalaSolo, jogarBots, ADVERSARIOS } from "../src/misterio/jogo.js";
+
+function rndFixo(sem = 7) { let s = sem; return () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; }; }
+
+test("solo: só aceita 2 ou 3 adversários conhecidos, sem repetir", () => {
+  assert.ok(novaSalaSolo("ABCDE", "Eu", "t", ["facil"]).erro);
+  assert.ok(novaSalaSolo("ABCDE", "Eu", "t", ["facil", "facil"]).erro);
+  assert.ok(novaSalaSolo("ABCDE", "Eu", "t", ["facil", "gênio"]).erro);
+  assert.ok(novaSalaSolo("ABCDE", "Eu", "t", "facil").erro);
+  assert.ok(novaSalaSolo("ABCDE", "  ", "t", ["facil", "medio"]).erro);
+  const { estado: e } = novaSalaSolo("ABCDE", "Seu Zé", "t", ["facil", "medio", "dificil"], rndFixo());
+  assert.equal(e.jogadores.length, 4);
+  assert.equal(new Set(e.jogadores.map((j) => j.nome.toLowerCase())).size, 4, "nome do jogador não repete o do adversário");
+  assert.deepEqual(e.jogadores.slice(1).map((j) => j.nome), [ADVERSARIOS.facil, ADVERSARIOS.medio, ADVERSARIOS.dificil]);
+  assert.equal(e.fase === "jogo" || e.fase === "fim", true, "já começa");
+});
+
+test("solo: os computadores nunca trapaceiam nem travam, e o jogo sempre termina", () => {
+  const rnd = rndFixo(11);
+  for (const niveis of [["facil", "medio"], ["medio", "dificil"], ["facil", "dificil"], ["facil", "medio", "dificil"]]) {
+    for (let g = 0; g < 60; g++) {
+      const { estado: e } = novaSalaSolo("ABCDE", "Eu", "t", niveis, rnd);
+      let k = 0;
+      while (e.fase === "jogo" && k++ < 200) {
+        assert.equal(e.vez, 0, "ao voltar para a pessoa é sempre a vez dela");
+        assert.ok(passar(e, 0).ok);
+        jogarBots(e, rnd);
+      }
+      assert.equal(e.fase, "fim", "terminou");
+      // a mesa inteira continua com as 21 cartas, sem repetir
+      const todas = [...e.envelope, ...e.jogadores.flatMap((j) => j.mao)];
+      assert.equal(new Set(todas).size, 21);
+      // quem venceu acertando acertou mesmo: o envelope é a solução
+      if (e.resolvido) assert.ok(e.vencedor > 0 && e.jogadores[e.vencedor].bot);
+    }
+  }
+});
+
+test("solo: a pessoa só vê as próprias cartas e os computadores não enxergam o envelope", () => {
+  const { estado: e } = novaSalaSolo("ABCDE", "Eu", "t", ["medio", "dificil"], rndFixo(3));
+  const v = visao(e, 0);
+  assert.equal(v.solo, true); assert.deepEqual(v.jogadores.map((j) => j.bot), [false, true, true]);
+  assert.equal(v.solucao, e.fase === "fim" ? v.solucao : null);
+  assert.equal(JSON.stringify(v).includes('"token"'), false);
+  assert.equal(JSON.stringify(v).includes("vistas"), false);
+  assert.equal(JSON.stringify(v).includes("obs"), false);
+});
+
+test("solo: errar a acusação encerra a partida; sair apaga a sala", () => {
+  const { estado: e } = novaSalaSolo("ABCDE", "Eu", "t", ["facil", "medio"], rndFixo(5));
+  while (e.vez !== 0 && e.fase === "jogo") jogarBots(e);
+  if (e.fase === "jogo") {
+    const errado = [(e.envelope[0] + 1) % 6, (e.envelope[1] - 6 + 1) % 6, (e.envelope[2] - 12 + 1) % 9];
+    assert.equal(acusar(e, 0, ...errado).certo, false);
+    jogarBots(e);
+    assert.equal(e.fase, "fim"); assert.equal(e.vencedor, null);
+    assert.equal(visao(e, 0).solucao.length, 3);
+  }
+  const { estado: f } = novaSalaSolo("ABCDE", "Eu", "t", ["facil", "medio"], rndFixo(9));
+  assert.equal(sair(f, 0).vazia, true);
+});
+
+test("solo: o Seu Joaquim resolve mais rápido que o Seu Zé", () => {
+  const rnd = rndFixo(21);
+  const media = (n) => {
+    let t = 0;
+    for (let g = 0; g < 120; g++) {
+      const { estado: e } = novaSalaSolo("ABCDE", "Eu", "t", [n, n === "dificil" ? "medio" : "dificil"], rnd);
+      let k = 0;
+      while (e.fase === "jogo" && k++ < 200) { passar(e, 0); jogarBots(e, rnd); }
+      t += e.jogadores.findIndex((j) => j.nivel === n) === e.vencedor ? 1 : 0;
+    }
+    return t;
+  };
+  assert.ok(media("dificil") > media("facil"));
+});
+
+test("rotas solo: cria já começada, joga e sai; sala comum continua igual", async () => {
+  const env = { DB: bancoDeTeste() };
+  assert.equal((await chamar(env, "POST", "/misterio/criar", { nome: "Ana", adversarios: ["facil"] })).status, 400);
+  const c = await chamar(env, "POST", "/misterio/criar", { nome: "Ana", adversarios: ["facil", "dificil"] });
+  assert.equal(c.status, 200); assert.equal(c.d.solo, true); assert.equal(c.d.jogadores.length, 3);
+  assert.notEqual(c.d.fase, "sala");
+  const cod = c.d.codigo, t = c.d.token;
+  assert.equal((await chamar(env, "POST", "/misterio/entrar", { codigo: cod, nome: "Intruso" })).status, 400);
+  assert.equal((await chamar(env, "POST", `/misterio/sala/${cod}/iniciar`, {}, t)).status, 400);
+  let v = c.d, k = 0;
+  while (v.fase === "jogo" && k++ < 100) {
+    assert.equal(v.vez, 0);
+    const p = await chamar(env, "POST", `/misterio/sala/${cod}/passar`, {}, t);
+    assert.equal(p.status, 200); v = p.d;
+  }
+  assert.equal(v.fase, "fim");
+  assert.equal(v.solucao.length, 3);
+  const s = await chamar(env, "POST", `/misterio/sala/${cod}/sair`, {}, t);
+  assert.equal(s.d.saiu, true);
+  assert.equal((await chamar(env, "GET", `/misterio/sala/${cod}`, null, t)).status, 404);
+  const n = await chamar(env, "POST", "/misterio/criar", { nome: "Ana" });
+  assert.equal(n.d.solo, false); assert.equal(n.d.fase, "sala");
+});

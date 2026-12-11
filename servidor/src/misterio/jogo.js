@@ -116,6 +116,14 @@ export function palpitar(e, quem, suspeito, objeto, rnd = Math.random) {
   registrar(e, `${j.nome} palpitou: ${SUSPEITOS[suspeito]}, com ${OBJETOS[objeto]}, em ${SALAS[sala]}.`);
   const pedidas = [carta.suspeito(suspeito), carta.objeto(objeto), carta.sala(sala)];
   const n = e.jogadores.length;
+  const nao = [];
+  const anotar = (mostrou) => {
+    // Quem estava de olho (os computadores do modo solo) guarda o que viu: quem perguntou, as três cartas, quem mostrou e quem não tinha.
+    if (!e.solo) return;
+    e.obs = e.obs || [];
+    e.obs.push({ q: quem, trio: pedidas, mostrou, nao });
+    if (e.obs.length > 60) e.obs.splice(0, e.obs.length - 60);
+  };
   for (let k = 1; k < n; k++) {
     const i = (quem + k) % n, outro = e.jogadores[i];
     const tem = outro.mao.filter((c) => pedidas.includes(c));
@@ -123,11 +131,15 @@ export function palpitar(e, quem, suspeito, objeto, rnd = Math.random) {
       const c = tem[Math.floor(rnd() * tem.length)];
       registrar(e, `${outro.nome} mostrou uma carta para ${j.nome}.`);
       registrar(e, `${outro.nome} mostrou a você: ${nomeDaCarta(c)}.`, { para: quem, carta: c });
+      if (j.bot && (j.nivel !== "facil" || rnd() < 0.6)) (j.vistas = j.vistas || []).push({ c, de: i });
+      anotar(i);
       return { ok: true, mostrou: i, carta: c };
     }
+    nao.push(i);
     registrar(e, `${outro.nome} não tinha nenhuma das três.`);
   }
   registrar(e, "Ninguém tinha nenhuma das três cartas!");
+  anotar(null);
   return { ok: true, mostrou: null };
 }
 
@@ -152,6 +164,96 @@ export function acusar(e, quem, suspeito, objeto, sala) {
   return { ok: true, certo: false };
 }
 
+// ---------------------------------------------------------------- modo solo: o computador joga
+// Os três adversários do Brazzuca. O nível muda o quanto cada um lembra e deduz; nenhum enxerga o envelope nem a mão dos outros.
+export const ADVERSARIOS = { facil: "Seu Zé", medio: "Dona Rosa", dificil: "Seu Joaquim" };
+const INI = [0, SUSPEITOS.length, SUSPEITOS.length + OBJETOS.length];
+const QTD = [SUSPEITOS.length, OBJETOS.length, SALAS.length];
+
+// carta -> quem tem (índice), só do que o bot realmente sabe
+function saber(e, bi) {
+  const b = e.jogadores[bi];
+  const dono = new Map();
+  b.mao.forEach((c) => dono.set(c, bi));
+  (b.vistas || []).forEach((v) => { if (!dono.has(v.c)) dono.set(v.c, v.de); });
+  if (b.nivel === "dificil") {
+    const obs = e.obs || [];
+    const nao = e.jogadores.map(() => new Set());
+    obs.forEach((o) => o.nao.forEach((p) => o.trio.forEach((c) => nao[p].add(c))));
+    for (let mudou = true, g = 0; mudou && g < 12; g++) {
+      mudou = false;
+      for (const o of obs) {
+        if (o.mostrou === null || o.q === bi) continue;
+        const p = o.mostrou;
+        if (o.trio.some((c) => dono.get(c) === p)) continue;
+        const cand = o.trio.filter((c) => !dono.has(c) && !nao[p].has(c));
+        if (cand.length === 1) { dono.set(cand[0], p); mudou = true; }
+      }
+    }
+  }
+  return dono;
+}
+const incognitas = (dono, t) => Array.from({ length: QTD[t] }, (_, i) => INI[t] + i).filter((c) => !dono.has(c));
+
+function turnoDoBot(e, rnd) {
+  const bi = e.vez, b = e.jogadores[bi];
+  const sorteia = (l) => l[Math.floor(rnd() * l.length)];
+  const listas = () => { const d = saber(e, bi); return [incognitas(d, 0), incognitas(d, 1), incognitas(d, 2)]; };
+  const acusa = (l) => acusar(e, bi, sorteia(l[0]) - INI[0], sorteia(l[1]) - INI[1], sorteia(l[2]) - INI[2]);
+  let l = listas();
+  const certo = (x) => x.every((q) => q.length === 1);
+  const chute = (x) => b.nivel === "facil" && x[0].length * x[1].length * x[2].length <= 2 && rnd() < 0.5;
+  if (certo(l) || chute(l)) { acusa(l); return; }
+  // andar: quem pensa vai a uma sala ainda sem dono; o distraído vai a qualquer uma
+  const atual = e.pecas[b.peca];
+  let alvo;
+  if (b.nivel === "facil") alvo = Math.floor(rnd() * SALAS.length);
+  else {
+    const livres = l[2].map((c) => c - INI[2]);
+    alvo = atual !== null && atual !== undefined && livres.includes(atual) && rnd() < 0.5 ? atual : sorteia(livres);
+  }
+  if (!e.moveu && (atual === null || atual === undefined || alvo !== atual)) mover(e, bi, alvo);
+  // palpite: o distraído às vezes pergunta por carta que já viu
+  const qualquer = (t) => INI[t] + Math.floor(rnd() * QTD[t]);
+  const susp = b.nivel === "facil" && rnd() < 0.4 ? qualquer(0) : sorteia(l[0]);
+  const obj = b.nivel === "facil" && rnd() < 0.4 ? qualquer(1) : sorteia(l[1]);
+  palpitar(e, bi, susp - INI[0], obj - INI[1], rnd);
+  l = listas();
+  if (certo(l)) { acusa(l); return; }
+  passar(e, bi);
+}
+
+export function jogarBots(e, rnd = Math.random) {
+  if (!e.solo) return;
+  for (let k = 0; k < 150 && e.fase === "jogo"; k++) {
+    if (e.jogadores[0].fora) {
+      e.fase = "fim"; e.vencedor = null; e.resolvido = false;
+      registrar(e, "Você saiu da investigação. O mistério ficou sem solução.");
+      return;
+    }
+    if (!e.jogadores[e.vez].bot) return;
+    turnoDoBot(e, rnd);
+  }
+}
+
+// Sala de um jogador só: ele e 2 ou 3 adversários do computador, já começando.
+export function novaSalaSolo(codigo, nome, token, niveis, rnd = Math.random, agora = Date.now()) {
+  const lista = Array.isArray(niveis) ? [...new Set(niveis)].filter((n) => ADVERSARIOS[n]) : [];
+  if (lista.length < 2 || lista.length > 3) return { erro: "Escolha 2 ou 3 adversários." };
+  const r = novaSala(codigo, nome, token, agora);
+  if (r.erro) return r;
+  const e = r.estado;
+  e.solo = true;
+  lista.forEach((n, i) => {
+    let nm = ADVERSARIOS[n];
+    if (e.jogadores[0].nome.toLowerCase() === nm.toLowerCase()) e.jogadores[0].nome = `${e.jogadores[0].nome.slice(0, 13)} 2`;
+    e.jogadores.push({ nome: nm, token: null, peca: i + 1, mao: [], fora: false, bot: true, nivel: n, vistas: [] });
+  });
+  iniciar(e, 0, rnd);
+  jogarBots(e, rnd);
+  return { estado: e };
+}
+
 export function passar(e, quem) {
   const erro = daVez(e, quem); if (erro) return { erro };
   proximaVez(e);
@@ -165,6 +267,7 @@ export function sair(e, quem) {
     return { ok: true, vazia: e.jogadores.length === 0 };
   }
   const j = e.jogadores[quem];
+  if (e.solo) { e.fase = "fim"; e.vencedor = null; return { ok: true, vazia: true }; }
   if (!j || j.fora) return { ok: true };
   j.fora = true; j.saiu = true;
   registrar(e, `${j.nome} saiu da partida.`);
@@ -182,8 +285,8 @@ export function sair(e, quem) {
 export function visao(e, quem) {
   const eu = e.jogadores[quem];
   return {
-    codigo: e.codigo, versao: e.versao, fase: e.fase, eu: quem, anfitriao: 0,
-    jogadores: e.jogadores.map((j, i) => ({ i, nome: j.nome, peca: j.peca, fora: j.fora, saiu: !!j.saiu, cartas: j.mao.length, sala: e.pecas[j.peca] })),
+    codigo: e.codigo, versao: e.versao, fase: e.fase, eu: quem, anfitriao: 0, solo: !!e.solo,
+    jogadores: e.jogadores.map((j, i) => ({ i, nome: j.nome, peca: j.peca, fora: j.fora, saiu: !!j.saiu, cartas: j.mao.length, sala: e.pecas[j.peca], bot: !!j.bot })),
     pecas: e.pecas.slice(), vez: e.vez, moveu: e.moveu, palpitou: e.palpitou,
     minhaMao: eu.mao.slice(),
     log: e.log.filter((l) => l.para === undefined || l.para === quem).map((l) => ({ n: l.n, t: l.t, ...(l.para === quem ? { carta: l.carta } : {}) })),
