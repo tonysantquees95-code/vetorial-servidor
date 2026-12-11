@@ -25,6 +25,7 @@ Uma linha por mudança que valha lembrar (a mais nova em cima). O Painel Dev tam
 
 | Data | O que mudou | Onde |
 | --- | --- | --- |
+| 2026-12-10 | Leitura da foto da Escala mais rápida: foto de até 1800 px; a IA lê primeiro cabeçalho e nomes e depois as linhas em grupos de 4, ao mesmo tempo, com nova tentativa por grupo (grupo perdido vira "?") | `servidor/src/escala/foto.js` (`lerEmEtapas`), `site/escala/foto.js` |
 | 2026-12-09 | Página `/enviar/` para mandar texto, link e arquivos do celular à Caixa de entrada (só o dono; sem instalar nada) | `site/enviar/` |
 | 2026-12-04 | Caixa de entrada do DeepNux (`/entrada`, só o dono): 25 MB por arquivo, 100 MB na fila, vence em 7 dias; migração 0062 | `servidor/src/entrada/`, `src/id/apagar.js` |
 | 2026-12-09 | VibeMusic Hub cadastrado (projeto no Painel Dev, atalhos /vibemusic, /vibemusic/linux e /vibemusic/appimage; lê as versões do repositório vibemusic-hub, tags v1.N com vibemusic-hub.deb e vibemusic-hub.AppImage) | `dev/github.js`, `atualizacao.js`, `atalhos.js`, `feedback/dados.js` |

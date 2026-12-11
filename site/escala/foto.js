@@ -10,7 +10,7 @@ function vFoto(){
  return`<div class="card"><h2>Ler foto ou PDF da escala</h2>
  <p class="mut">Tire a foto de frente, sem sombra, com o período e todos os dias aparecendo. A imagem, com os nomes da equipe, é enviada ao Google Gemini para ser lida e não fica guardada aqui. São 5 leituras por dia<span id="restam">${textoRestam()}</span>.</p>
  <div class="row"><label>Foto ou PDF<input type="file" id="arq-foto" accept="image/*,application/pdf" ${lendo?'disabled':''}></label></div>
- ${lendo?'<p role="status"><b>Lendo a escala…</b> <span id="tempo-lendo"></span><br><span class="mut">Pode levar até um minuto. Não feche a página.</span></p>':''}${erroFoto?`<p class="bad" role="alert">${esc(erroFoto)}</p>`:''}
+ ${lendo?'<p role="status"><b>Lendo a escala…</b> <span id="tempo-lendo"></span><br><span class="mut">Costuma levar de 15 a 30 segundos. Não feche a página.</span></p>':''}${erroFoto?`<p class="bad" role="alert">${esc(erroFoto)}</p>`:''}
  ${fotoURL?`<div class="scroll"><img class="ph" src="${fotoURL}" alt="Escala enviada"></div>`:''}${lido?vRevisao():''}</div>`;
 }
 function vRevisao(){
@@ -24,15 +24,15 @@ function vRevisao(){
  <div class="row"><button class="pri" data-foto="conferi">Conferi, continuar</button></div>`;
 }
 
-/* foto grande vira JPEG de até 2400 px (a tabela precisa continuar legível); PDF vai como está */
+/* foto grande vira JPEG de até 1800 px (a tabela continua legível e sobe bem mais rápido); PDF vai como está */
 async function prepararArquivo(f){
  const base64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
  if(f.type==='application/pdf'){if(f.size>2.8e6)throw new Error('PDF grande demais (máximo 2,8 MB).');return{mime:f.type,dados:(await base64(f)).split(',')[1]}}
  let img;try{img=await createImageBitmap(f)}catch(e){throw new Error('Não consegui abrir essa imagem.')}
- const k=Math.min(1,2400/Math.max(img.width,img.height)),cv=document.createElement('canvas');
+ const k=Math.min(1,1800/Math.max(img.width,img.height)),cv=document.createElement('canvas');
  cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);
  const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(img,0,0,cv.width,cv.height);
- let q=.88,url=cv.toDataURL('image/jpeg',q);while(url.length>3.9e6&&q>.5)url=cv.toDataURL('image/jpeg',q-=.1);
+ let q=.82,url=cv.toDataURL('image/jpeg',q);while(url.length>2.2e6&&q>.5)url=cv.toDataURL('image/jpeg',q-=.1);
  return{mime:'image/jpeg',dados:url.split(',')[1],url};
 }
 async function lerEscala(f){
