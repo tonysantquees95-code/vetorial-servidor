@@ -96,7 +96,7 @@ test("repositório de projeto: aceita dono/repo e URL, recusa lixo", async () =>
   assert.equal(ok.d.valor, "tonysantquees95-code/Vortex");
   assert.equal((await chamar(env, a.token, "/dev/config", "PUT", { chave: "repo:vortex", valor: "../../etc" })).status, 400);
   assert.equal((await chamar(env, a.token, "/dev/config", "PUT", { chave: "repo:venus", valor: "x/y" })).status, 400);
-  assert.equal((await chamar(env, a.token, "/dev/painel")).d.projetos[3].repo, "tonysantquees95-code/Vortex");
+  assert.equal((await chamar(env, a.token, "/dev/painel")).d.projetos[3].repo, "tonysantquees95-code/royalhub"); // repo renomeado: o padrão novo manda no painel
 });
 
 test("tráfego: normaliza rotas, ignora /dev e /saude e calcula o resumo", async () => {
