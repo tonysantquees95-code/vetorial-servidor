@@ -149,8 +149,12 @@ test("rotas HTTP: login, aviso 409 com opções, tela de login e CORS", async ()
   const pg = await tratarId(new Request("https://v.test/id"), env, new URL("https://v.test/id"), "/id");
   assert.match(await pg.text(), /Vetorial ID/);
   assert.match(pg.headers.get("content-security-policy"), /default-src 'none'/);
-  const op = await tratarId(new Request("https://v.test/id/entrar", { method: "OPTIONS" }), env, new URL("https://v.test/id/entrar"), "/id/entrar");
+  const op = await tratarId(new Request("https://v.test/id/entrar", { method: "OPTIONS", headers: { origin: "capacitor://localhost", "access-control-request-method": "POST" } }), env, new URL("https://v.test/id/entrar"), "/id/entrar");
   assert.equal(op.status, 204);
+  assert.equal(op.headers.get("access-control-allow-origin"), "capacitor://localhost");
+  assert.match(op.headers.get("access-control-allow-headers"), /authorization/);
+  const opNegado = await tratarId(new Request("https://v.test/id/entrar", { method: "OPTIONS", headers: { origin: "https://malvado.com" } }), env, new URL("https://v.test/id/entrar"), "/id/entrar");
+  assert.equal(opNegado.status, 403);
   await limpezaDeSessoes(env, T0);
 });
 

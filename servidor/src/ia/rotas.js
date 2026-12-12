@@ -224,7 +224,9 @@ export async function tratarIA(request, env, ctx) {
   {
     const origem = request.headers.get("origin");
     try {
-      return comCors(await rotear(request, env, ctx, origem), origem, env);
+      const resposta = await rotear(request, env, ctx, origem);
+      // preflight já vem com os cabeçalhos CORS completos; comCors os apagaria
+      return request.method === "OPTIONS" ? resposta : comCors(resposta, origem, env);
     } catch (e) {
       if (e instanceof ErroHttp) return comCors(json({ erro: { codigo: e.codigo, mensagem: e.message } }, e.status), origem, env);
       console.error("erro interno", e?.name);
