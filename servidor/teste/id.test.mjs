@@ -38,6 +38,28 @@ test("JWT adulterado ou vencido é recusado; o mesmo token vale como token da lo
   assert.ok(loja.id);
 });
 
+test("Vetorial One entra com app one, sem limite de aparelhos nem teste da Mayvis", async () => {
+  const env = ENV();
+  await cadastrar(env, {
+    email: "toni@exemplo.com", senha: "senha-forte-1", nome: "Toni",
+    dispositivo: disp(10, "web"), app: "one",
+  }, T0);
+  const loginOne = (n) => entrar(env, {
+    email: "toni@exemplo.com", senha: "senha-forte-1",
+    dispositivo: disp(n, "web"), app: "one",
+  }, T0 + n);
+  // 4 aparelhos web ao mesmo tempo: sem limite_dispositivos nem limite_simultaneo
+  for (const n of [11, 12, 13, 14]) {
+    const r = await loginOne(n);
+    assert.equal(r.app, "one");
+    assert.ok(r.token);
+    const ctx = await validarSessao(env, req(r.token), { agora: T0 + n });
+    assert.equal(ctx.app, "one");
+  }
+  const loja = await env.DB.prepare("SELECT trial_fim, teste_pendente FROM lojas").first();
+  assert.equal(loja.teste_pendente, 1); // entrar no One não gasta o teste da Mayvis
+});
+
 test("senha errada: erro genérico e limite de tentativas", async () => {
   const env = ENV();
   await conta(env);
