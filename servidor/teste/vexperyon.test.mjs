@@ -109,3 +109,10 @@ test("vexperyon: os apps próprios aparecem na atualização, no Painel Dev e no
   assert.equal(ehAtalho("/vexperyon"), false, "o endereço do painel não vira atalho");
   assert.ok(REPOS_PERMITIDOS.includes("tonysantquees95-code/vexperyon"));
 });
+
+test("vexperyon: aceita app começando com dígito (15-browser)", async () => {
+  const env = { DB: bancoDeTeste() };
+  assert.equal(await enviar(env, "rodada=1&app=15-browser&arquivo=01.png", new Uint8Array([137, 80, 1])), 201);
+  assert.equal(await enviar(env, "rodada=1&app=15-browser&fim=success"), 200);
+  assert.equal(await enviar(env, "rodada=2&app=-browser&arquivo=01.png"), 400);
+});

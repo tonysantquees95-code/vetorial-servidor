@@ -12,7 +12,7 @@ export const MAX_ARQUIVO = 1_800_000; // uma linha do D1 vai até 2 MB
 export const MAX_ARQUIVOS = 80;
 export const RODADAS_GUARDADAS = 3; // por app
 const NOME = /^(\d{2}\.(png|txt)|resultado\.json|quedas\.txt|versao\.txt)$/;
-const APP = /^[a-z][a-z0-9-]{1,30}$/;
+const APP = /^[a-z0-9][a-z0-9-]{1,30}$/;
 const TIPOS = { png: "image/png", txt: "text/plain; charset=utf-8", json: "application/json; charset=utf-8" };
 
 export const ehRotaVexperyon = (c) => c === "/vexperyon/envio" || c === "/vexperyon";
