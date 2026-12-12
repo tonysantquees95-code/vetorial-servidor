@@ -6,7 +6,7 @@ import { cifrar, decifrar } from "../loja/cripto.js";
 import { comPrazo } from "../prazo.js";
 
 export const ehRotaCi = (c) => c === "/ci/assinatura";
-export const REPOS_PERMITIDOS = ["tonysantquees95-code/vetorial-dev-center", "tonysantquees95-code/Vindex-", "tonysantquees95-code/Vortex", "tonysantquees95-code/velox-gaming-search", "tonysantquees95-code/Vetorial-Drive", "tonysantquees95-code/voxix", "tonysantquees95-code/Vyntem", "tonysantquees95-code/v-space", "tonysantquees95-code/vetogoshi", "tonysantquees95-code/vexperyon", "tonysantquees95-code/aetheris", "tonysantquees95-code/brazzuca"];
+export const REPOS_PERMITIDOS = ["tonysantquees95-code/vetorial-dev-center", "tonysantquees95-code/Vindex-", "tonysantquees95-code/Vortex", "tonysantquees95-code/velox-gaming-search", "tonysantquees95-code/Vetorial-Drive", "tonysantquees95-code/voxix", "tonysantquees95-code/Vyntem", "tonysantquees95-code/v-space", "tonysantquees95-code/vetogoshi", "tonysantquees95-code/vexperyon", "tonysantquees95-code/aetheris", "tonysantquees95-code/brazzuca", "tonysantquees95-code/Droidnux"];
 // O repositório do Vlop Clean hoje se chama "Vlop Clean", mas a chave de assinatura já guardada está sob "Vindex-": o apelido leva a ela (outra chave impediria atualizar por cima do app instalado).
 // Renomeação dos repositórios (2026-12): os nomes novos apontam para a identidade antiga,
 // para a chave de assinatura guardada continuar a mesma após a troca de nome no GitHub.
