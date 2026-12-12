@@ -8,6 +8,7 @@ import { ErroId, barrarApk, conferirRecuperacao, definirRecuperacao, estadoDaRec
 import { paginaDeLogin, paginaSso } from "./pagina.js";
 import { ehAdmin } from "../dev/admin.js";
 import { comCors, preflight, origensPermitidas } from "../ia/cors.js";
+import { tratarForge, ErroForge } from "../one/forge.js";
 
 // CORS de verdade vem de ia/cors.js (lista de origens), aplicado na porta de entrada de cada rota.
 const CORS = {};
@@ -115,6 +116,12 @@ async function tratarIdInterno(req, env, url, caminho) {
       if (!env.GITHUB_TOKEN) throw new ErroId(503, "sem_github", "O servidor ainda não tem o token do GitHub.");
       return json({ token: String(env.GITHUB_TOKEN) });
     }
+    // Forge do Vetorial One (somente leitura): proxy do GitHub com o token do
+    // servidor; o navegador nunca recebe o token. Ver src/one/forge.js.
+    const forge = await tratarForge(env, {
+      caminho, url, metodo: req.method, ehAdministrador: ehAdmin(env, ctx.usuario.email),
+    });
+    if (forge) return json(forge);
     if (caminho === "/id/eu" && req.method === "GET") return json({ id: ctx.usuario.id, email: ctx.usuario.email, nome: ctx.usuario.nome, loja: ctx.usuario.loja });
     if (caminho === "/id/renovar" && req.method === "POST") return json({ ...(await renovarToken(env, ctx)), licenca: await licenca(env, ctx.usuario, origem, false, undefined, undefined, ctx.dispositivo) });
     if (caminho === "/id/sair" && req.method === "POST") { await encerrarSessao(env, ctx.usuario.id, ctx.sessao, "saiu"); return json({ ok: true }); }
@@ -144,6 +151,7 @@ async function tratarIdInterno(req, env, url, caminho) {
     }
     return json({ error: "não encontrado" }, 404);
   } catch (e) {
+    if (e instanceof ErroForge) return json({ error: e.message, codigo: e.codigo, ...(e.dados || {}) }, e.status);
     if (e instanceof ErroLoja) return json({ error: e.message, codigo: e.codigo, ...(e.dados || {}) }, e.status);
     console.error("id", caminho, e && e.stack ? e.stack : e);
     return json({ error: "erro interno" }, 500);
