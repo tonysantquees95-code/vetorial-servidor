@@ -66,13 +66,13 @@ import { ehRotaDev, tratarDev } from "./dev/rotas.js";
 import { limparTrafego, registrarTrafego, registrarUso } from "./dev/uso.js";
 import { publicarVencidos } from "./loja/publicar.js";
 import { rodarInstagram } from "./dev/instagram.js";
-import { appConhecido, escolherVersao } from "./atualizacao.js";
+import { appConhecido, escolherVersao, linkDeDownload } from "./atualizacao.js";
 import { comPrazo } from "./prazo.js";
 
 export { CaixaVoxix } from "./voxix/caixa.js";
 export { SalaVoxix } from "./voxix/sala.js";
 
-const REPO = "tonysantquees95-code/Venus-core";
+const REPO = "tonysantquees95-code/mayvis-ai";
 const CABECALHOS = { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*" };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: CABECALHOS });
 const texto = (v, max = 200) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
@@ -234,7 +234,7 @@ async function atualizacao(url, env, ctx) {
   if (!melhor) return json({ error: "nenhuma versão publicada" }, 404);
   if (cfg.publico) {
     // repositório público: o link do arquivo não expira e não precisa de token
-    const link = melhor.apk.browser_download_url;
+    const link = linkDeDownload(cfg, melhor.apk.browser_download_url);
     if (url.searchParams.get("baixar") === "1") return Response.redirect(link, 302);
     const dig = String(melhor.apk.digest || "");
     return json({ numero: melhor.numero, tag: melhor.r.tag_name, notas: notas(melhor.r.body), tamanho: melhor.apk.size || 0, sha256: dig.toLowerCase().startsWith("sha256:") ? dig.slice(7).toLowerCase() : "", url: link });

@@ -1,14 +1,14 @@
 // Dados dos repositórios para o Painel Dev: métricas de código, estado dos builds e APKs publicados.
 // Usa o GITHUB_TOKEN (só leitura) do Worker. Tudo guardado em cache por alguns minutos.
 import { comPrazo } from "../prazo.js";
-export const REPO_VENUS = "tonysantquees95-code/Venus-core";
-export const REPO_VINDEX = "tonysantquees95-code/Vindex-";
-export const REPO_VORTEX = "tonysantquees95-code/Vortex";
-export const REPO_VELOX = "tonysantquees95-code/velox-gaming-search";
+export const REPO_VENUS = "tonysantquees95-code/mayvis-ai";
+export const REPO_VINDEX = "tonysantquees95-code/vlop-clean";
+export const REPO_VORTEX = "tonysantquees95-code/royalhub";
+export const REPO_VELOX = "tonysantquees95-code/15-browser";
 export const REPO_DRIVE = "tonysantquees95-code/vetorial-drive";
 export const REPO_VOXIX = "tonysantquees95-code/voxix";
-export const REPO_VYNTEM = "tonysantquees95-code/Vyntem";
-export const REPO_VYNX = "tonysantquees95-code/vynx";
+export const REPO_VYNTEM = "tonysantquees95-code/vyntenial";
+export const REPO_VYNX = "tonysantquees95-code/deepnux";
 export const REPO_VIBEMUSIC = "tonysantquees95-code/vibemusic-hub";
 export const REPO_VSPACE = "tonysantquees95-code/v-space";
 export const REPO_VETOGOSHI = "tonysantquees95-code/vetogoshi";
@@ -47,9 +47,9 @@ export const PROJETOS = [
   { id: "vortex", nome: "RoyalHub · Jogos e Voxix", repo: REPO_VORTEX, descricao: "Jogos retrô com Modo Jogo, saves na nuvem e voz da Mayvis AI; o Voxix é o chat dentro dele (Windows e Android).", apks: [
       { app: "vortex-android", rotulo: "RoyalHub (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Vortex\.apk$/i.test(n) },
       { app: "vortex-windows", rotulo: "RoyalHub (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VortexSetup\.exe$/i.test(n) },
-    ] },  { id: "velox", nome: "Vixial", repo: REPO_VELOX, descricao: "Navegador da Vetorial Tech nas edições Gaming e Pro (Android e Windows).", apks: [
-      { app: "velox-android", rotulo: "Vixial (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Velox\.apk$/i.test(n) },
-      { app: "velox-windows", rotulo: "Vixial (Windows)", tag: /^windows-1\.(\d+)$/, arquivo: (n) => /^Velox-Instalador-.*\.exe$/i.test(n) },
+    ] },  { id: "velox", nome: "15 Browser", repo: REPO_VELOX, descricao: "Navegador da Vetorial Tech nas edições Gaming e Pro (Android e Windows).", apks: [
+      { app: "velox-android", rotulo: "15 Browser (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Velox\.apk$/i.test(n) },
+      { app: "velox-windows", rotulo: "15 Browser (Windows)", tag: /^windows-1\.(\d+)$/, arquivo: (n) => /^Velox-Instalador-.*\.exe$/i.test(n) },
     ] },
   { id: "drive", nome: "Vetorial Drive", repo: REPO_DRIVE, descricao: "Nuvem da conta Vetorial ID para documentos e ROMs (2 GB por arquivo): app Android; o RoyalHub usa o mesmo espaço.", apks: [
       { app: "drive-android", rotulo: "Vetorial Drive (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VetorialDrive\.apk$/i.test(n) },
@@ -78,7 +78,7 @@ export const PROJETOS = [
       { app: "vexperyon-android", rotulo: "Vexperyon (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Vexperyon\.apk$/i.test(n) },
       { app: "vexperyon-windows", rotulo: "Vexperyon (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VexperyonSetup\.exe$/i.test(n) },
     ] },
-  { id: "vynx", nome: "DeepNux", repo: REPO_VYNX, descricao: "Antigo Vynx OS: espaço para desenvolver e testar no computador (Linux e Windows).", apks: [
+  { id: "vynx", nome: "DeepNux", repo: REPO_VYNX, descricao: "Espaço para desenvolver e testar no computador (Linux e Windows).", apks: [
       { app: "vynx-windows", rotulo: "DeepNux (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VynxSetup\.exe$/i.test(n) },
       { app: "vynx-linux", rotulo: "DeepNux (Linux)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VynxOS\.deb$/i.test(n) },
     ] },

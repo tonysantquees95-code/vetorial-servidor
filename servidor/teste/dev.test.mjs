@@ -75,8 +75,8 @@ test("painel: projetos, fases e progresso (RoyalHub já vem ligado ao repositór
   const venus = d.projetos[0];
   assert.ok(venus.fases.length >= 8);
   assert.equal(venus.conectado, false); // sem GITHUB_TOKEN no teste
-  assert.equal(d.projetos[2].repo, "tonysantquees95-code/Vindex-");
-  assert.equal(d.projetos[3].repo, "tonysantquees95-code/Vortex");
+  assert.equal(d.projetos[2].repo, "tonysantquees95-code/vlop-clean");
+  assert.equal(d.projetos[3].repo, "tonysantquees95-code/royalhub");
   const nova = await chamar(env, a.token, "/dev/fases", "POST", { projeto: "vindex", titulo: "Telemetria de hardware", progresso: 40 });
   assert.equal(nova.status, 201);
   assert.equal(nova.d.status, "em_andamento");
@@ -263,15 +263,15 @@ test("atalhos do Vlop Clean e projeto Vlop Clean ligado ao repositório", async 
   const u = new URL("https://v.test/x");
   assert.equal(ehAtalho("/vindex/windows"), true);
   for (const c of ["/vindex/linux", "/deepnux", "/deepnux/linux", "/deepnux/windows", "/vibemusic", "/vibemusic/linux", "/vibemusic/appimage"]) assert.equal(ehAtalho(c), true, c);
-  assert.equal(responderAtalho(u, "/vindex/android").headers.get("location"), "https://github.com/tonysantquees95-code/Vindex-/releases/latest/download/Vindex.apk");
+  assert.equal(responderAtalho(u, "/vindex/android").headers.get("location"), "https://github.com/tonysantquees95-code/vlop-clean/releases/latest/download/Vindex.apk");
   assert.match(await responderAtalho(u, "/vindex").text(), /<h1>Vlop Clean<\/h1>[\s\S]*\/vindex\/windows/);
   assert.equal(ehAtalho("/vortex/android") && ehAtalho("/vortex"), true);
   assert.equal(ehAtalho("/vortex/pedidos") || ehAtalho("/vortex/fila"), false);
-  assert.equal(responderAtalho(u, "/vortex/android").headers.get("location"), "https://github.com/tonysantquees95-code/Vortex/releases/latest/download/Vortex.apk");
-  assert.equal(responderAtalho(u, "/vortex/windows").headers.get("location"), "https://github.com/tonysantquees95-code/Vortex/releases/latest/download/VortexSetup.exe");
-  assert.match(await responderAtalho(u, "/vortex").text(), /VORTEX[\s\S]*\/vortex\/windows/);
+  assert.equal(responderAtalho(u, "/vortex/android").headers.get("location"), "https://github.com/tonysantquees95-code/royalhub/releases/latest/download/Vortex.apk");
+  assert.equal(responderAtalho(u, "/vortex/windows").headers.get("location"), "https://github.com/tonysantquees95-code/royalhub/releases/latest/download/VortexSetup.exe");
+  assert.match(await responderAtalho(u, "/vortex").text(), /RoyalHub[\s\S]*\/vortex\/windows/);
   const p = PROJETOS.find((x) => x.id === "vindex");
-  assert.equal(p.repo, "tonysantquees95-code/Vindex-");
+  assert.equal(p.repo, "tonysantquees95-code/vlop-clean");
   const apks = apksDoProjeto(p, [{ tag_name: "1.7", html_url: "u", assets: [{ id: 1, name: "Vindex.apk", size: 1 }, { id: 2, name: "VindexSetup.exe", size: 2 }] }]);
   assert.equal(apks.find((a) => a.app === "vindex-windows").versao.numero, 7);
 });
@@ -373,9 +373,12 @@ test("cofre: importação dos segredos do GitHub com código de uso único", asy
   // o código só vale uma vez
   assert.equal((await chamar(env, null, "/dev/cofre/importar", "POST", { codigo, segredos })).d.codigo, "codigo_invalido");
   assert.equal((await chamar(env, null, "/dev/cofre/importar", "POST", { codigo: "vcx-chutando", segredos })).status, 403);
-  // com sobrescrever, troca
+  // com código, sobrescrever NÃO troca chave existente (só o caminho OIDC do dono sobrescreve)
   const c2 = (await chamar(env, adm.token, "/dev/cofre/codigo", "POST", { senha: SENHA })).d.codigo;
-  assert.deepEqual((await chamar(env, null, "/dev/cofre/importar", "POST", { codigo: c2, segredos: { GROQ_API_KEY: "gsk_DO_GITHUB_9999" }, sobrescrever: true })).d.guardados, ["GROQ_API_KEY"]);
+  const r2 = await chamar(env, null, "/dev/cofre/importar", "POST", { codigo: c2, segredos: { GROQ_API_KEY: "gsk_DO_GITHUB_9999" }, sobrescrever: true });
+  assert.deepEqual(r2.d.guardados, []);
+  assert.deepEqual(r2.d.existentes, ["GROQ_API_KEY"]);
+  assert.equal(await lerSegredo(env, "GROQ_API_KEY"), "gsk_JA_ESTAVA_1234");
   // código vencido
   const c3 = (await chamar(env, adm.token, "/dev/cofre/codigo", "POST", { senha: SENHA })).d.codigo;
   env.DB._db.prepare("UPDATE cofre_codigos SET expira = 1").run();
@@ -483,4 +486,50 @@ test("usuários: administrador aparece como admin; bloquear, desbloquear e exclu
   const pid = (await chamar(env, a.token, "/dev/usuarios")).d.usuarios.find((u) => u.email === "paga@x.com");
   assert.equal(pid.situacao, "pagante");
   assert.equal((await chamar(env, a.token, `/dev/usuarios/${pid.id}`, "DELETE")).d.codigo, "usuario_pagante");
+});
+
+test("CORS do /dev e do /id: só origens da suíte (Painel Dev, site, apps), nunca *", async () => {
+  const env = ENV();
+  const pedir = (caminho, metodo, origem) => {
+    const r = new Request(`https://v.test${caminho}`, { method: metodo, headers: origem ? { origin: origem } : {} });
+    return caminho.startsWith("/dev") ? tratarDev(r, env, new URL(r.url), caminho) : tratarId(r, env, new URL(r.url), caminho);
+  };
+  for (const caminho of ["/dev/eu", "/id/eu"]) {
+    const ok = await pedir(caminho, "OPTIONS", "https://tonysantquees95-code.github.io");
+    assert.equal(ok.status, 204, caminho);
+    assert.equal(ok.headers.get("access-control-allow-origin"), "https://tonysantquees95-code.github.io");
+    const mau = await pedir(caminho, "OPTIONS", "https://site-do-atacante.example");
+    assert.equal(mau.status, 403, caminho);
+    assert.equal(mau.headers.get("access-control-allow-origin"), null);
+    const resp = await pedir(caminho, "GET", "https://site-do-atacante.example");
+    assert.equal(resp.headers.get("access-control-allow-origin"), null, caminho);
+    const app = await pedir(caminho, "OPTIONS", "capacitor://localhost");
+    assert.equal(app.status, 204, caminho);
+  }
+});
+
+test("cofre: chute de código de importação trava depois de 10 falhas", async () => {
+  const env = ENV();
+  const { importar, MAX_FALHAS_IMPORTACAO } = await import("../src/dev/cofre.js");
+  for (let i = 0; i < MAX_FALHAS_IMPORTACAO; i++)
+    await assert.rejects(importar(env, "vcx-chute-" + i, {}, { ip: "203.0.113.9" }), (e) => e.codigo === "codigo_invalido");
+  await assert.rejects(importar(env, "vcx-chute-final", {}, { ip: "203.0.113.9" }), (e) => e.codigo === "importacao_travada" && e.status === 429);
+  // outro endereço não é afetado
+  await assert.rejects(importar(env, "vcx-chute", {}, { ip: "198.51.100.2" }), (e) => e.codigo === "codigo_invalido");
+});
+
+test("atualização: repos novos, ids antigos e link do DeepNux no nome antigo", async () => {
+  const { appConhecido, linkDeDownload } = await import("../src/atualizacao.js");
+  assert.equal(appConhecido("venus").repo, "tonysantquees95-code/mayvis-ai");
+  assert.equal(appConhecido("vindex-android").repo, "tonysantquees95-code/vlop-clean");
+  assert.equal(appConhecido("vortex-android").repo, "tonysantquees95-code/royalhub");
+  assert.equal(appConhecido("velox-android").repo, "tonysantquees95-code/15-browser");
+  assert.equal(appConhecido("vyntem-android").repo, "tonysantquees95-code/vyntenial");
+  const deep = appConhecido("vynx-windows");
+  assert.equal(deep.repo, "tonysantquees95-code/deepnux");
+  assert.equal(
+    linkDeDownload(deep, "https://github.com/tonysantquees95-code/deepnux/releases/download/1.9/VynxSetup.exe"),
+    "https://github.com/tonysantquees95-code/vynx/releases/download/1.9/VynxSetup.exe");
+  assert.equal(linkDeDownload(appConhecido("vortex-windows"), "https://github.com/tonysantquees95-code/royalhub/releases/download/1.9/VortexSetup.exe"),
+    "https://github.com/tonysantquees95-code/royalhub/releases/download/1.9/VortexSetup.exe");
 });

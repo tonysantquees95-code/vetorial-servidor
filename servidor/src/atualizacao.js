@@ -1,14 +1,15 @@
 // Qual é a versão mais nova de cada app, a partir da lista de publicações do GitHub.
-// Mayvis AI (privado, Venus-core): tags 1.N (APK), win-1.N (instalador Windows), mac-1.N (instalador Mac), robo-1.N.
-// Vlop Clean (público, Vindex-): tags 1.N com Vindex.apk e VindexSetup.exe.
+// Mayvis AI (mayvis-ai): tags 1.N (APK), win-1.N (instalador Windows), mac-1.N (instalador Mac), robo-1.N.
+// Vlop Clean (público, vlop-clean): tags 1.N com Vindex.apk e VindexSetup.exe (nomes de arquivo antigos, de propósito).
+// Os ids internos (venus, vindex-android, vortex-*, velox-*, vyntem-*, vynx-*) NÃO mudam: os apps instalados pedem por eles.
 
-export const REPO_DA_VENUS = "tonysantquees95-code/Venus-core";
-export const REPO_DO_VINDEX = "tonysantquees95-code/Vindex-";
-export const REPO_DO_VORTEX = "tonysantquees95-code/Vortex";
+export const REPO_DA_VENUS = "tonysantquees95-code/mayvis-ai";
+export const REPO_DO_VINDEX = "tonysantquees95-code/vlop-clean";
+export const REPO_DO_VORTEX = "tonysantquees95-code/royalhub";
 export const REPO_DO_DRIVE = "tonysantquees95-code/vetorial-drive";
-export const REPO_DO_VELOX = "tonysantquees95-code/velox-gaming-search";
-export const REPO_DO_VYNTEM = "tonysantquees95-code/Vyntem";
-export const REPO_DO_VYNX = "tonysantquees95-code/vynx";
+export const REPO_DO_VELOX = "tonysantquees95-code/15-browser";
+export const REPO_DO_VYNTEM = "tonysantquees95-code/vyntenial";
+export const REPO_DO_VYNX = "tonysantquees95-code/deepnux";
 export const REPO_DO_VOXIX = "tonysantquees95-code/voxix";
 export const REPO_DO_VIBEMUSIC = "tonysantquees95-code/vibemusic-hub";
 export const REPO_DO_VSPACE = "tonysantquees95-code/v-space";
@@ -32,8 +33,8 @@ const APPS = {
   "vyntem-android": { repo: REPO_DO_VYNTEM, tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Vyntem\.apk$/i.test(n), publico: true },
   "vyntem-windows": { repo: REPO_DO_VYNTEM, tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VyntemSetup\.exe$/i.test(n), publico: true },
   "voxix-android": { repo: REPO_DO_VOXIX, tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Voxix\.apk$/i.test(n), publico: true },
-  "vynx-windows": { repo: REPO_DO_VYNX, tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VynxSetup\.exe$/i.test(n), publico: true },
-  "vynx-linux": { repo: REPO_DO_VYNX, tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VynxOS\.deb$/i.test(n), publico: true },
+  "vynx-windows": { repo: REPO_DO_VYNX, repoNoLink: "tonysantquees95-code/vynx", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VynxSetup\.exe$/i.test(n), publico: true },
+  "vynx-linux": { repo: REPO_DO_VYNX, repoNoLink: "tonysantquees95-code/vynx", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VynxOS\.deb$/i.test(n), publico: true },
   "vibemusic-linux": { repo: REPO_DO_VIBEMUSIC, tag: /^v?1\.(\d+)$/, arquivo: (n) => /^vibemusic-hub\.deb$/i.test(n), publico: true },
   "vibemusic-appimage": { repo: REPO_DO_VIBEMUSIC, tag: /^v?1\.(\d+)$/, arquivo: (n) => /^vibemusic-hub\.AppImage$/i.test(n), publico: true },
   "voxix-windows": { repo: REPO_DO_VOXIX, tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VoxixSetup\.exe$/i.test(n), publico: true },
@@ -48,6 +49,13 @@ const APPS = {
   "velox-android": { repo: REPO_DO_VELOX, tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Velox\.apk$/i.test(n), publico: true },
   "velox-windows": { repo: REPO_DO_VELOX, tag: /^windows-1\.(\d+)$/, arquivo: (n) => /^Velox-Instalador-.*\.exe$/i.test(n), publico: true },
 };
+
+/** Link de download como o app instalado aceita: quase todos aceitam o repo novo; o DeepNux antigo
+ *  só aceita a URL do repo antigo (vynx), então para ele o link volta com o nome antigo (o GitHub redireciona). */
+export function linkDeDownload(cfg, link) {
+  if (!cfg?.repoNoLink || !link) return link;
+  return String(link).replace(`github.com/${cfg.repo}/`, `github.com/${cfg.repoNoLink}/`);
+}
 
 export const appConhecido = (app) => Object.prototype.hasOwnProperty.call(APPS, app) ? APPS[app] : null;
 

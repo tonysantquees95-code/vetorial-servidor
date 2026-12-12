@@ -7,8 +7,10 @@ import { canaisDisponiveis } from "./envio.js";
 import { ErroId, barrarApk, conferirRecuperacao, definirRecuperacao, estadoDaRecuperacao, apagarPropriaConta, perguntaSecreta, recuperarPorSegredo, cadastrar, confirmarRecuperacao, existeConta, pedirRecuperacao, salvarTelefone, perfilPublico, salvarPerfil, tokenDeApp, encerrarSessao, entrar, gravarSync, lerSync, listarDispositivos, reativar, removerDispositivo, renovarToken, tokenDoPedido, validarSessao } from "./conta.js";
 import { paginaDeLogin, paginaSso } from "./pagina.js";
 import { ehAdmin } from "../dev/admin.js";
+import { comCors, preflight, origensPermitidas } from "../ia/cors.js";
 
-const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization,content-type", "access-control-allow-methods": "GET,POST,PUT,DELETE,OPTIONS" };
+// CORS de verdade vem de ia/cors.js (lista de origens), aplicado na porta de entrada de cada rota.
+const CORS = {};
 const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...CORS } });
 /** O que a conta sem plano pode sincronizar: os apps gratuitos. */
 const SYNC_GRATIS = new Set(["velox", "velox-tema", "velox-senhas"]);
@@ -44,14 +46,19 @@ async function comLicenca(env, r, origem) {
 }
 
 export async function tratarId(req, env, url, caminho) {
-  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+  const origemReq = req.headers.get("origin");
+  if (req.method === "OPTIONS") return preflight(origemReq, env, { propria: url.origin, metodos: "GET,POST,PUT,DELETE,OPTIONS" });
+  return comCors(await tratarIdInterno(req, env, url, caminho), origemReq, env, url.origin);
+}
+
+async function tratarIdInterno(req, env, url, caminho) {
   const origem = url.origin;
   try {
     if (caminho === "/id/sso" && req.method === "GET") { // entrada sem digitar a senha de novo, se este aparelho já está logado
-      return new Response(paginaSso(String(env.ORIGENS_PERMITIDAS || "").split(",").map((s) => s.trim()).filter(Boolean)), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'", "referrer-policy": "no-referrer", "x-frame-options": "DENY" } });
+      return new Response(paginaSso(origensPermitidas(env)), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'", "referrer-policy": "no-referrer", "x-frame-options": "DENY" } });
     }
     if (caminho === "/id" && req.method === "GET") {
-      const origens = String(env.ORIGENS_PERMITIDAS || "").split(",").map((s) => s.trim()).filter(Boolean);
+      const origens = origensPermitidas(env);
       return new Response(paginaDeLogin(origens), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'", "referrer-policy": "no-referrer", "x-frame-options": "DENY" } });
     }
     if (caminho === "/id/cadastrar" && req.method === "POST") {
