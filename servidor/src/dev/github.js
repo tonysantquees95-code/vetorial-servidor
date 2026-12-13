@@ -1,6 +1,7 @@
 // Dados dos repositórios para o Painel Dev: métricas de código, estado dos builds e APKs publicados.
 // Usa o GITHUB_TOKEN (só leitura) do Worker. Tudo guardado em cache por alguns minutos.
 import { comPrazo } from "../prazo.js";
+import { numeroSemverOuLegado } from "../atualizacao.js";
 export const REPO_VENUS = "tonysantquees95-code/mayvis-ai";
 export const REPO_VINDEX = "tonysantquees95-code/vlop-clean";
 export const REPO_VORTEX = "tonysantquees95-code/royalhub";
@@ -82,9 +83,10 @@ export const PROJETOS = [
       { app: "vynx-windows", rotulo: "DeepNux (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VynxSetup\.exe$/i.test(n) },
       { app: "vynx-linux", rotulo: "DeepNux (Linux)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VynxOS\.deb$/i.test(n) },
     ] },
-  { id: "vibemusic", nome: "VibeMusic Hub", repo: REPO_VIBEMUSIC, descricao: "Todos os seus streamings de música (Deezer, Spotify e outros) num app só para Linux. Instalador .deb (Mint, Ubuntu, Debian) e AppImage (qualquer distro).", apks: [
-      { app: "vibemusic-linux", rotulo: "VibeMusic Hub (Linux .deb)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^vibemusic-hub\.deb$/i.test(n) },
-      { app: "vibemusic-appimage", rotulo: "VibeMusic Hub (AppImage)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^vibemusic-hub\.AppImage$/i.test(n) },
+  { id: "vibemusic", nome: "VibeMusic Hub", repo: REPO_VIBEMUSIC, descricao: "Todos os seus streamings de música (Deezer, Spotify e outros) num app só para Linux. Instalador .deb (Mint, Ubuntu, Debian), AppImage (qualquer distro) e .rpm (Fedora e derivados), quando a versão trouxer. Tags em semver (v0.2.0) e o formato antigo v1.N.", apks: [
+      { app: "vibemusic-linux", rotulo: "VibeMusic Hub (Linux .deb)", tag: /^v?(?:\d+\.\d+\.\d+|1\.\d+)$/, numero: numeroSemverOuLegado, arquivo: (n) => /^vibemusic-hub.*\.deb$/i.test(n) },
+      { app: "vibemusic-appimage", rotulo: "VibeMusic Hub (AppImage)", tag: /^v?(?:\d+\.\d+\.\d+|1\.\d+)$/, numero: numeroSemverOuLegado, arquivo: (n) => /^vibemusic-hub.*\.AppImage$/i.test(n) },
+      { app: "vibemusic-rpm", rotulo: "VibeMusic Hub (Linux .rpm)", tag: /^v?(?:\d+\.\d+\.\d+|1\.\d+)$/, numero: numeroSemverOuLegado, arquivo: (n) => /^vibemusic-hub.*\.rpm$/i.test(n) },
     ] },
   { id: "servidor", nome: "Servidor · Vetorial Tech", repo: REPO_SERVIDOR, descricao: "O servidor único (login, assinaturas, IA, atualização dos apps, Painel Dev) e o site vetorial.tech. Se ele cair, tudo para: fique de olho no build.", apks: [] },
   { id: "desejo", nome: "Desejo de Intimidade", repo: REPO_DESEJO, descricao: "Loja online (site, banco e cobrança) e app de celular da loja. O app baixa pelo próprio site da loja.", apks: [] },
@@ -262,7 +264,8 @@ export function apksDoProjeto(projeto, lista) {
       const m = a.tag.exec(r.tag_name || "");
       if (!m) continue;
       const arq = (r.assets || []).find((x) => a.arquivo(x.name));
-      if (arq && (!melhor || Number(m[1]) > melhor.numero)) melhor = { numero: Number(m[1]), tag: r.tag_name, pagina: r.html_url, tamanho: arq.size || 0, publicado: Date.parse(r.published_at) || 0, arquivoId: arq.id };
+      const numero = a.numero ? a.numero(r.tag_name) : Number(m[1]);
+      if (arq && numero != null && (!melhor || numero > melhor.numero)) melhor = { numero, tag: r.tag_name, pagina: r.html_url, tamanho: arq.size || 0, publicado: Date.parse(r.published_at) || 0, arquivoId: arq.id };
     }
     return { app: a.app, rotulo: a.rotulo, versao: melhor ? { numero: melhor.numero, tag: melhor.tag, pagina: melhor.pagina, tamanho: melhor.tamanho, publicado: melhor.publicado } : null, _id: melhor && melhor.arquivoId };
   });

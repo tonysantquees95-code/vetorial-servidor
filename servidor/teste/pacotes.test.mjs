@@ -101,8 +101,21 @@ test("atualização: escolhe a maior versão certa de cada app", () => {
   assert.equal(escolherVersao(lista, "vindex-linux"), null);
   assert.equal(escolherVersao([{ tag_name: "1.107", assets: [{ name: "Vindex.deb" }] }], "vindex-linux").numero, 107);
   assert.equal(escolherVersao([{ tag_name: "1.28", assets: [{ name: "VynxOS.deb" }] }], "vynx-linux").numero, 28);
-  assert.equal(escolherVersao([{ tag_name: "v1.3", assets: [{ name: "vibemusic-hub.deb" }, { name: "vibemusic-hub.AppImage" }] }], "vibemusic-linux").numero, 3);
-  assert.equal(escolherVersao([{ tag_name: "v1.3", assets: [{ name: "vibemusic-hub.deb" }, { name: "vibemusic-hub.AppImage" }] }], "vibemusic-appimage").numero, 3);
+  // VibeMusic Hub: semver (v0.1.2/v0.2.0) e legado v1.N (= 1.N.0) no mesmo inteiro comparável
+  const vm = [
+    { tag_name: "v0.1.2", assets: [{ name: "vibemusic-hub.deb" }, { name: "vibemusic-hub.AppImage" }] },
+    { tag_name: "v0.2.0", draft: true, assets: [{ name: "vibemusic-hub.deb" }] },
+    { tag_name: "v0.10.0", assets: [{ name: "vibemusic-hub_0.10.0_amd64.deb" }, { name: "vibemusic-hub-0.10.0.x86_64.rpm" }] },
+  ];
+  assert.equal(escolherVersao(vm, "vibemusic-linux").numero, 10000); // 0.10.0 > 0.1.2, rascunho fora
+  assert.equal(escolherVersao(vm, "vibemusic-linux").r.tag_name, "v0.10.0");
+  assert.equal(escolherVersao(vm, "vibemusic-appimage").numero, 1002); // só a 0.1.2 tem AppImage
+  assert.equal(escolherVersao(vm, "vibemusic-rpm").numero, 10000);
+  assert.equal(escolherVersao(vm.slice(0, 1), "vibemusic-rpm"), null); // sem .rpm na versão, sem download
+  const legado = [{ tag_name: "v1.3", assets: [{ name: "vibemusic-hub.deb" }, { name: "vibemusic-hub.AppImage" }] }, ...vm];
+  assert.equal(escolherVersao(legado, "vibemusic-linux").numero, 1003000); // v1.3 = 1.3.0, acima de 0.10.0
+  assert.equal(escolherVersao([{ tag_name: "v2.0.1", assets: [{ name: "vibemusic-hub.deb" }] }, ...legado], "vibemusic-linux").r.tag_name, "v2.0.1");
+  assert.equal(escolherVersao([{ tag_name: "v0.2", assets: [{ name: "vibemusic-hub.deb" }] }], "vibemusic-linux"), null); // v0.N não é formato aceito
   assert.equal(escolherVersao(lista, "windows").numero, 7);
   assert.equal(escolherVersao(lista, "robo").numero, 3);
   assert.equal(escolherVersao(lista, "venus").numero, 12); // 1.N sem filtro de arquivo extra: pega o APK
