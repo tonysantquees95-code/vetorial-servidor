@@ -1,6 +1,6 @@
 // Endereços usados pelo site. O servidor é o mesmo da Mayvis AI.
 window.VENUS = {
-  api: "https://venus-servidor.tonysantquees95.workers.dev",
+  api: location.origin,
   precoMensal: "49,90",
   diasGratis: 7,
 };

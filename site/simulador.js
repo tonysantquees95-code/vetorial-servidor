@@ -12,7 +12,7 @@ function iconeApp(id, p) {
     venus: '<img src="/icone/venus.png" alt="" width="40" height="40">',
     vindex: '<span class="anim anim-vindex"><img src="anim-vindex.webp" alt="" width="40" height="40"></span>',
     vortex: '<span class="anim anim-vortex"><img src="anim-vortex.webp" alt="" width="40" height="40"></span>',
-    velox: '<span class="anim anim-velox" role="img" aria-label="Vixial"></span>',
+    velox: '<span class="anim anim-velox" role="img" aria-label="15 Browser"></span>',
     vyntem: '<img class="icone-img" src="icone-vyntem.webp" alt="" width="40" height="40">',
     voxix: '<span class="anim anim-voxix" role="img" aria-label="Voxix"></span>'
   };
@@ -23,11 +23,11 @@ var APPS = {
   venus: { nome: "Mayvis AI", icone: "venus", titulo: "Sua ajudante de vendas", texto: "Converse como se fosse o cliente: a Mayvis AI responde com os dados da sua loja, gera o Pix e dá baixa no estoque.", pontos: ["Sugere respostas para você enviar", "Gera Pix e QR Code na hora", "Atualiza o estoque a cada venda"], cta: ["Testar 7 dias grátis", "#preco"] },
   vindex: { nome: "Vlop Clean", icone: "vindex", titulo: "Seu aparelho leve e seguro", texto: "Escolha o que limpar e toque em um botão. O Vlop Clean mostra quanto espaço voltou e como está a saúde do aparelho.", pontos: ["Limpeza com 1 clique", "Organizador de arquivos", "Cofre de senhas"], cta: ["Ver planos", "#preco"] },
   vortex: { nome: "RoyalHub", icone: "vortex", titulo: "Seus jogos retrô, no lugar certo", texto: "Filtre por console, busque pelo nome e abra a ficha de cada jogo. Os saves ficam guardados na nuvem.", pontos: ["Ficha completa de cada jogo", "Emulação embutida", "Saves na nuvem"], cta: ["Ver planos", "#preco"] },
-  velox: { nome: "Vixial", icone: "velox", titulo: "Navegador rápido, sem anúncios", texto: "Ligue e desligue o bloqueio de anúncios e veja a diferença nos resultados. Grátis para sempre.", pontos: ["Bloqueio de anúncios", "Cofre de senhas", "Favoritos sincronizados"], cta: ["Baixar grátis", "#baixar"] },
+  velox: { nome: "15 Browser", icone: "velox", titulo: "Navegador rápido, sem anúncios", texto: "Ligue e desligue o bloqueio de anúncios e veja a diferença nos resultados. Grátis para sempre.", pontos: ["Bloqueio de anúncios", "Cofre de senhas", "Favoritos sincronizados"], cta: ["Baixar grátis", "#baixar"] },
   vyntem: { nome: "Vyntenial", icone: "vyntem", titulo: "Anotar um gasto leva 5 segundos", texto: "Escreva do seu jeito, como “mercado 45,90 ontem”, e o Vyntenial entende valor, categoria e data. Grátis.", pontos: ["Escreva ou fotografe a nota", "Contas e cartões", "Converse com a IA sobre o dinheiro"], cta: ["Baixar grátis", "#baixar"] },
   voxix: { nome: "Voxix", icone: "voxix", titulo: "O chat de quem joga", texto: "Salas de texto, comunidades e amigos online. Esta é uma prévia: o download ainda não foi liberado.", pontos: ["Comunidades e salas", "Convide por link ou código", "Teclado próprio"], cta: ["Ver a suíte", "#suite"] }
 };
-/* a home mostra só os apps de negócio; RoyalHub, Voxix e Vixial ficam na página da Vetorial Gaming */
+/* a home mostra só os apps de negócio; RoyalHub, Voxix e 15 Browser ficam na página da Vetorial Gaming */
 var ORDEM = ["venus", "vindex", "vyntem"], atual = null;
 
 function montarAbas() {
@@ -161,7 +161,7 @@ TELAS.vortex = function (t) {
   desenha();
 };
 
-/* ---------- Vixial: navegador ---------- */
+/* ---------- 15 Browser: navegador ---------- */
 TELAS.velox = function (t) {
   var bloqueio = true, bloqueados = 0, q = "", buscou = false;
   var RES = [["Melhores jogos retrô para jogar hoje", "retrogames.exemplo", "Uma lista com os clássicos que continuam divertidos."], ["Como organizar sua coleção de ROMs", "guia.exemplo", "Dicas simples para manter tudo no lugar."], ["Emuladores: o que você precisa saber", "emulacao.exemplo", "Entenda como funcionam e como escolher."]];
@@ -231,7 +231,7 @@ TELAS.voxix = function (t) {
 
 montarAbas();
 abrirApp("venus");
-// os logos animados (Vixial e Voxix) são desenhados por logos-animados.js; pedimos de novo sempre que o aparelho muda de tela
+// os logos animados (15 Browser e Voxix) são desenhados por logos-animados.js; pedimos de novo sempre que o aparelho muda de tela
 (function () {
   var agenda = false, raiz = document.getElementById("simulador");
   function pinta() { agenda = false; if (window.pintarLogos) window.pintarLogos(raiz); }

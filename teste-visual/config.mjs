@@ -133,7 +133,7 @@ export default {
     ["home-suite-gaming", "suite.html", async (p) => {
       await p.locator('[data-area="gaming"]').click(); await p.waitForTimeout(700);
       // O menu do topo também tem esses links (fechados, ficam invisíveis): conferir só dentro da suíte.
-      if ((await p.locator('#suite a[href="vortexial.html"]:visible').count()) === 0 || (await p.locator('#suite a[href="vyntenial.html"]:visible').count()) > 0) throw new Error("a área Gaming não trocou");
+      if ((await p.locator('#suite a[href="royalhub.html"]:visible').count()) === 0 || (await p.locator('#suite a[href="vyntenial.html"]:visible').count()) > 0) throw new Error("a área Gaming não trocou");
       await p.locator("#suite").scrollIntoViewIfNeeded();
     }],
     ["home-precos", "", async (p) => {
@@ -165,7 +165,7 @@ export default {
       await p.locator("#m-catalogo").scrollIntoViewIfNeeded();
     }],
     ["suite", "suite.html", async (p) => {
-      for (const h of ["vyntenial.html", "vindexial.html", "vixial.html#pro", "pdf/"]) if ((await p.locator(`main a[href="${h}"]`).count()) < 1) throw new Error("falta na suíte: " + h);
+      for (const h of ["vyntenial.html", "vlop-clean.html", "15-browser.html#pro", "pdf/"]) if ((await p.locator(`main a[href="${h}"]`).count()) < 1) throw new Error("falta na suíte: " + h);
     }],
     ["home-link-antigo", "#gratis", async (p) => { await p.waitForURL(/suite\.html#gratis/, { timeout: 4000 }); }],
     ["home-sem-baixar", "", async (p) => {
@@ -525,10 +525,10 @@ export default {
       if (nomes.join("|") !== "Enterprises|Gaming|Grátis") throw new Error("os menus do topo deveriam ser Enterprises, Gaming e Grátis, mas são: " + nomes.join("|"));
       await p.click(".topo details.mn:nth-of-type(1) summary");
       if (!(await p.locator(".topo details.mn[open] .mn-lista").isVisible())) throw new Error("a lista de Enterprises não abriu");
-      for (const h of ["enterprises.html", "vyntenial.html", "vindexial.html", "vixial.html#pro"]) if (!(await p.locator(`.topo details.mn[open] a[href="${h}"]`).isVisible())) throw new Error("falta na lista de Enterprises: " + h);
+      for (const h of ["enterprises.html", "vyntenial.html", "vlop-clean.html", "15-browser.html#pro"]) if (!(await p.locator(`.topo details.mn[open] a[href="${h}"]`).isVisible())) throw new Error("falta na lista de Enterprises: " + h);
       await p.click(".topo details.mn:nth-of-type(2) summary");
       if ((await p.locator(".topo details.mn[open]").count()) !== 1) throw new Error("só um menu deveria ficar aberto");
-      for (const h of ["gaming.html", "vortexial.html", "voxix.html", "vixial.html#gaming"]) if (!(await p.locator(`.topo details.mn[open] a[href="${h}"]`).isVisible())) throw new Error("falta na lista de Gaming: " + h);
+      for (const h of ["gaming.html", "royalhub.html", "voxix.html", "15-browser.html#gaming"]) if (!(await p.locator(`.topo details.mn[open] a[href="${h}"]`).isVisible())) throw new Error("falta na lista de Gaming: " + h);
       await p.click(".topo details.mn:nth-of-type(3) summary");
       if (!(await p.locator('.topo details.mn[open] a[href="criar/"]').isVisible())) throw new Error("falta Criar meu site na lista Grátis");
       if (!(await p.locator('.topo details.mn[open] a[href="vetortools/"]').isVisible())) throw new Error("falta o VetorTools na lista Grátis");
@@ -536,7 +536,7 @@ export default {
     ["cabecalho-igual", "enterprises.html", async (p) => {
       const base = new URL(p.url()).origin; // o cabeçalho e o menu de baixo são os MESMOS em toda página (o Toni reclamou que o layout mudava ao entrar num app)
       const ref = {};
-      for (const pg of ["index.html", "suite.html", "enterprises.html", "gaming.html", "gratis.html", "vyntenial.html", "vindexial.html", "vixial.html", "vortexial.html", "voxix.html", "quem-somos.html"]) {
+      for (const pg of ["index.html", "suite.html", "enterprises.html", "gaming.html", "gratis.html", "vyntenial.html", "vlop-clean.html", "15-browser.html", "royalhub.html", "voxix.html", "quem-somos.html"]) {
         await p.goto("about:blank"); await p.goto(`${base}/${pg}`);
         const f = await p.evaluate(() => ({
           menus: [...document.querySelectorAll(".topo nav > details > summary")].map((e) => e.textContent.trim()).join("|"),
@@ -554,8 +554,8 @@ export default {
     }],
     ["areas-da-suite", "enterprises.html", async (p) => {
       await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("v")));
-      for (const h of ["./", "vyntenial.html", "vindexial.html", "vixial.html#pro", "criar/", "pdf/"]) if ((await p.locator(`main a[href="${h}"]`).count()) < 1) throw new Error("a página Enterprises não leva a " + h);
-      if ((await p.locator('main a[href="vortexial.html"]').count()) !== 0) throw new Error("produto gamer apareceu na área Enterprises");
+      for (const h of ["./", "vyntenial.html", "vlop-clean.html", "15-browser.html#pro", "criar/", "pdf/"]) if ((await p.locator(`main a[href="${h}"]`).count()) < 1) throw new Error("a página Enterprises não leva a " + h);
+      if ((await p.locator('main a[href="royalhub.html"]').count()) !== 0) throw new Error("produto gamer apareceu na área Enterprises");
     }],
     ["escala-entrada", "escala/", async (p) => {
       if (!(await p.locator('[data-papel="colab"][aria-pressed="true"]').count())) throw new Error("a Escala deveria abrir em Colaborador");
@@ -843,12 +843,12 @@ export default {
     }],
     ["areas-gaming", "gaming.html", async (p) => {
       await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("v")));
-      for (const h of ["vortexial.html", "voxix.html", "vixial.html#gaming"]) if ((await p.locator(`main a[href="${h}"]`).count()) < 1) throw new Error("a página Gaming não leva a " + h);
+      for (const h of ["royalhub.html", "voxix.html", "15-browser.html#gaming"]) if ((await p.locator(`main a[href="${h}"]`).count()) < 1) throw new Error("a página Gaming não leva a " + h);
       if ((await p.locator('main a[href="vyntenial.html"]').count()) !== 0) throw new Error("produto de negócio apareceu na área Gaming");
     }],
-    ["velox-edicoes", "vixial.html", async (p) => {
+    ["velox-edicoes", "15-browser.html", async (p) => {
       await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("v")));
-      if (!(await p.locator("#edicoes #gaming").isVisible()) || !(await p.locator("#edicoes #pro").isVisible())) throw new Error("as duas edições do Vixial não aparecem");
+      if (!(await p.locator("#edicoes #gaming").isVisible()) || !(await p.locator("#edicoes #pro").isVisible())) throw new Error("as duas edições do 15 Browser não aparecem");
     }],
     ["ferramentas-link-ok", "vitrine/#ferramentas", async (p) => {
       await p.evaluate(() => { document.querySelectorAll(".rev").forEach((e) => e.classList.add("on", "in", "visivel", "v")); localStorage.setItem("ferramentas.token", "token-de-teste"); });
@@ -975,7 +975,7 @@ export default {
       if (modo === "mes" && !(await p.getByText(/^16\/\d\d a 15\/\d\d\//).isVisible())) throw new Error("o mês do colaborador deveria ir do dia 16 ao dia 15");
       if ((await p.getByText("Você").count()) < 1) throw new Error("o colaborador precisa se achar na escala");
     }]),,
-    ["vindex-faixa-pdf", "vindexial.html", async (p) => {
+    ["vindex-faixa-pdf", "vlop-clean.html", async (p) => {
       const f = p.locator("a.vv-faixa"); await f.scrollIntoViewIfNeeded();
       if (!(await f.isVisible())) throw new Error("a faixa do PDFácil não aparece na página do Vlop Clean");
       if (!/pdf\/$/.test(await f.getAttribute("href"))) throw new Error("a faixa do PDF aponta para o lugar errado");
