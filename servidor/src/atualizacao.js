@@ -19,6 +19,17 @@ export const REPO_DO_VEXPERYON = "tonysantquees95-code/vexperyon";
 export const REPO_DO_BRAZZUCA = "tonysantquees95-code/brazzuca";
 export const REPO_DO_PAINEL = "tonysantquees95-code/vetorial-dev-center";
 
+/** VibeMusic Hub publica em semver (v0.1.2, v0.2.0); o cadastro antigo esperava v1.N.
+ *  O "numero" continua um inteiro comparável: semver vira maior*1e6 + menor*1e3 + correção
+ *  e a tag legada v1.N conta como 1.N.0, então a ordenação entre os dois formatos é a da versão. */
+export function numeroSemverOuLegado(tag) {
+  const m = /^v?(?:(\d+)\.(\d+)\.(\d+)|1\.(\d+))$/.exec(String(tag || ""));
+  if (!m) return null;
+  if (m[4] !== undefined) return 1_000_000 + Number(m[4]) * 1_000;
+  return Number(m[1]) * 1_000_000 + Number(m[2]) * 1_000 + Number(m[3]);
+}
+const TAG_VIBEMUSIC = /^v?(?:\d+\.\d+\.\d+|1\.\d+)$/;
+
 const APPS = {
   venus: { repo: REPO_DA_VENUS, tag: /^v?1\.(\d+)$/, arquivo: (n) => /\.apk$/i.test(n) && !/robo/i.test(n) },
   windows: { repo: REPO_DA_VENUS, tag: /^win-1\.(\d+)$/, arquivo: (n) => /\.exe$/i.test(n) },
@@ -35,8 +46,9 @@ const APPS = {
   "voxix-android": { repo: REPO_DO_VOXIX, tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Voxix\.apk$/i.test(n), publico: true },
   "vynx-windows": { repo: REPO_DO_VYNX, repoNoLink: "tonysantquees95-code/vynx", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VynxSetup\.exe$/i.test(n), publico: true },
   "vynx-linux": { repo: REPO_DO_VYNX, repoNoLink: "tonysantquees95-code/vynx", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VynxOS\.deb$/i.test(n), publico: true },
-  "vibemusic-linux": { repo: REPO_DO_VIBEMUSIC, tag: /^v?1\.(\d+)$/, arquivo: (n) => /^vibemusic-hub\.deb$/i.test(n), publico: true },
-  "vibemusic-appimage": { repo: REPO_DO_VIBEMUSIC, tag: /^v?1\.(\d+)$/, arquivo: (n) => /^vibemusic-hub\.AppImage$/i.test(n), publico: true },
+  "vibemusic-linux": { repo: REPO_DO_VIBEMUSIC, tag: TAG_VIBEMUSIC, numero: numeroSemverOuLegado, arquivo: (n) => /^vibemusic-hub.*\.deb$/i.test(n), publico: true },
+  "vibemusic-appimage": { repo: REPO_DO_VIBEMUSIC, tag: TAG_VIBEMUSIC, numero: numeroSemverOuLegado, arquivo: (n) => /^vibemusic-hub.*\.AppImage$/i.test(n), publico: true },
+  "vibemusic-rpm": { repo: REPO_DO_VIBEMUSIC, tag: TAG_VIBEMUSIC, numero: numeroSemverOuLegado, arquivo: (n) => /^vibemusic-hub.*\.rpm$/i.test(n), publico: true },
   "voxix-windows": { repo: REPO_DO_VOXIX, tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VoxixSetup\.exe$/i.test(n), publico: true },
   "vspace-android": { repo: REPO_DO_VSPACE, tag: /^v?1\.(\d+)$/, arquivo: (n) => /^V-Space\.apk$/i.test(n), publico: true },
   "aetheris-android": { repo: REPO_DO_AETHERIS, tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Aetheris\.apk$/i.test(n), publico: true },
@@ -70,7 +82,8 @@ export function escolherVersao(lista, app) {
     if (!m) continue;
     const apk = (r.assets || []).find((a) => cfg.arquivo(a.name));
     if (!apk) continue;
-    const numero = Number(m[1]);
+    const numero = cfg.numero ? cfg.numero(r.tag_name) : Number(m[1]);
+    if (numero == null) continue;
     if (!melhor || numero > melhor.numero) melhor = { numero, r, apk };
   }
   return melhor;

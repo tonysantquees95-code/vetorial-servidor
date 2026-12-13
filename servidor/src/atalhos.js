@@ -6,7 +6,7 @@ export const VORTEX_BAIXAR = "https://github.com/tonysantquees95-code/royalhub/r
 export const VINDEX_BAIXAR = "https://github.com/tonysantquees95-code/vlop-clean/releases/latest/download";
 
 export function ehAtalho(caminho) {
-  return /^\/(venus|vindex|vortex)(\/(android|windows|web))?$|^\/venus\/mac$|^\/paineldev(\/(android|windows))?$|^\/(voxix|velox|vyntem)(\/(android|windows))?$|^\/(drive|vspace|vetogoshi|aetheris)(\/android)?$|^\/vexperyon\/(android|windows)$|^\/brazzuca\/android$|^\/vindex\/linux$|^\/deepnux(\/(windows|linux))?$|^\/vibemusic(\/(linux|appimage))?$/i.test(caminho.toLowerCase());
+  return /^\/(venus|vindex|vortex)(\/(android|windows|web))?$|^\/venus\/mac$|^\/paineldev(\/(android|windows))?$|^\/(voxix|velox|vyntem)(\/(android|windows))?$|^\/(drive|vspace|vetogoshi|aetheris)(\/android)?$|^\/vexperyon\/(android|windows)$|^\/brazzuca\/android$|^\/vindex\/linux$|^\/deepnux(\/(windows|linux))?$|^\/vibemusic(\/(linux|appimage|rpm))?$/i.test(caminho.toLowerCase());
 }
 
 const pagina = (origem) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mayvis AI · Vetorial Tech</title>
@@ -29,7 +29,7 @@ const paginaVindex = (origem) => pagina(origem).replace("<h1>Mayvis AI</h1><p>As
 /** Páginas curtas de download dos apps que só têm atalho (Voxix, 15 Browser, Vetorial Drive). */
 const APPS_COM_PAGINA = {
   deepnux: { nome: "DeepNux", frase: "Ambiente de desenvolvimento da Vetorial Tech. Baixe o app:", cor: "#22d3ee", botoes: [["linux", "Baixar para Linux (.deb)"], ["windows", "Baixar para Windows"]] },
-  vibemusic: { nome: "VibeMusic Hub", frase: "Seus streamings de música num app só, para Linux. Escolha o formato:", cor: "#a78bfa", botoes: [["linux", "Baixar para Linux (.deb)"], ["appimage", "Baixar AppImage (qualquer Linux)"]] },
+  vibemusic: { nome: "VibeMusic Hub", frase: "Seus streamings de música num app só, para Linux. Escolha o formato:", cor: "#a78bfa", botoes: [["linux", "Baixar para Linux (.deb)"], ["appimage", "Baixar AppImage (qualquer Linux)"], ["rpm", "Baixar para Fedora (.rpm)"]], pagina: "vibemusic-hub.html" },
   voxix: { nome: "Voxix", frase: "Gaming chat da Vetorial Tech. Em breve: o download ainda não está liberado.", cor: "#ef2b3d", botoes: [] },
   velox: { nome: "15 Browser", frase: "Busca e central gamer. Baixe o app:", cor: "#19e3ff", botoes: [["android", "Baixar para Android"], ["windows", "Baixar para Windows"]] },
   vyntem: { nome: "Vyntenial", frase: "Finanças com inteligência artificial. Baixe o app:", cor: "#22E3C4", botoes: [["android", "Baixar para Android"], ["windows", "Baixar para Windows"]] },
@@ -42,7 +42,7 @@ const paginaDoApp = (origem, id) => {
   const a = APPS_COM_PAGINA[id];
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${a.nome} · Vetorial Tech</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#04040a;color:#e8ecf4;font:16px system-ui,sans-serif}main{max-width:420px;padding:24px;text-align:center}h1{margin:0 0 6px;text-shadow:0 0 24px ${a.cor}}p{color:#9aa6bd}a{display:block;margin:10px 0;padding:14px;border-radius:12px;background:${a.cor};color:#fff;text-decoration:none;font-weight:700}</style>
-<body><main><h1>${a.nome}</h1><p>${a.frase}</p>${a.botoes.map(([plat, rot]) => `<a href="${origem}/${id}/${plat}">${rot}</a>`).join("")}</main></body></html>`;
+<body><main><h1>${a.nome}</h1><p>${a.frase}</p>${a.botoes.map(([plat, rot]) => `<a href="${origem}/${id}/${plat}">${rot}</a>`).join("")}${a.pagina ? `<a href="${origem}/${a.pagina}" style="background:#1b2436">Conhecer o ${a.nome}</a>` : ""}</main></body></html>`;
 };
 
 /** Resposta do atalho: a página /venus, ou um redirecionamento para o download / painel. */
@@ -53,7 +53,7 @@ export function responderAtalho(url, caminho) {
   if (c === "/vindex/windows") return Response.redirect(`${VINDEX_BAIXAR}/VindexSetup.exe`, 302);
   if (c === "/vindex/linux") return Response.redirect(`${origem}/atualizacao?app=vindex-linux&baixar=1`, 302);
   if (c === "/deepnux/windows" || c === "/deepnux/linux") return Response.redirect(`${origem}/atualizacao?app=vynx-${c.slice(9)}&baixar=1`, 302);
-  if (c === "/vibemusic/linux" || c === "/vibemusic/appimage") return Response.redirect(`${origem}/atualizacao?app=vibemusic-${c.slice(12)}&baixar=1`, 302);
+  if (c === "/vibemusic/linux" || c === "/vibemusic/appimage" || c === "/vibemusic/rpm") return Response.redirect(`${origem}/atualizacao?app=vibemusic-${c.slice(11)}&baixar=1`, 302);
   if (c === "/vortex/android") return Response.redirect(`${VORTEX_BAIXAR}/Vortex.apk`, 302);
   if (c === "/vortex/windows") return Response.redirect(`${VORTEX_BAIXAR}/VortexSetup.exe`, 302);
   if (c === "/vortex" || c === "/vortex/web") return new Response(paginaVortex(origem), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });

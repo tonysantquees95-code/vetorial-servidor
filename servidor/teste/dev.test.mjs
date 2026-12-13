@@ -262,7 +262,7 @@ test("atalho /venus/web leva à Mayvis AI web (iPhone)", () => {
 test("atalhos do Vlop Clean e projeto Vlop Clean ligado ao repositório", async () => {
   const u = new URL("https://v.test/x");
   assert.equal(ehAtalho("/vindex/windows"), true);
-  for (const c of ["/vindex/linux", "/deepnux", "/deepnux/linux", "/deepnux/windows", "/vibemusic", "/vibemusic/linux", "/vibemusic/appimage"]) assert.equal(ehAtalho(c), true, c);
+  for (const c of ["/vindex/linux", "/deepnux", "/deepnux/linux", "/deepnux/windows", "/vibemusic", "/vibemusic/linux", "/vibemusic/appimage", "/vibemusic/rpm"]) assert.equal(ehAtalho(c), true, c);
   assert.equal(responderAtalho(u, "/vindex/android").headers.get("location"), "https://github.com/tonysantquees95-code/vlop-clean/releases/latest/download/Vindex.apk");
   assert.match(await responderAtalho(u, "/vindex").text(), /<h1>Vlop Clean<\/h1>[\s\S]*\/vindex\/windows/);
   assert.equal(ehAtalho("/vortex/android") && ehAtalho("/vortex"), true);
@@ -270,6 +270,18 @@ test("atalhos do Vlop Clean e projeto Vlop Clean ligado ao repositório", async 
   assert.equal(responderAtalho(u, "/vortex/android").headers.get("location"), "https://github.com/tonysantquees95-code/royalhub/releases/latest/download/Vortex.apk");
   assert.equal(responderAtalho(u, "/vortex/windows").headers.get("location"), "https://github.com/tonysantquees95-code/royalhub/releases/latest/download/VortexSetup.exe");
   assert.match(await responderAtalho(u, "/vortex").text(), /RoyalHub[\s\S]*\/vortex\/windows/);
+  assert.equal(responderAtalho(u, "/vibemusic/rpm").headers.get("location"), "https://v.test/atualizacao?app=vibemusic-rpm&baixar=1");
+  assert.equal(responderAtalho(u, "/vibemusic/linux").headers.get("location"), "https://v.test/atualizacao?app=vibemusic-linux&baixar=1");
+  assert.match(await responderAtalho(u, "/vibemusic").text(), /\/vibemusic\/rpm[\s\S]*vibemusic-hub\.html/);
+  const pv = PROJETOS.find((x) => x.id === "vibemusic");
+  const versoes = apksDoProjeto(pv, [
+    { tag_name: "v0.1.2", html_url: "u1", assets: [{ id: 1, name: "vibemusic-hub.deb", size: 1 }, { id: 2, name: "vibemusic-hub.AppImage", size: 2 }] },
+    { tag_name: "v0.2.0", html_url: "u2", assets: [{ id: 3, name: "vibemusic-hub.deb", size: 3 }, { id: 4, name: "vibemusic-hub.rpm", size: 4 }] },
+  ]);
+  assert.equal(versoes.find((a) => a.app === "vibemusic-linux").versao.numero, 2000);
+  assert.equal(versoes.find((a) => a.app === "vibemusic-linux").versao.tag, "v0.2.0");
+  assert.equal(versoes.find((a) => a.app === "vibemusic-appimage").versao.numero, 1002);
+  assert.equal(versoes.find((a) => a.app === "vibemusic-rpm").versao.numero, 2000);
   const p = PROJETOS.find((x) => x.id === "vindex");
   assert.equal(p.repo, "tonysantquees95-code/vlop-clean");
   const apks = apksDoProjeto(p, [{ tag_name: "1.7", html_url: "u", assets: [{ id: 1, name: "Vindex.apk", size: 1 }, { id: 2, name: "VindexSetup.exe", size: 2 }] }]);
