@@ -39,12 +39,13 @@
   }
   function mostrarPlanos(l) {
     const preco = (chave) => ((l.pacotes || []).find((x) => x.chave === chave) || {}).precoCentavos;
-    if (!doVindex) { $("p-preco").textContent = "Mayvis AI Comercial · " + reais(preco("venus") || l.precoCentavos) + " por 30 dias."; return; }
-    $("p-preco").textContent = "Escolha o plano (30 dias):";
+    const anual = $("p-anual");
+    const atualizarAnual = () => { if (anual) anual.hidden = pacote !== "venus"; };
+    $("p-preco").textContent = "Escolha o plano (30 dias) e a forma de pagamento:";
     const caixa = $("p-planos");
     caixa.hidden = false;
     caixa.textContent = "";
-    [["vindex", "Só o Vlop Clean"], ["venus_vindex", "Mayvis AI + Vlop Clean"]].forEach(([chave, nome]) => {
+    [["venus", "Mayvis AI"], ["venus_vindex", "Mayvis AI + Vlop Clean"], ["vindex", "Só o Vlop Clean"]].forEach(([chave, nome]) => {
       if (!preco(chave)) return;
       const botao = document.createElement("button");
       botao.type = "button";
@@ -55,9 +56,11 @@
       botao.addEventListener("click", () => {
         pacote = chave;
         caixa.querySelectorAll(".as-plano").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.pacote === pacote)));
+        atualizarAnual();
       });
       caixa.appendChild(botao);
     });
+    atualizarAnual();
   }
   async function pagar() {
     if (!ler()) return irLogin("assinar.html?etapa=pagar&motivo=" + motivo + sufixo);
