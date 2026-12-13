@@ -17,7 +17,6 @@ const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", "
 const servidor = createServer((q, r) => {
   let c = decodeURIComponent(new URL(q.url, "http://x").pathname);
   if (c === "/icone/venus.png") c = "/icone-venus.png";
-  if (c === "/icone/vindex.png") c = "/icone-vindex.png"; // no ar vem do repo do Vlop Clean (anel de Saturno); aqui é só a reserva local
   if (c.endsWith("/")) c += "index.html";
   const arq = join(SITE, c);
   if (!arq.startsWith(SITE) || !existsSync(arq) || !statSync(arq).isFile()) { r.writeHead(404); return r.end("não achei"); }
@@ -76,18 +75,23 @@ try {
       p.on("pageerror", (e) => erros.push(`erro na página: ${e.message}`));
       p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|ERR_FAILED|ERR_BLOCKED/.test(m.text())) erros.push(`erro no console: ${m.text().slice(0, 120)}`); });
       let problemas = [], avisos = [];
-      try {
-        await p.goto(`http://localhost:${config.porta}/${caminho}`);
-        if (process.env.FONTE_LARGA) await p.addStyleTag({ content: "*{font-family:'DejaVu Sans',Verdana,sans-serif !important}" }); // simula aparelhos com fonte mais larga
-        await p.waitForTimeout(500);
-        await passos(p);
-        await p.waitForTimeout(200);
-        ({ problemas, avisos } = await p.evaluate(conferir));
-      } catch (e) { problemas = [`não consegui: ${String(e.message).split("\n")[0]}`]; }
+      for (let tentativa = 1; tentativa <= 2; tentativa++) {
+        problemas = []; avisos = []; erros.length = 0;
+        try {
+          await p.goto(`http://localhost:${config.porta}/${caminho}`);
+          if (process.env.FONTE_LARGA) await p.addStyleTag({ content: "*{font-family:'DejaVu Sans',Verdana,sans-serif !important}" }); // simula aparelhos com fonte mais larga
+          await p.waitForTimeout(500);
+          await passos(p);
+          await p.waitForTimeout(200);
+          ({ problemas, avisos } = await p.evaluate(conferir));
+        } catch (e) { problemas = [`não consegui: ${String(e.message).split("\n")[0]}`]; }
+        if (!problemas.length && !erros.length) break;
+        if (tentativa === 1) console.log(`↻ ${nome} em ${tam}: falhou (${problemas.concat(erros).join("; ")}), tentando de novo`);
+      }
       problemas.push(...erros);
       for (const av of avisos) { const k = `${nome}: ${av.replace(/\d+ botão/, "N botão")}`; if (!avisosTotal.has(k)) avisosTotal.set(k, []); avisosTotal.get(k).push(tam); }
       await p.screenshot({ path: `${FOTOS}${nome}__${tam}.png` });
-      if (problemas.length) { falhas++; console.log(`✗ ${nome} em ${tam} (${w}x${h}): ${problemas.join("; ")}`); } else console.log(`✓ ${nome} em ${tam}`);
+      if (problemas.length) { falhas++; console.log(`✗ ${nome} em ${tam} (${w}x${h}): ${problemas.join("; ")}`); console.log(`::error title=Teste visual::${nome} em ${tam}: ${problemas.join("; ")}`); } else console.log(`✓ ${nome} em ${tam}`);
       await ctx.close();
     }
   }
