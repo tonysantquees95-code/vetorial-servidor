@@ -17,6 +17,7 @@ const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", "
 const servidor = createServer((q, r) => {
   let c = decodeURIComponent(new URL(q.url, "http://x").pathname);
   if (c === "/icone/venus.png") c = "/icone-venus.png";
+  if (c === "/icone/vindex.png") c = "/icone-vindex.png"; // no ar vem do repo do Vlop Clean (anel de Saturno); aqui é só a reserva local
   if (c.endsWith("/")) c += "index.html";
   const arq = join(SITE, c);
   if (!arq.startsWith(SITE) || !existsSync(arq) || !statSync(arq).isFile()) { r.writeHead(404); return r.end("não achei"); }
