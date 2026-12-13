@@ -183,7 +183,7 @@ test("Pix/débito avulso: cria preferência só com Pix e débito; a 1ª vez já
 
 test("promoção de lançamento: suíte a R$ 49,90 com 6 cobranças, preço travado por 6 meses para quem assinou, normal depois", async () => {
   const env = mk();
-  const fim = Date.parse("2026-12-16T23:59:59-03:00");
+  const fim = Date.parse("2026-12-31T23:59:59-03:00");
   const dentro = fim - 10 * DIA;
   const l = await registrarLoja(env, { nome: "Loja" });
   const outra = await registrarLoja(env, { nome: "Outra" });
@@ -219,7 +219,7 @@ test("promoção de lançamento: suíte a R$ 49,90 com 6 cobranças, preço trav
 
 test("RoyalHub fora das vendas: pedido antigo vira o equivalente e quem travou o preço na suíte antiga não perde", async () => {
   const env = mk();
-  const fim = Date.parse("2026-12-16T23:59:59-03:00");
+  const fim = Date.parse("2026-12-31T23:59:59-03:00");
   const l = await registrarLoja(env, { nome: "Antiga" });
   const loja = await env.DB.prepare("SELECT * FROM lojas WHERE id = ?").bind(l.id).first();
   const antes = globalThis.fetch;

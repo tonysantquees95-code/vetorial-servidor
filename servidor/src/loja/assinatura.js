@@ -31,13 +31,13 @@ export const PACOTES = {
 /**
  * Promoção de lançamento: a suíte completa (Mayvis AI + Vlop Clean) a R$ 49,90 por mês para quem assinar até o fim da promoção;
  * quem assina nesse período mantém os R$ 49,90 por 6 meses (no cartão, a assinatura tem 6 cobranças; no Pix/débito, o preço fica travado).
- * Depois disso valem os preços normais. A data do fim pode ser mudada pela variável PROMO_FIM (ex.: 2026-12-16T23:59:59-03:00).
+ * Depois disso valem os preços normais. A data do fim pode ser mudada pela variável PROMO_FIM (ex.: 2026-12-31T23:59:59-03:00).
  */
 export const PROMO = { pacote: "venus_vindex", centavos: 4990, meses: 6 };
 /** Pedido de um pacote que saiu de venda (app ou página antiga) vira o equivalente de hoje. */
 const NO_LUGAR_DE = { completo: "venus_vindex", venus_vortex: "venus", vindex_vortex: "vindex" };
 export const aVenda = (chave) => { const p = pacoteDe(chave); return NO_LUGAR_DE[p] || p; };
-const PROMO_FIM_PADRAO = Date.parse("2026-12-16T23:59:59-03:00");
+const PROMO_FIM_PADRAO = Date.parse("2026-12-31T23:59:59-03:00");
 export const promocaoFim = (env) => { const t = Date.parse(String(env?.PROMO_FIM || "")); return Number.isFinite(t) ? t : PROMO_FIM_PADRAO; };
 
 function maisMeses(t, n) { const d = new Date(t); d.setUTCMonth(d.getUTCMonth() + n); return d.getTime(); }

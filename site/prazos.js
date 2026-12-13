@@ -2,8 +2,8 @@
    Passado o prazo, some o que tem class="teste" ou class="promo", aparece o class="sem-teste"
    e os botões com data-sem-teste trocam de texto. */
 (function () {
-  /* uma data só: teste grátis e oferta de lançamento valem até o fim de 16/12/2026 */
-  var FIM = Date.parse("2026-12-17T00:00:00-03:00");
+  /* uma data só: teste grátis e oferta de lançamento valem até o fim de 31/12/2026 */
+  var FIM = Date.parse("2027-01-01T00:00:00-03:00");
   var P = window.PRAZOS = { teste: FIM, promo: FIM };
   function aplicar() {
     var agora = Date.now(), todos = function (s, f) { document.querySelectorAll(s).forEach(f); };
