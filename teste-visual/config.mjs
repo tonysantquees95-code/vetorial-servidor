@@ -34,7 +34,7 @@ async function escalaComoColaborador(p, comGuia) {
   await p.locator('nav [data-modo="dia"]').waitFor();
 }
 // Criador de sites: o servidor é simulado (a internet de verdade fica bloqueada no teste visual).
-const API_CRIADOR = "https://venus-servidor.tonysantquees95.workers.dev/**";
+const API_CRIADOR = "**/criador/**"; // config.js usa a própria origem: intercepta em qualquer endereço
 async function criador(p, { projeto = null, situacao = {}, publicado = false, antigos = null } = {}) {
   const resumo = (pj) => ({ antigos, projeto: pj, publicado, link: publicado ? "https://venus-servidor.exemplo/m/pizza-da-ana-com-um-nome-bem-comprido" : null, mudancasPendentes: false, conta: { email: "ana.com.um.email.comprido@exemplo.com", nome: "Ana" }, fotos: {}, situacao: { entrouNaVenus: false, venus: true, noAr: publicado, pausado: false, apagaEm: null, ...situacao } });
   let salvo = projeto;
@@ -121,8 +121,8 @@ export default {
       await p.locator("#videos").scrollIntoViewIfNeeded();
     }],
     ["home-prova", "", async (p) => {
-      if ((await p.locator(".prova li").count()) !== 4) throw new Error("a faixa de provas da home deveria ter 4 itens");
-      await p.locator(".prova").scrollIntoViewIfNeeded();
+      if ((await p.locator(".prova").first().locator("li").count()) !== 4) throw new Error("a faixa de provas da home deveria ter 4 itens");
+      await p.locator(".prova").first().scrollIntoViewIfNeeded();
     }],
     ["home-criar", "", async (p) => {
       if ((await p.locator("#criar-agora").getAttribute("href")) !== "criar/") throw new Error("o botão de criar o site não leva ao criador");

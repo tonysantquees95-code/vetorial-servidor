@@ -25,3 +25,6 @@ html[data-tema=escuro] .as-alerta{color:#ffcf7a}html[data-tema=escuro] .as-ok{co
 .as-forma:hover,.as-forma:focus-visible{border-color:var(--marca)}
 .as-forma:disabled,.as-primario:disabled{opacity:.6;cursor:wait}
 .as-link{border:0;background:none;color:var(--marca);justify-self:start;padding:8px 0;min-height:44px}
+
+.as-rodape{text-align:center;padding:18px 16px 28px;opacity:.75}
+.as-rodape a{color:inherit}
