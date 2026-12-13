@@ -146,9 +146,9 @@ footer a{color:var(--suave)}
 .ic .anim{--t:48px}
 .ic:has(.anim){background:none!important;box-shadow:none!important;border:0!important}
 .anim-velox{--t:340px}.ic .anim-velox{--t:54px}
-.anim-vindex img{animation:vx-brilha 3.2s ease-in-out infinite,vx-flutua 5s ease-in-out infinite}
-@keyframes vx-brilha{0%,100%{filter:drop-shadow(0 0 6px #3dffb066) brightness(1)}50%{filter:drop-shadow(0 0 26px #3dffb0cc) brightness(1.18)}}
-@keyframes vx-flutua{0%,100%{transform:perspective(500px) rotateY(-10deg) translateY(0)}50%{transform:perspective(500px) rotateY(10deg) translateY(-8px)}}
+.anim-vindex img{animation:vl-brilha 3.2s ease-in-out infinite,vl-flutua 5s ease-in-out infinite}
+@keyframes vl-brilha{0%,100%{filter:drop-shadow(0 0 6px #43cfc466) brightness(1)}50%{filter:drop-shadow(0 0 26px #5ba8f0cc) brightness(1.12)}}
+@keyframes vl-flutua{0%,100%{transform:perspective(500px) rotateY(-10deg) translateY(0)}50%{transform:perspective(500px) rotateY(10deg) translateY(-8px)}}
 .anim-vortex img{animation:vo-gira 16s linear infinite,vo-brilha 3s ease-in-out infinite}
 @keyframes vo-gira{to{transform:rotate(360deg)}}
 @keyframes vo-brilha{0%,100%{filter:drop-shadow(0 0 8px #ff3b5c66)}50%{filter:drop-shadow(0 0 26px #ff3b5ccc)}}
