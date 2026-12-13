@@ -105,3 +105,16 @@ footer a{min-height:44px;display:inline-flex;align-items:center;text-decoration:
 .ver-dica{color:var(--suave);font-size:14px;margin-top:12px}.ver-fone{position:relative;overflow:hidden;width:min(100%,360px);aspect-ratio:390/780;margin:22px auto 0;border:8px solid #1c1330;border-radius:34px;background:#0b0d1c;box-sizing:content-box;max-width:calc(100% - 16px)}.ver-fone.deitado{width:min(100%,844px);aspect-ratio:844/390;border-radius:22px}.ver-fone iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0}#ver-apps button[hidden]{display:none}
 
 .suite-faixa{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;min-height:44px;padding:6px 14px;background:var(--marca);padding-top:max(6px,env(safe-area-inset-top));color:#fff;font-size:13px;font-weight:600;text-align:center}.suite-faixa b{padding:5px 12px;border-radius:99px;background:#fff;color:var(--marca);font-weight:800;white-space:nowrap}.suite-faixa:hover b{filter:brightness(.95)}
+
+.produtos{display:grid;grid-template-columns:1fr;gap:12px;padding:0;list-style:none}
+.produtos a{display:flex;flex-direction:column;gap:6px;padding:18px;height:100%}
+.produtos b{font-size:17px}.produtos small{color:var(--suave);font-size:13.5px;line-height:1.45}
+.produtos span{margin-top:auto;font-size:12px;font-weight:800;color:var(--marca)}
+@media(min-width:720px){.produtos{grid-template-columns:1fr 1fr}}
+@media(min-width:1024px){.produtos{grid-template-columns:repeat(4,1fr)}}
+.comparacao{margin-top:18px;padding:8px 14px;overflow-x:auto}
+.comparacao table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+.comparacao th,.comparacao td{padding:11px 10px;text-align:center;border-bottom:1px solid var(--linha)}
+.comparacao th[scope=row]{text-align:left;font-weight:600;color:var(--suave)}
+.comparacao thead th{font-size:13.5px}
+.comparacao tbody tr:last-child th,.comparacao tbody tr:last-child td{border-bottom:0}
