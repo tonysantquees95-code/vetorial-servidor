@@ -881,7 +881,10 @@ export default {
       await p.route("**/id/licenca**", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify({ precoCentavos: 4990, pacotes: [{ chave: "venus", precoCentavos: 4990 }] }) }));
       await p.evaluate(() => sessionStorage.setItem("vid", "teste"));
       await p.getByRole("button", { name: "Assinar" }).click(); await p.waitForTimeout(700);
-      if ((await p.locator(".as-forma").count()) !== 3 || !/R\$ 49,90/.test(await p.locator("#p-preco").innerText())) throw new Error("a tela de pagamento deveria ter 3 formas e o preço");
+      // Desde o PR #9 a tela mostra o preço no botão do plano e tem 4 formas: as 3 do mês e o plano anual da Mayvis AI.
+      const formas = await p.locator(".as-forma:visible").count();
+      const plano = await p.locator(".as-plano").first().innerText();
+      if (formas !== 4 || !(await p.locator("#p-anual").isVisible()) || !/R\$ 49,90/.test(plano)) throw new Error("a tela de pagamento deveria ter as 3 formas do mês, o plano anual da Mayvis AI e o preço");
     }],
     ["assinar-planos-vindexial", "assinar.html?motivo=teste_acabou&app=vindex", async (p) => {
       await p.route("**/id/licenca**", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify({ pacotes: [{ chave: "vindex", precoCentavos: 3490 }, { chave: "venus_vindex", precoCentavos: 4990 }] }) }));
