@@ -106,7 +106,7 @@ for(const it of itens){const li=document.createElement("li");const s=document.cr
 d.appendChild(ul);const c=document.createElement("button");c.className="cancel";c.textContent="Cancelar login neste aparelho";c.onclick=()=>{e.textContent="";msg("Login cancelado.");};d.appendChild(c);e.appendChild(d);}
 async function enviar(extra){msg("");$("ok").disabled=true;
 try{const paraApp=/^(venus|vindex)/.test(q.get("app")||"")||/\\/app\\//.test(q.get("voltar")||"");
-const corpo={email:$("email").value,senha:$("senha").value,nome:$("nome").value,dispositivo:aparelho(),origem:paraApp?"app":"site",...extra};
+const corpo={email:$("email").value,senha:$("senha").value,nome:$("nome").value,dispositivo:aparelho(),origem:paraApp?"app":"site",canal:(function(){try{return sessionStorage.getItem("vt.origem")||""}catch(e){return ""}})()||(paraApp?"app":""),...extra};
 if(criar&&!extra.encerrar&&!extra.remover)corpo.recuperacao={pin:$("pin").value,pinConfirma:$("pin2").value,pergunta:$("perg").value,resposta:$("resp").value,respostaConfirma:$("resp2").value};
 const r=await fetch(criar&&!extra.encerrar&&!extra.remover?"/id/cadastrar":"/id/entrar",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(corpo)});
 const d=await r.json();

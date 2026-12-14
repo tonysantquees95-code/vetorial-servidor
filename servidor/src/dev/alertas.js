@@ -2,6 +2,7 @@
 import { PROJETOS, buildsDoRepo, buildsDoStatus } from "./github.js";
 import { APPS } from "../feedback/dados.js";
 import { verificarCadastros, verificarDownloads, limparVisitas } from "./visitas.js";
+import { limparFunil } from "./funil.js";
 import { verificarPagamentos } from "./assinaturas.js";
 import { verificarAcompanhamentos } from "./acompanhamento.js";
 import { tokenMercadoPago } from "../loja/assinatura.js";
@@ -97,6 +98,7 @@ export async function verificarAlertas(env, agora = Date.now()) {
   try { n += await verificarAcompanhamentos(env, agora); } catch (e) { console.error("alertas acompanhamento", e); }
   try { n += await verificarConfiguracao(env, agora); } catch (e) { console.error("alertas configuracao", e); }
   try { await limparVisitas(env, agora); } catch (e) { console.error("limpar visitas", e); }
+  try { await limparFunil(env, agora); } catch (e) { console.error("limpar funil", e); }
   await env.DB.prepare("DELETE FROM dev_alertas WHERE criado < ?").bind(agora - 30 * 86400000).run();
   return n;
 }

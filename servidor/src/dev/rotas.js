@@ -5,6 +5,7 @@ import { apagarConta } from "../id/apagar.js";
 import { listarAlertas, marcarAlerta } from "./alertas.js";
 import { resumoDeVisitas } from "./visitas.js";
 import { resumoDeAssinaturas } from "./assinaturas.js";
+import { resumoDoFunil } from "./funil.js";
 import { manualComCache } from "./manual.js";
 import { anotarBackup, gerarBackup, restaurarBackup, situacaoDoBackup } from "./backup.js";
 import { ErroId, encerrarSessao, removerDispositivo, tokenDoPedido, validarSessao, MAX_ATIVAS, MAX_DISPOSITIVOS, TTL_ATIVA_MS } from "../id/conta.js";
@@ -327,6 +328,7 @@ async function tratarDevInterno(req, env, url, caminho) {
     const vx = /^\/dev\/vexperyon\/rodadas\/(\d{1,16})\/([a-z0-9.]{1,20})$/.exec(caminho);
     if (vx && req.method === "GET") return (await lerArquivo(env, vx[1], vx[2], CORS)) || json({ error: "arquivo não encontrado" }, 404);
     if (caminho === "/dev/visitas" && req.method === "GET") return json(await resumoDeVisitas(env, Number(url.searchParams.get("dias")) || 14, agora));
+    if (caminho === "/dev/funil" && req.method === "GET") return json(await resumoDoFunil(env, Number(url.searchParams.get("dias")) || 7, agora));
     if (caminho === "/dev/manual" && req.method === "GET") {
       const alvo = PROJETOS.find((p) => p.id === (url.searchParams.get("projeto") || ""));
       if (!alvo) throw new ErroId(404, "projeto_desconhecido", "Projeto desconhecido.");

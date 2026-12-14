@@ -530,3 +530,12 @@ test("quem estava conectado no APK é desconectado; no navegador continua", asyn
   assert.equal(e.dados.motivo, "apk_encerrado");
   assert.equal((await erro(validarSessao(env, r("Dalvik/2.1.0"), { agora: T0 + 3000 }))).dados.motivo, "apk_encerrado");
 });
+
+test("cadastro soma 1 no funil pela origem; o app, que não manda canal, conta como app", async () => {
+  const env = mundo2();
+  assert.equal((await chamarId(env, "POST", "/id/cadastrar", { email: "f1@b.com", senha: "senha-forte-1", dispositivo: D(11), origem: "site", canal: "instagram" })).status, 201);
+  assert.equal((await chamarId(env, "POST", "/id/cadastrar", { email: "f2@b.com", senha: "senha-forte-1", dispositivo: D(12) })).status, 201);
+  assert.equal((await chamarId(env, "POST", "/id/cadastrar", { email: "f3@b.com", senha: "senha-forte-1", dispositivo: D(13), origem: "site", canal: "<b>" })).status, 201);
+  const linhas = env.DB._db.prepare("SELECT etapa, origem, total FROM funil_diario ORDER BY origem").all().map((x) => ({ ...x }));
+  assert.deepEqual(linhas, [{ etapa: "cadastro", origem: "app", total: 1 }, { etapa: "cadastro", origem: "instagram", total: 1 }, { etapa: "cadastro", origem: "outro", total: 1 }]);
+});
