@@ -23,12 +23,22 @@ export async function contarEtapa(env, etapa, origem, agora = Date.now()) {
   } catch (e) { console.error("funil", e); return false; }
 }
 
-/** Últimos `dias` dias: entradas e cadastros por origem, com a taxa, e os pagamentos confirmados no período (sem origem). */
+/** Últimos `dias` dias: entradas e cadastros por origem, com a taxa, a série dia a dia e os pagamentos confirmados no período (sem origem). */
 export async function resumoDoFunil(env, dias = 7, agora = Date.now()) {
   const n = Math.min(90, Math.max(1, dias | 0));
   const desde = diaDeBrasilia(agora - (n - 1) * DIA);
   const inicio = Date.parse(desde + "T03:00:00Z"); // meia-noite de Brasília
   const { results } = await env.DB.prepare("SELECT etapa, origem, SUM(total) AS total FROM funil_diario WHERE dia >= ? GROUP BY etapa, origem").bind(desde).all();
+  // série dia a dia (todas as origens somadas), com os dias sem movimento em zero, para o gráfico do Painel Dev
+  const porDia = await env.DB.prepare("SELECT dia, etapa, SUM(total) AS total FROM funil_diario WHERE dia >= ? GROUP BY dia, etapa").bind(desde).all();
+  const mapaDia = new Map();
+  for (const r of porDia.results || []) {
+    const d = mapaDia.get(r.dia) || { entradas: 0, cadastros: 0 };
+    if (r.etapa === "entrada") d.entradas += r.total; else if (r.etapa === "cadastro") d.cadastros += r.total;
+    mapaDia.set(r.dia, d);
+  }
+  const serie = [];
+  for (let i = n - 1; i >= 0; i--) { const dia = diaDeBrasilia(agora - i * DIA); serie.push({ dia, ...(mapaDia.get(dia) || { entradas: 0, cadastros: 0 }) }); }
   const por = new Map();
   for (const r of results || []) {
     const o = por.get(r.origem) || { origem: r.origem, entradas: 0, cadastros: 0 };
@@ -41,7 +51,7 @@ export async function resumoDoFunil(env, dias = 7, agora = Date.now()) {
   const pg = await env.DB.prepare("SELECT COUNT(*) AS n FROM pagamentos WHERE status IN ('pago','liberado') AND atualizado >= ?").bind(inicio).first();
   const entradas = origens.reduce((a, o) => a + o.entradas, 0);
   const cadastros = origens.reduce((a, o) => a + o.cadastros, 0);
-  return { dias: n, desde, entradas, cadastros, pagamentos: (pg && pg.n) || 0, taxa: entradas ? Math.round((cadastros / entradas) * 1000) / 10 : null, origens };
+  return { dias: n, desde, entradas, cadastros, pagamentos: (pg && pg.n) || 0, taxa: entradas ? Math.round((cadastros / entradas) * 1000) / 10 : null, origens, serie };
 }
 
 export async function limparFunil(env, agora = Date.now()) {

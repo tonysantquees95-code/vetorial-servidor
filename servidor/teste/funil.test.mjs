@@ -33,6 +33,11 @@ test("funil: soma por dia, etapa e origem e calcula a taxa", async () => {
   const ig = r.origens.find((o) => o.origem === "instagram");
   assert.deepEqual(ig, { origem: "instagram", entradas: 10, cadastros: 2, taxa: 20 });
   assert.equal(r.origens.find((o) => o.origem === "app").taxa, null);
+  // série dia a dia: 7 dias, o mais antigo primeiro, dias vazios em zero
+  assert.equal(r.serie.length, 7);
+  assert.deepEqual(r.serie[6], { dia: "2026-12-14", entradas: 10, cadastros: 3 });
+  assert.deepEqual(r.serie[5], { dia: "2026-12-13", entradas: 1, cadastros: 0 });
+  assert.deepEqual(r.serie[0], { dia: "2026-12-08", entradas: 0, cadastros: 0 });
   const linhas = JSON.stringify(env.DB._db.prepare("SELECT * FROM funil_diario").all());
   assert.ok(!/@|\d+\.\d+\.\d+\.\d+/.test(linhas)); // só números e nomes de origem
 });
