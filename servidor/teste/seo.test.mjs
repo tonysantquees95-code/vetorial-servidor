@@ -17,11 +17,12 @@ const ler = (nome) => readFileSync(join(site, nome), "utf8");
 const PUBLICAS = [
   "index.html", "suite.html", "enterprises.html", "gaming.html", "gratis.html",
   "aprender.html", "quem-somos.html", "seguranca.html", "termos.html",
-  "privacidade.html", "15-browser.html", "vlop-clean.html", "royalhub.html",
+  "privacidade.html", "mayvis-ai.html", "15-browser.html", "vlop-clean.html", "royalhub.html",
   "vyntenial.html", "voxix.html", "vibemusic-hub.html",
 ];
 const APPS = {
-  "index.html": "Mayvis AI", "vlop-clean.html": "Vlop Clean",
+  "index.html": "Mayvis AI", "mayvis-ai.html": "Mayvis AI",
+  "vlop-clean.html": "Vlop Clean",
   "15-browser.html": "15 Browser", "royalhub.html": "RoyalHub",
   "vyntenial.html": "Vyntenial", "voxix.html": "Voxix",
   "vibemusic-hub.html": "VibeMusic Hub",

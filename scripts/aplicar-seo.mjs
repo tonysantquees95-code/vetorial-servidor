@@ -45,6 +45,7 @@ const PAGINAS = [
   { arquivo: "seguranca.html", caminho: "/seguranca.html", imagem: "logo-vetorial.png" },
   { arquivo: "termos.html", caminho: "/termos.html", imagem: "logo-vetorial.png" },
   { arquivo: "privacidade.html", caminho: "/privacidade.html", imagem: "logo-vetorial.png" },
+  { arquivo: "mayvis-ai.html", caminho: "/mayvis-ai.html", imagem: "icone/venus.png" },
   {
     arquivo: "15-browser.html", caminho: "/15-browser.html", imagem: "icone/velox.png",
     descricao: "O 15 Browser é o navegador da Vetorial Tech em duas edições, Gaming e Pro, com bloqueio de anúncios e cofre de senhas. Grátis para Android e Windows.",
@@ -66,6 +67,11 @@ const PAGINAS = [
 // do app/home; grátis = "0", como o texto das páginas afirma.
 const APPS = {
   "index.html": {
+    name: "Mayvis AI", applicationCategory: "BusinessApplication",
+    operatingSystem: "Android, Windows, macOS, Web", preco: "49.90",
+    descricao: "Assistente comercial da Vetorial Tech para a sua loja: ajuda a responder clientes, com site ou vitrine, catálogo, estoque e pagamentos.",
+  },
+  "mayvis-ai.html": {
     name: "Mayvis AI", applicationCategory: "BusinessApplication",
     operatingSystem: "Android, Windows, macOS, Web", preco: "49.90",
     descricao: "Assistente comercial da Vetorial Tech para a sua loja: ajuda a responder clientes, com site ou vitrine, catálogo, estoque e pagamentos.",
