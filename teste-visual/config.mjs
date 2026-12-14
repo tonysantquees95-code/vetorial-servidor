@@ -536,7 +536,7 @@ export default {
     ["cabecalho-igual", "enterprises.html", async (p) => {
       const base = new URL(p.url()).origin; // o cabeçalho e o menu de baixo são os MESMOS em toda página (o Toni reclamou que o layout mudava ao entrar num app)
       const ref = {};
-      for (const pg of ["index.html", "suite.html", "enterprises.html", "gaming.html", "gratis.html", "vyntenial.html", "vlop-clean.html", "15-browser.html", "royalhub.html", "voxix.html", "quem-somos.html"]) {
+      for (const pg of ["index.html", "mayvis-ai.html", "suite.html", "enterprises.html", "gaming.html", "gratis.html", "vyntenial.html", "vlop-clean.html", "15-browser.html", "royalhub.html", "voxix.html", "quem-somos.html"]) {
         await p.goto("about:blank"); await p.goto(`${base}/${pg}`);
         const f = await p.evaluate(() => ({
           menus: [...document.querySelectorAll(".topo nav > details > summary")].map((e) => e.textContent.trim()).join("|"),
@@ -978,6 +978,15 @@ export default {
       if (modo === "mes" && !(await p.getByText(/^16\/\d\d a 15\/\d\d\//).isVisible())) throw new Error("o mês do colaborador deveria ir do dia 16 ao dia 15");
       if ((await p.getByText("Você").count()) < 1) throw new Error("o colaborador precisa se achar na escala");
     }]),,
+    ["mayvis-ai-regra-e-planos", "mayvis-ai.html", async (p) => {
+      await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("v")));
+      const texto = await p.locator("body").innerText();
+      if (!/Mayvis sugere, você confere e envia/.test(texto)) throw new Error("falta a regra permanente no topo da página da Mayvis AI");
+      if (!/responde sozinha no WhatsApp/.test(texto) || !/Ainda não/.test(texto)) throw new Error("a página precisa dizer que ainda não há resposta automática no WhatsApp");
+      for (const preco of ["R$ 49,90", "R$ 69,90", "R$ 34,90", "R$ 499"]) if (!texto.includes(preco)) throw new Error("falta o preço vigente na página da Mayvis AI: " + preco);
+      const cta = await p.locator('a.ir-conta[data-pacote="venus"]').first().getAttribute("href");
+      if (!/conta\.html%3Fpacote%3Dvenus/.test(cta || "")) throw new Error("o botão principal não leva à conta com o pacote da Mayvis AI: " + cta);
+    }],
     ["vindex-faixa-pdf", "vlop-clean.html", async (p) => {
       const f = p.locator("a.vv-faixa"); await f.scrollIntoViewIfNeeded();
       if (!(await f.isVisible())) throw new Error("a faixa do PDFácil não aparece na página do Vlop Clean");
