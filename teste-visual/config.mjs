@@ -980,6 +980,8 @@ export default {
     }]),,
     ["mayvis-ai-regra-e-planos", "mayvis-ai.html", async (p) => {
       await p.evaluate(() => document.querySelectorAll(".rev").forEach((e) => e.classList.add("v")));
+      // innerText ignora dúvida fechada: abre todas antes de ler.
+      await p.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
       const texto = await p.locator("body").innerText();
       if (!/Mayvis sugere, você confere e envia/.test(texto)) throw new Error("falta a regra permanente no topo da página da Mayvis AI");
       if (!/responde sozinha no WhatsApp/.test(texto) || !/Ainda não/.test(texto)) throw new Error("a página precisa dizer que ainda não há resposta automática no WhatsApp");
