@@ -1,5 +1,3 @@
 User-agent: *
 Allow: /
-Disallow: /conta.html
-Disallow: /assinar.html
-Sitemap: https://vetorial.tech/sitemap.xml
+Sitemap: https://venus-servidor.tonysantquees95.workers.dev/sitemap.xml
