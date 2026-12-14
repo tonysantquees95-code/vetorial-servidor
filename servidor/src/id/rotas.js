@@ -1,4 +1,5 @@
 // Rotas do Vetorial ID: /id (tela de login) e /id/* (API).
+import { contarEtapa } from "../dev/funil.js";
 import { estadoDaAssinatura, iniciarCobranca } from "../loja/assinatura.js";
 import { ErroLoja, comPrivilegios } from "../loja/lojas.js";
 import { contaComAcesso, MSG_SEM_ACESSO } from "./acesso.js";
@@ -75,7 +76,10 @@ async function tratarIdInterno(req, env, url, caminho) {
       // Senha de 6 números + pergunta secreta são obrigatórias no cadastro (recuperar a senha sem e-mail).
       if (d.recuperacao) conferirRecuperacao(d.recuperacao);
       else if (String(d.app || "venus") !== "venus") throw new ErroId(400, "recuperacao_obrigatoria", "Crie a senha de recuperação (6 números) e a pergunta secreta para terminar o cadastro.");
-      return json(await comLicenca(env, await cadastrar(env, { ...d, lojaExistente, exigirTelefone: false, ip: req.headers.get("cf-connecting-ip") || "", recuperacao: d.recuperacao || null }), origem), 201);
+      const novo = await cadastrar(env, { ...d, lojaExistente, exigirTelefone: false, ip: req.headers.get("cf-connecting-ip") || "", recuperacao: d.recuperacao || null });
+      // funil: só soma 1 no dia e na origem (o app chama sem "canal" e conta como app). Não guarda nada da pessoa.
+      await contarEtapa(env, "cadastro", d.canal === undefined ? "app" : d.canal);
+      return json(await comLicenca(env, novo, origem), 201);
     }
     if (caminho === "/id/entrar" && req.method === "POST") {
       const d = await corpo(req);

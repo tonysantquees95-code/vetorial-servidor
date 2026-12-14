@@ -21,6 +21,25 @@ window.VENUS.instagram = "https://www.instagram.com/vetorial_tech/";
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") for (const m of menus()) m.open = false; });
 })();
 
+// De onde a visita veio, numa lista curta: o utm_source do link (as postagens usam) ou o site que mandou a pessoa. Nada além do nome da origem.
+function origemDaVisita(utm, referrer, host) {
+  const lista = ["instagram", "google", "whatsapp", "facebook", "tiktok", "youtube", "busca", "indicacao"];
+  const u = String(utm || "").trim().toLowerCase();
+  if (u) { if (u === "ig") return "instagram"; if (u === "fb") return "facebook"; if (u === "wa") return "whatsapp"; return lista.includes(u) ? u : "outro"; }
+  let r = "";
+  try { r = new URL(referrer).hostname.toLowerCase(); } catch { return "direto"; }
+  if (!r || r === host) return "direto";
+  const tem = (...d) => d.some((x) => r === x || r.endsWith("." + x));
+  if (tem("instagram.com")) return "instagram";
+  if (tem("facebook.com", "fb.com", "fb.me")) return "facebook";
+  if (tem("whatsapp.com", "wa.me")) return "whatsapp";
+  if (tem("tiktok.com")) return "tiktok";
+  if (tem("youtube.com", "youtu.be")) return "youtube";
+  if (/(^|\.)google\.[a-z.]+$/.test(r)) return "google";
+  if (tem("bing.com", "duckduckgo.com", "yahoo.com", "ecosia.org", "brave.com")) return "busca";
+  return "outro";
+}
+
 // Conta quantas pessoas entraram no site (uma vez por página e por visita). Não guarda IP nem cookie: o servidor só conta visitantes do dia.
 (() => {
   try {
@@ -28,7 +47,13 @@ window.VENUS.instagram = "https://www.instagram.com/vetorial_tech/";
     const marca = `vt.visita.${p}`;
     if (sessionStorage.getItem(marca)) return;
     sessionStorage.setItem(marca, "1");
-    const alvo = `${window.VENUS.api}/site/visita?p=${encodeURIComponent(p)}`;
+    // Na primeira página da visita, guarda de onde a pessoa veio (só um nome curto da lista, como "instagram") e conta a entrada no funil.
+    let o = "";
+    if (!sessionStorage.getItem("vt.origem")) {
+      o = origemDaVisita(new URLSearchParams(location.search).get("utm_source"), document.referrer, location.hostname);
+      sessionStorage.setItem("vt.origem", o);
+    }
+    const alvo = `${window.VENUS.api}/site/visita?p=${encodeURIComponent(p)}${o ? `&o=${encodeURIComponent(o)}` : ""}`;
     if (navigator.sendBeacon) navigator.sendBeacon(alvo, ""); else fetch(alvo, { method: "POST", keepalive: true, mode: "no-cors" });
   } catch { /* sem contador: o site funciona igual */ }
 })();
