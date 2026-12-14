@@ -491,20 +491,20 @@ test("Vetorial ID: o V-Space (vspace) cria conta e entra, sem limite de aparelho
   assert.equal((await post(env, "/id/entrar", { email: base.email, senha: base.senha, dispositivo: disp(5), app: "vspace" })).status, 200);
 });
 
-test("/id/github: só o administrador recebe o token de leitura do GitHub (DeepNux)", async () => {
+test("/id/github: o token do GitHub do servidor nunca sai, nem para o administrador", async () => {
   const env = { ...ENV(), GITHUB_TOKEN: "github_pat_de_teste_0123456789", ADMIN_EMAIL: "dono@vetorial.test" };
-  const get = (t) => tratarId(req(t, "https://v.test/id/github", { method: "GET" }), env, new URL("https://v.test/id/github"), "/id/github");
+  const get = (t, e = env) => tratarId(req(t, "https://v.test/id/github", { method: "GET" }), e, new URL("https://v.test/id/github"), "/id/github");
   const comum = await cadastrar(env, { email: "gente@exemplo.com", senha: "senha-forte-1", nome: "Gente", dispositivo: disp(1, "windows"), app: "vynx" });
   const negado = await get(comum.token);
   assert.equal(negado.status, 403);
   assert.ok(!JSON.stringify(await negado.json()).includes("github_pat"));
   const dono = await cadastrar(env, { email: "dono@vetorial.test", senha: "senha-forte-1", nome: "Dono", dispositivo: disp(2, "windows"), app: "vynx" });
-  const ok = await get(dono.token);
-  assert.equal(ok.status, 200);
-  assert.equal((await ok.json()).token, "github_pat_de_teste_0123456789");
-  assert.equal(ok.headers.get("cache-control"), "no-store");
-  const semToken = await tratarId(req(dono.token, "https://v.test/id/github", { method: "GET" }), { ...env, GITHUB_TOKEN: "" }, new URL("https://v.test/id/github"), "/id/github");
-  assert.equal(semToken.status, 503);
+  const r = await get(dono.token);
+  const texto = await r.text();
+  assert.equal(r.status, 410, "o administrador também não recebe o token");
+  assert.ok(!texto.includes("github_pat"), "o valor do token não aparece na resposta");
+  assert.match(texto, /github_desligado/);
+  assert.equal((await get(dono.token, { ...env, GITHUB_TOKEN: "" })).status, 410);
 });
 
 test("tentar senhas em muitos e-mails diferentes pela mesma rede é barrado (limite por IP)", async () => {

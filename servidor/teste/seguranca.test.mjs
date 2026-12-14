@@ -266,3 +266,25 @@ test("widget do Pixo: só o administrador cria ou apaga a chave, e ela não abre
   for (const p of ["/dev/usuarios", "/dev/painel", "/dev/alertas", "/dev/cofre/estado", "/dev/eu", "/id/github", "/dev/config"]) assert.ok(barrado((await chamar(env, "GET", p, { t: chave })).s), `${p} com a chave do widget`);
   assert.ok(barrado((await chamar(env, "POST", "/dev/widget/chave", { t: chave, corpo: {} })).s), "a chave não cria outra chave");
 });
+
+// Brecha de 2026-12-13 (avaliação do Vetorial One): /id/github entregava o GITHUB_TOKEN do
+// servidor a uma sessão de administrador; quem roubasse a sessão no navegador levava o token.
+// O token do GitHub do servidor nunca sai do Worker, nem para o administrador, e nenhuma rota
+// pode voltar a devolvê-lo.
+test("token do GitHub do servidor nunca sai, nem para o administrador", async () => {
+  const { readdirSync, readFileSync, statSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const SEGREDO = "github_pat_segredo_do_servidor_0123456789";
+  const env = novoAmbiente({ GITHUB_TOKEN: SEGREDO });
+  const dono = await cadastrar(env, "dono@x.com", 41);
+  env.ADMIN_EMAIL = "dono@x.com"; // o e-mail da administração não se cadastra pelo site; vira admin depois
+  const r = await chamar(env, "GET", "/id/github", { t: dono });
+  assert.equal(r.s, 410);
+  assert.ok(!r.tx.includes(SEGREDO));
+  // nenhum arquivo do servidor põe o GITHUB_TOKEN dentro de uma resposta json(...)
+  const raiz = new URL("../src/", import.meta.url).pathname;
+  const arquivos = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? arquivos(p) : p.endsWith(".js") ? [p] : []; });
+  for (const f of arquivos(raiz)) {
+    for (const linha of readFileSync(f, "utf8").split("\n")) assert.ok(!/json\([^)]*GITHUB_TOKEN/.test(linha), `${f}: ${linha.trim()}`);
+  }
+});
