@@ -8,3 +8,7 @@ Vetorial ID (conta e login), IA da Mayvis AI, saves do RoyalHub, Voxix ao vivo, 
 - `.github/workflows/servidor.yml` — publica no Cloudflare a cada mudança em `servidor/`, `site/` ou no próprio fluxo.
 
 Os apps continuam falando com o mesmo endereço (`venus-servidor.tonysantquees95.workers.dev`).
+
+## SEO: endereço-base do site
+
+Canonical, Open Graph, Twitter Card, JSON-LD, `sitemap.xml` e `robots.txt` apontam para o endereço-base único de `scripts/site-url.mjs` (hoje o `workers.dev`, que é onde o site responde). Para trocar — por exemplo, no dia em que o domínio próprio estiver ligado ao Worker — mude só essa constante e rode `node scripts/aplicar-seo.mjs`, que reescreve as páginas públicas, o sitemap e o robots. O teste `servidor/teste/seo.test.mjs` falha se algum arquivo ficar apontando para o endereço antigo.
