@@ -18,6 +18,8 @@ export const REPO_DO_AETHERIS = "tonysantquees95-code/aetheris";
 export const REPO_DO_VEXPERYON = "tonysantquees95-code/vexperyon";
 export const REPO_DO_BRAZZUCA = "tonysantquees95-code/brazzuca";
 export const REPO_DO_PAINEL = "tonysantquees95-code/vetorial-dev-center";
+// Marvin (mordomo da suíte): repositório privado, tags android-1.N (Marvin.apk); o link sai assinado pelo token do servidor.
+export const REPO_DO_MARVIN = "tonysantquees95-code/marvin";
 
 /** VibeMusic Hub publica em semver (v0.1.2, v0.2.0); o cadastro antigo esperava v1.N.
  *  O "numero" continua um inteiro comparável: semver vira maior*1e6 + menor*1e3 + correção
@@ -59,6 +61,7 @@ const APPS = {
   "paineldev-android": { repo: REPO_DO_PAINEL, tag: /^dev-1\.(\d+)$/, arquivo: (n) => /^VenusDev\.apk$/i.test(n), publico: true },
   "paineldev-windows": { repo: REPO_DO_PAINEL, tag: /^dev-1\.(\d+)$/, arquivo: (n) => /^VetorialDev-Setup\.exe$/i.test(n), publico: true },
   "velox-android": { repo: REPO_DO_VELOX, tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Velox\.apk$/i.test(n), publico: true },
+  "marvin-android": { repo: REPO_DO_MARVIN, tag: /^android-1\.(\d+)$/, arquivo: (n) => /^Marvin\.apk$/i.test(n) },
   "velox-windows": { repo: REPO_DO_VELOX, tag: /^windows-1\.(\d+)$/, arquivo: (n) => /^Velox-Instalador-.*\.exe$/i.test(n), publico: true },
 };
 
