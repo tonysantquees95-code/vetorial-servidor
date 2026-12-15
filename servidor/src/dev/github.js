@@ -80,8 +80,10 @@ export const PROJETOS = [
       { app: "vexperyon-android", rotulo: "Vexperyon (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Vexperyon\.apk$/i.test(n) },
       { app: "vexperyon-windows", rotulo: "Vexperyon (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VexperyonSetup\.exe$/i.test(n) },
     ] },
-  { id: "marvin", nome: "Marvin · Mordomo da suíte", repo: REPO_MARVIN, descricao: "Assistente pessoal e mordomo por voz (\"Ei Marvin\") ou texto: Android agora, Windows e Linux depois.", apks: [
+  { id: "marvin", nome: "Marvin · Mordomo da suíte", repo: REPO_MARVIN, descricao: "Assistente pessoal e mordomo por voz (\"Ei Marvin\") ou texto: Android, Windows e Linux com as mesmas funções.", apks: [
       { app: "marvin-android", rotulo: "Marvin (Android)", tag: /^android-1\.(\d+)$/, arquivo: (n) => /^Marvin\.apk$/i.test(n) },
+      { app: "marvin-windows", rotulo: "Marvin (Windows)", tag: /^pc-1\.(\d+)$/, arquivo: (n) => /^MarvinSetup\.exe$/i.test(n) },
+      { app: "marvin-linux", rotulo: "Marvin (Linux)", tag: /^pc-1\.(\d+)$/, arquivo: (n) => /^Marvin\.deb$/i.test(n) },
     ] },
   { id: "vynx", nome: "DeepNux", repo: REPO_VYNX, descricao: "Espaço para desenvolver e testar no computador (Linux e Windows).", apks: [
       { app: "vynx-windows", rotulo: "DeepNux (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VynxSetup\.exe$/i.test(n) },
