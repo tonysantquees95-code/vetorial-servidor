@@ -14,7 +14,8 @@ export const TTL_ATIVA_MS = 5 * 60_000; // sem ping por 5 minutos = sessão inat
 export const APPS_COM_LIMITE = new Set(["venus", "vindex", "vortex", "vyntem"]);
 // "one" = Vetorial One (ambiente dev): entra com o Vetorial ID sem limite de
 // aparelhos/sessões, sem bloqueio pago e sem começar o teste da Mayvis.
-const APPS_DE_LOGIN = new Set([...APPS_COM_LIMITE, "velox", "drive", "voxix", "vspace", "vynx", "brazzuca", "one"]);
+// "marvin" = Marvin, o mordomo pessoal da suíte (Android, Windows e Linux): sem limite de aparelhos e sem começar o teste.
+const APPS_DE_LOGIN = new Set([...APPS_COM_LIMITE, "velox", "drive", "voxix", "vspace", "vynx", "brazzuca", "one", "marvin"]);
 export function appDeLogin(app, dispositivoId = "") {
   // versões antigas do Vlop Clean não diziam o app: o identificador do aparelho começa com "vindex-"
   const a = String(app || (String(dispositivoId).startsWith("vindex-") ? "vindex" : "venus")).trim().toLowerCase();

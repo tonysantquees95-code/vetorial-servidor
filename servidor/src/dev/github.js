@@ -19,6 +19,7 @@ export const REPO_VEXPERYON = "tonysantquees95-code/vexperyon";
 export const REPO_DEV_CENTER = "tonysantquees95-code/vetorial-dev-center";
 export const REPO_SERVIDOR = "tonysantquees95-code/vetorial-servidor";
 export const REPO_DESEJO = "tonysantquees95-code/desejo-de-intimidade";
+export const REPO_MARVIN = "tonysantquees95-code/marvin";
 
 /** Projetos do ecossistema. Vlop Clean e RoyalHub ganham repositório pelo painel (dev_config "repo:<id>") ou pela variável do Worker. */
 export const PROJETOS = [
@@ -78,6 +79,9 @@ export const PROJETOS = [
   { id: "vexperyon", nome: "Vexperyon · Testes do Painel Dev", repo: REPO_VEXPERYON, descricao: "Testa os apps da suíte num Android virtual e mostra capturas e relatório (Android, Windows e web).", foraDoStatus: ["Laboratório de testes"], apks: [
       { app: "vexperyon-android", rotulo: "Vexperyon (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^Vexperyon\.apk$/i.test(n) },
       { app: "vexperyon-windows", rotulo: "Vexperyon (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VexperyonSetup\.exe$/i.test(n) },
+    ] },
+  { id: "marvin", nome: "Marvin · Mordomo da suíte", repo: REPO_MARVIN, descricao: "Assistente pessoal e mordomo por voz (\"Ei Marvin\") ou texto: Android agora, Windows e Linux depois.", apks: [
+      { app: "marvin-android", rotulo: "Marvin (Android)", tag: /^android-1\.(\d+)$/, arquivo: (n) => /^Marvin\.apk$/i.test(n) },
     ] },
   { id: "vynx", nome: "DeepNux", repo: REPO_VYNX, descricao: "Espaço para desenvolver e testar no computador (Linux e Windows).", apks: [
       { app: "vynx-windows", rotulo: "DeepNux (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VynxSetup\.exe$/i.test(n) },
