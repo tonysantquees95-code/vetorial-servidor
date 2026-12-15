@@ -153,3 +153,69 @@ test("caminho fora do Forge devolve null (outras rotas do ID seguem)", async () 
     caminho: "/id/eu", url: url("/id/eu"), metodo: "GET", ehAdministrador: true, buscar,
   }), null);
 });
+
+// ---- Issue #5: PRs, builds, deploys e resumo de atenção (somente leitura) ----
+import { mapearPr, mapearBuild, estadoDoBuild, mapearDeploy } from "../src/one/forge.js";
+
+const runGithub = (extra = {}) => ({
+  id: 77, name: "CI", head_branch: "main", event: "push", status: "completed", conclusion: "failure",
+  head_sha: "abcdef1234567", head_commit: { message: "fix: algo\n\ncorpo" },
+  created_at: "2026-12-14T10:00:00Z", updated_at: "2026-12-14T10:05:00Z",
+  html_url: "https://github.com/dono/vetorial-one/actions/runs/77",
+  // não pode vazar:
+  repository: { private: true }, triggering_actor: { login: "x" }, ...extra,
+});
+
+test("mapeia PR, build e deploy só com campos mínimos", () => {
+  const pr = mapearPr({ number: 3, title: "feat", user: { login: "dono" }, draft: false, head: { ref: "f" }, base: { ref: "main" }, requested_reviewers: [{}], html_url: "https://github.com/x/pull/3", body: "segredo no corpo" });
+  assert.equal(pr.numero, 3);
+  assert.equal(pr.revisoresPedidos, 1);
+  assert.ok(!JSON.stringify(pr).includes("segredo"));
+  const b = mapearBuild(runGithub());
+  assert.equal(b.sha, "abcdef1");
+  assert.equal(b.mensagem, "fix: algo");
+  assert.equal(estadoDoBuild(b), "falhou");
+  assert.equal(estadoDoBuild({ ...b, status: "in_progress" }), "rodando");
+  assert.equal(estadoDoBuild({ ...b, conclusao: "success" }), "verde");
+  assert.ok(!JSON.stringify(b).includes("triggering_actor"));
+  const d = mapearDeploy({ id: 9, environment: "github-pages", ref: "main", sha: "1234567890" },
+    { state: "success", created_at: "2026-12-14T10:00:00Z", environment_url: "https://dono.github.io/x/", log_url: "https://interno" });
+  assert.equal(d.estado, "success");
+  assert.equal(d.url, "https://dono.github.io/x/");
+  assert.ok(!JSON.stringify(d).includes("interno"));
+  assert.equal(mapearDeploy({ id: 1 }, { state: "error", environment_url: "javascript:alert(1)" }).url, null);
+});
+
+test("rotas de PRs, builds e deploys: só GET, só repo do dono do token", async () => {
+  const { buscar, chamadas } = buscarMock([
+    ["/user/repos", () => jsonResp([repoGithub()])],
+    ["/user", () => jsonResp({ login: "dono" })],
+    ["/pulls", () => jsonResp([{ number: 5, title: "PR", user: { login: "dono" }, head: { ref: "f" }, base: { ref: "main" } }])],
+    ["/actions/runs", () => jsonResp({ workflow_runs: [runGithub()] })],
+    ["/statuses", () => jsonResp([{ state: "success", environment_url: "https://dono.github.io/x/" }])],
+    ["/deployments", () => jsonResp([{ id: 9, environment: "github-pages", ref: "main", sha: "1234567" }])],
+  ]);
+  const chamarForge = (p) => tratarForge(ENV, { caminho: p.split("?")[0], url: url(p), metodo: "GET", ehAdministrador: true, buscar });
+  const prs = await chamarForge("/id/forge/repos/dono/r-prs/prs?atualizar=1");
+  assert.equal(prs.prs[0].numero, 5);
+  const builds = await chamarForge("/id/forge/repos/dono/r-builds/builds?atualizar=1");
+  assert.equal(builds.builds[0].estado, "falhou");
+  const deploys = await chamarForge("/id/forge/repos/dono/r-deploys/deploys?atualizar=1");
+  assert.equal(deploys.deploys[0].estado, "success");
+  await assert.rejects(() => chamarForge("/id/forge/repos/outro/r/prs?atualizar=1"), (e) => e.codigo === "repo_nao_encontrado");
+  await assert.rejects(() => tratarForge(ENV, { caminho: "/id/forge/repos/dono/r/prs", url: url("/id/forge/repos/dono/r/prs"), metodo: "POST", ehAdministrador: true, buscar }), (e) => e.status === 405);
+  assert.ok(chamadas.every((c) => c.metodo === "GET"));
+});
+
+test("resumo de atenção: último build e PRs abertos por repositório", async () => {
+  const { buscar } = buscarMock([
+    ["/commits?per_page=1", () => jsonResp([commitGithub])],
+    ["/user/repos", () => jsonResp([repoGithub(), repoGithub({ id: 11, name: "velho", full_name: "dono/velho", archived: true })])],
+    ["/pulls", () => jsonResp([{ number: 1 }, { number: 2 }])],
+    ["/actions/runs", () => jsonResp({ workflow_runs: [runGithub()] })],
+  ]);
+  const r = await tratarForge(ENV, { caminho: "/id/forge/atencao", url: url("/id/forge/atencao?atualizar=1"), metodo: "GET", ehAdministrador: true, buscar });
+  assert.equal(r.itens.length, 1, "repositório arquivado fica de fora");
+  assert.equal(r.itens[0].build.estado, "falhou");
+  assert.equal(r.itens[0].prsAbertos, 2);
+});
