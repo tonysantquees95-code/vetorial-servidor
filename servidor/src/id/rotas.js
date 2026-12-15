@@ -10,6 +10,7 @@ import { paginaDeLogin, paginaSso } from "./pagina.js";
 import { ehAdmin } from "../dev/admin.js";
 import { comCors, preflight, origensPermitidas } from "../ia/cors.js";
 import { tratarForge, ErroForge } from "../one/forge.js";
+import { tratarConexaoGithub, retornoDoGithub, fonteGithubDoUsuario } from "../one/github-usuario.js";
 import { tratarAcoes, ErroAcoes } from "../one/acoes.js";
 
 // CORS de verdade vem de ia/cors.js (lista de origens), aplicado na porta de entrada de cada rota.
@@ -96,6 +97,9 @@ async function tratarIdInterno(req, env, url, caminho) {
     if (caminho === "/id/recuperar/confirmar" && req.method === "POST") return json(await confirmarRecuperacao(env, { ...(await corpo(req)), ip: req.headers.get("cf-connecting-ip") || "" }));
     if (caminho === "/id/reativar" && req.method === "POST") return json(await reativar(env, tokenDoPedido(req), (await corpo(req)).encerrar));
 
+    // Volta do GitHub ao conectar o Forge do Vetorial One: redirecionamento do
+    // navegador, sem sessão no cabeçalho; o "state" de uso único liga à conta.
+    if (caminho === "/id/forge/github/retorno" && req.method === "GET") return retornoDoGithub(env, url);
     const ctx = await validarSessao(env, req, {});
     if (caminho === "/id/ping" && req.method === "POST") {
       const l = await licenca(env, ctx.usuario, origem, false, undefined, undefined, ctx.dispositivo);
@@ -126,8 +130,14 @@ async function tratarIdInterno(req, env, url, caminho) {
     }
     // Forge do Vetorial One (somente leitura): proxy do GitHub com o token do
     // servidor; o navegador nunca recebe o token. Ver src/one/forge.js.
+    const conexao = await tratarConexaoGithub(env, {
+      caminho, url, metodo: req.method, usuario: ctx.usuario.id,
+      ehAdministrador: ehAdmin(env, ctx.usuario.email), lerCorpo: () => corpo(req),
+    });
+    if (conexao) return json(conexao);
     const forge = await tratarForge(env, {
       caminho, url, metodo: req.method, ehAdministrador: ehAdmin(env, ctx.usuario.email),
+      fonteUsuario: () => fonteGithubDoUsuario(env, ctx.usuario.id),
     });
     if (forge) return json(forge);
     // Registro das ações da Mayvis no Vetorial One (da própria conta). Ver src/one/acoes.js.

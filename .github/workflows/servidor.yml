@@ -422,6 +422,23 @@ jobs:
             fi
           done
 
+      # Forge do Vetorial One: GitHub de cada pessoa, pelo app do GitHub da Vetorial Tech (só leitura).
+      # Sem os segredos, a tela mostra que a conexão ainda não foi ligada.
+      - name: App do GitHub do Forge (Vetorial One)
+        env:
+          GITHUB_APP_CLIENT_ID: ${{ secrets.ONE_GITHUB_APP_CLIENT_ID }}
+          GITHUB_APP_CLIENT_SECRET: ${{ secrets.ONE_GITHUB_APP_CLIENT_SECRET }}
+          GITHUB_APP_SLUG: ${{ secrets.ONE_GITHUB_APP_SLUG }}
+        run: |
+          for nome in GITHUB_APP_CLIENT_ID GITHUB_APP_CLIENT_SECRET GITHUB_APP_SLUG; do
+            valor="${!nome}"
+            if [ -n "$valor" ]; then
+              printf '%s' "$valor" | $WRANGLER secret put "$nome"
+            else
+              echo "::notice::ONE_$nome não está nos segredos do repositório; a conexão do GitHub por pessoa fica desligada."
+            fi
+          done
+
       # Painel Dev da Vetorial Tech: o convite do primeiro acesso do administrador. Use o segredo DEV_CONVITE do
       # repositório; sem ele, sai um código derivado (estável). O valor NUNCA é impresso (repositório público):
       # para saber o código, crie o segredo DEV_CONVITE no repositório com o valor que você quiser.
