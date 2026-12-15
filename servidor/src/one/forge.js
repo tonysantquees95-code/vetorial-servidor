@@ -4,9 +4,10 @@
 // - O token do GitHub (GITHUB_TOKEN, só leitura) NUNCA sai do Worker: o
 //   navegador fala com /id/forge/* autenticado pelo Vetorial ID e recebe só
 //   os campos mínimos mapeados aqui. Nada de repassar o JSON bruto do GitHub.
-// - Enquanto não existe OAuth do GitHub por usuário, só a conta
-//   administradora (dona do token) lê o Forge; qualquer outra conta recebe
-//   github_nao_conectado e a tela mostra "conectar GitHub" sem inventar dados.
+// - A conta administradora lê com o token do servidor (só os repositórios do
+//   dono do token). Qualquer outra conta lê com o GitHub que ela mesma
+//   conectou pelo app do GitHub, só leitura, e só os repositórios que escolheu
+//   (ver github-usuario.js); sem conexão recebe github_nao_conectado.
 // - Só GET na API do GitHub, só repositórios do dono do token (owner precisa
 //   ser o login do token), cache curto na borda e rate limit traduzido.
 import { comPrazo } from "../prazo.js";
@@ -26,11 +27,30 @@ const DIAS_ATENCAO = 90;
 const TTL_REPOS = 300;
 const TTL_DETALHE = 120;
 
+/**
+ * De onde o Forge lê: a conta administradora (GITHUB_TOKEN do servidor, só os
+ * repositórios do dono do token) ou o GitHub que a própria pessoa conectou
+ * (token do app do GitHub, só leitura, só os repositórios que ela escolheu).
+ * O cache é separado por fonte, então uma conta nunca lê o cache da outra.
+ */
+export function fonteAdministradora(env) {
+  return { __fonte: true, token: env.GITHUB_TOKEN, prefixo: "adm", escolhidos: null };
+}
+
+export function fonteDoUsuario({ token, usuario, versao, escolhidos }) {
+  return {
+    __fonte: true, token, prefixo: `u:${usuario}:${versao}`,
+    escolhidos: new Set((escolhidos || []).map((x) => String(x).toLowerCase())),
+  };
+}
+
+const fonteDe = (x) => (x && x.__fonte ? x : fonteAdministradora(x || {}));
+
 function gh(env, caminho, buscar) {
   return comPrazo(`https://api.github.com${caminho}`, {
     method: "GET",
     headers: {
-      Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+      Authorization: `Bearer ${fonteDe(env).token}`,
       "User-Agent": "vetorial-one-forge",
       "X-GitHub-Api-Version": "2022-11-28",
       Accept: "application/vnd.github+json",
@@ -62,9 +82,9 @@ async function lerGithub(env, caminho, buscar) {
 }
 
 /** Cache curto na borda; `atualizar` ignora a leitura, mas grava o novo valor. */
-async function comCacheForge(chave, ttl, atualizar, buscarValor) {
+async function comCacheForge(env, chave, ttl, atualizar, buscarValor) {
   const cache = typeof caches !== "undefined" ? caches.default : null;
-  const req = new Request(`https://cache.venus/one-forge/${encodeURIComponent(chave)}`);
+  const req = new Request(`https://cache.venus/one-forge/${encodeURIComponent(`${fonteDe(env).prefixo}:${chave}`)}`);
   if (cache && !atualizar) {
     const g = await cache.match(req);
     if (g) return g.json();
@@ -120,7 +140,7 @@ export function mapearRepo(r, ultimoCommit, agora = Date.now()) {
 }
 
 async function loginDoToken(env, buscar, atualizar) {
-  return comCacheForge("login", 3600, atualizar, async () => {
+  return comCacheForge(env, "login", 3600, atualizar, async () => {
     const eu = await lerGithub(env, "/user", buscar);
     return texto(eu.login, 120);
   });
@@ -142,10 +162,13 @@ async function ultimoCommitDoRepo(env, repo, buscar) {
 }
 
 export async function listarReposForge(env, { atualizar = false, buscar = fetch, agora = Date.now() } = {}) {
-  return comCacheForge("repos", TTL_REPOS, atualizar, async () => {
-    const lista = await lerGithub(
-      env, "/user/repos?affiliation=owner&sort=pushed&direction=desc&per_page=100", buscar);
-    const repos = Array.isArray(lista) ? lista : [];
+  return comCacheForge(env, "repos", TTL_REPOS, atualizar, async () => {
+    const f = fonteDe(env);
+    const lista = await lerGithub(env, f.escolhidos
+      ? "/user/repos?sort=pushed&direction=desc&per_page=100"
+      : "/user/repos?affiliation=owner&sort=pushed&direction=desc&per_page=100", buscar);
+    const repos = (Array.isArray(lista) ? lista : [])
+      .filter((r) => !f.escolhidos || f.escolhidos.has(String(r.full_name || "").toLowerCase()));
     // Último commit por repo, em lotes pequenos para não estourar o limite secundário.
     const comCommit = [];
     for (let i = 0; i < repos.length; i += 6) {
@@ -157,7 +180,15 @@ export async function listarReposForge(env, { atualizar = false, buscar = fetch,
   });
 }
 
-async function conferirDono(env, dono, buscar, atualizar) {
+async function conferirDono(env, dono, nome, buscar, atualizar) {
+  const f = fonteDe(env);
+  if (f.escolhidos) {
+    // GitHub da própria pessoa: só os repositórios que ela escolheu no Vetorial One.
+    if (!f.escolhidos.has(`${dono}/${nome}`.toLowerCase())) {
+      throw new ErroForge(404, "repo_nao_encontrado", "Repositório não encontrado no GitHub.");
+    }
+    return;
+  }
   const login = await loginDoToken(env, buscar, atualizar);
   if (!login || dono.toLowerCase() !== login.toLowerCase()) {
     throw new ErroForge(404, "repo_nao_encontrado", "Repositório não encontrado no GitHub.");
@@ -165,8 +196,8 @@ async function conferirDono(env, dono, buscar, atualizar) {
 }
 
 export async function branchesForge(env, dono, nome, { atualizar = false, buscar = fetch } = {}) {
-  await conferirDono(env, dono, buscar, atualizar);
-  return comCacheForge(`branches:${dono}/${nome}`, TTL_DETALHE, atualizar, async () => {
+  await conferirDono(env, dono, nome, buscar, atualizar);
+  return comCacheForge(env, `branches:${dono}/${nome}`, TTL_DETALHE, atualizar, async () => {
     const repo = await lerGithub(env, `/repos/${encodeURIComponent(dono)}/${encodeURIComponent(nome)}`, buscar);
     const lista = await lerGithub(
       env, `/repos/${encodeURIComponent(dono)}/${encodeURIComponent(nome)}/branches?per_page=100`, buscar);
@@ -182,9 +213,9 @@ export async function branchesForge(env, dono, nome, { atualizar = false, buscar
 }
 
 export async function commitsForge(env, dono, nome, branch, { atualizar = false, buscar = fetch } = {}) {
-  await conferirDono(env, dono, buscar, atualizar);
+  await conferirDono(env, dono, nome, buscar, atualizar);
   const alvo = texto(branch, 200);
-  return comCacheForge(`commits:${dono}/${nome}:${alvo}`, TTL_DETALHE, atualizar, async () => {
+  return comCacheForge(env, `commits:${dono}/${nome}:${alvo}`, TTL_DETALHE, atualizar, async () => {
     const lista = await lerGithub(
       env,
       `/repos/${encodeURIComponent(dono)}/${encodeURIComponent(nome)}/commits?per_page=20${alvo ? `&sha=${encodeURIComponent(alvo)}` : ""}`,
@@ -256,17 +287,17 @@ export function mapearDeploy(d, status) {
 const base = (dono, nome) => `/repos/${encodeURIComponent(dono)}/${encodeURIComponent(nome)}`;
 
 export async function prsForge(env, dono, nome, { atualizar = false, buscar = fetch } = {}) {
-  await conferirDono(env, dono, buscar, atualizar);
-  return comCacheForge(`prs:${dono}/${nome}`, TTL_DETALHE, atualizar, async () => {
+  await conferirDono(env, dono, nome, buscar, atualizar);
+  return comCacheForge(env, `prs:${dono}/${nome}`, TTL_DETALHE, atualizar, async () => {
     const lista = await lerGithub(env, `${base(dono, nome)}/pulls?state=open&sort=updated&direction=desc&per_page=30`, buscar);
     return { prs: (Array.isArray(lista) ? lista : []).map(mapearPr).filter(Boolean) };
   });
 }
 
 export async function buildsForge(env, dono, nome, branch, { atualizar = false, buscar = fetch } = {}) {
-  await conferirDono(env, dono, buscar, atualizar);
+  await conferirDono(env, dono, nome, buscar, atualizar);
   const alvo = texto(branch, 200);
-  return comCacheForge(`builds:${dono}/${nome}:${alvo}`, TTL_DETALHE, atualizar, async () => {
+  return comCacheForge(env, `builds:${dono}/${nome}:${alvo}`, TTL_DETALHE, atualizar, async () => {
     const r = await lerGithub(env, `${base(dono, nome)}/actions/runs?per_page=15${alvo ? `&branch=${encodeURIComponent(alvo)}` : ""}`, buscar);
     const builds = (Array.isArray(r?.workflow_runs) ? r.workflow_runs : []).map(mapearBuild).filter(Boolean);
     return { builds: builds.map((b) => ({ ...b, estado: estadoDoBuild(b) })) };
@@ -274,8 +305,8 @@ export async function buildsForge(env, dono, nome, branch, { atualizar = false, 
 }
 
 export async function deploysForge(env, dono, nome, { atualizar = false, buscar = fetch } = {}) {
-  await conferirDono(env, dono, buscar, atualizar);
-  return comCacheForge(`deploys:${dono}/${nome}`, TTL_DETALHE, atualizar, async () => {
+  await conferirDono(env, dono, nome, buscar, atualizar);
+  return comCacheForge(env, `deploys:${dono}/${nome}`, TTL_DETALHE, atualizar, async () => {
     const lista = await lerGithub(env, `${base(dono, nome)}/deployments?per_page=5`, buscar);
     const deploys = [];
     for (const d of Array.isArray(lista) ? lista : []) {
@@ -299,7 +330,7 @@ export async function deploysForge(env, dono, nome, { atualizar = false, buscar 
  * responder "quais builds falharam?" e "tem PR aguardando?".
  */
 export async function atencaoForge(env, { atualizar = false, buscar = fetch, agora = Date.now(), quantos = 12 } = {}) {
-  return comCacheForge("atencao", TTL_REPOS, atualizar, async () => {
+  return comCacheForge(env, "atencao", TTL_REPOS, atualizar, async () => {
     const { repos } = await listarReposForge(env, { atualizar, buscar, agora });
     const alvo = repos.filter((r) => !r.arquivado).slice(0, quantos);
     const itens = [];
@@ -333,17 +364,25 @@ export async function atencaoForge(env, { atualizar = false, buscar = fetch, ago
  * Rotas GET /id/forge/* — chamar só com a sessão do Vetorial ID já validada.
  * Devolve null quando o caminho não é do Forge.
  */
-export async function tratarForge(env, { caminho, url, metodo, ehAdministrador, buscar = fetch }) {
+export async function tratarForge(env, { caminho, url, metodo, ehAdministrador, fonteUsuario, buscar = fetch }) {
   if (caminho !== "/id/forge/repos" && caminho !== "/id/forge/atencao" && !caminho.startsWith("/id/forge/repos/")) return null;
   if (metodo !== "GET") throw new ErroForge(405, "metodo_nao_permitido", "O Forge é somente leitura.");
-  if (!ehAdministrador) {
-    throw new ErroForge(403, "github_nao_conectado",
-      "Esta conta ainda não tem um GitHub conectado ao Vetorial One.");
+  let fonte;
+  if (ehAdministrador) {
+    if (!env.GITHUB_TOKEN) {
+      throw new ErroForge(503, "github_nao_configurado",
+        "O servidor ainda não tem o token de leitura do GitHub configurado.");
+    }
+    fonte = fonteAdministradora(env);
+  } else {
+    // GitHub que a própria pessoa conectou (só leitura, só os repositórios escolhidos).
+    fonte = fonteUsuario ? await fonteUsuario() : null;
+    if (!fonte) {
+      throw new ErroForge(403, "github_nao_conectado",
+        "Esta conta ainda não tem um GitHub conectado ao Vetorial One.");
+    }
   }
-  if (!env.GITHUB_TOKEN) {
-    throw new ErroForge(503, "github_nao_configurado",
-      "O servidor ainda não tem o token de leitura do GitHub configurado.");
-  }
+  env = fonte;
   const atualizar = url.searchParams.get("atualizar") === "1";
   if (caminho === "/id/forge/repos") return listarReposForge(env, { atualizar, buscar });
   if (caminho === "/id/forge/atencao") return atencaoForge(env, { atualizar, buscar });
