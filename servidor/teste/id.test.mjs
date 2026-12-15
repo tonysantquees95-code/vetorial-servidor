@@ -410,6 +410,16 @@ test("sync aceita as chaves do Vixial com hífen (tema e senhas)", async () => {
   assert.match("/id/sync/velox-senhas", /^\/id\/sync\/([a-z-]{3,20})$/);
 });
 
+test("sync aceita os modos do Marvin (marvin-modos)", async () => {
+  const env = ENV();
+  const a = await conta(env);
+  const ctx = await validarSessao(env, req(a.token), { agora: T0 + 1000 });
+  const modos = { versao: 1, modos: [{ id: "gamer", nome: "Gamer", gatilhos: ["modo gamer"], musica: "", apps: ["Vortex"], pergunta: "Que jogo vamos jogar hoje?", aoVivo: false }] };
+  assert.equal((await gravarSync(env, ctx, "marvin-modos", modos, 0, T0 + 1000)).versao, 1);
+  assert.match("/id/sync/marvin-modos", /^\/id\/sync\/([a-z-]{3,20})$/);
+  assert.equal((await lerSync(env, ctx, 0)).docs[0].valor.modos[0].nome, "Gamer");
+});
+
 // ---------------------------------------------------------------- recuperação por senha de 6 números e pergunta secreta
 const REC = { pin: "482915", pinConfirma: "482915", pergunta: "Qual era o nome do meu primeiro cachorro?", resposta: "Rex Júnior", respostaConfirma: "rex junior" };
 const post = async (env, caminho, corpo, ip = "1.1.1.1") => {
