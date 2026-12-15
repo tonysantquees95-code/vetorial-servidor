@@ -1,4 +1,4 @@
-// Forge do Vetorial One: leitura do GitHub pelo servidor (issue #4 do vetorial-one).
+// Forge do Vetorial One: leitura do GitHub pelo servidor (issues #4 e #5 do vetorial-one).
 //
 // Segurança:
 // - O token do GitHub (GITHUB_TOKEN, só leitura) NUNCA sai do Worker: o
@@ -194,12 +194,147 @@ export async function commitsForge(env, dono, nome, branch, { atualizar = false,
   });
 }
 
+const primeiraLinha = (m, max = 300) => texto(m, 2000).split("\n")[0].trim().slice(0, max);
+
+export function mapearPr(p) {
+  if (!p || !p.number) return null;
+  return {
+    numero: p.number,
+    titulo: texto(p.title, 300),
+    autor: texto(p.user?.login, 120),
+    rascunho: p.draft === true,
+    branch: texto(p.head?.ref, 200),
+    base: texto(p.base?.ref, 200),
+    criadoEm: texto(p.created_at, 40),
+    atualizadoEm: texto(p.updated_at, 40),
+    revisoresPedidos: Array.isArray(p.requested_reviewers) ? p.requested_reviewers.length : 0,
+    url: texto(p.html_url, 300),
+  };
+}
+
+export function mapearBuild(r) {
+  if (!r || !r.id) return null;
+  return {
+    id: r.id,
+    nome: texto(r.name || r.display_title, 200),
+    branch: texto(r.head_branch, 200),
+    evento: texto(r.event, 40),
+    status: texto(r.status, 40),
+    conclusao: r.conclusion ? texto(r.conclusion, 40) : null,
+    sha: texto(r.head_sha, 64).slice(0, 7),
+    mensagem: primeiraLinha(r.head_commit?.message || r.display_title),
+    criadoEm: texto(r.created_at, 40),
+    atualizadoEm: texto(r.updated_at, 40),
+    url: texto(r.html_url, 300),
+  };
+}
+
+export function estadoDoBuild(b) {
+  if (!b) return "sem_build";
+  if (b.status !== "completed") return "rodando";
+  if (b.conclusao === "success") return "verde";
+  if (b.conclusao === "skipped" || b.conclusao === "neutral") return "neutro";
+  if (b.conclusao === "cancelled") return "cancelado";
+  return "falhou";
+}
+
+export function mapearDeploy(d, status) {
+  if (!d || !d.id) return null;
+  return {
+    id: d.id,
+    ambiente: texto(d.environment, 120),
+    ref: texto(d.ref, 200),
+    sha: texto(d.sha, 64).slice(0, 7),
+    criadoEm: texto(d.created_at, 40),
+    estado: status ? texto(status.state, 40) : "desconhecido",
+    estadoEm: status ? texto(status.created_at, 40) : null,
+    // Só o endereço público do ambiente (ex.: GitHub Pages), nunca log interno.
+    url: status && /^https:\/\//.test(status.environment_url || "") ? texto(status.environment_url, 300) : null,
+  };
+}
+
+const base = (dono, nome) => `/repos/${encodeURIComponent(dono)}/${encodeURIComponent(nome)}`;
+
+export async function prsForge(env, dono, nome, { atualizar = false, buscar = fetch } = {}) {
+  await conferirDono(env, dono, buscar, atualizar);
+  return comCacheForge(`prs:${dono}/${nome}`, TTL_DETALHE, atualizar, async () => {
+    const lista = await lerGithub(env, `${base(dono, nome)}/pulls?state=open&sort=updated&direction=desc&per_page=30`, buscar);
+    return { prs: (Array.isArray(lista) ? lista : []).map(mapearPr).filter(Boolean) };
+  });
+}
+
+export async function buildsForge(env, dono, nome, branch, { atualizar = false, buscar = fetch } = {}) {
+  await conferirDono(env, dono, buscar, atualizar);
+  const alvo = texto(branch, 200);
+  return comCacheForge(`builds:${dono}/${nome}:${alvo}`, TTL_DETALHE, atualizar, async () => {
+    const r = await lerGithub(env, `${base(dono, nome)}/actions/runs?per_page=15${alvo ? `&branch=${encodeURIComponent(alvo)}` : ""}`, buscar);
+    const builds = (Array.isArray(r?.workflow_runs) ? r.workflow_runs : []).map(mapearBuild).filter(Boolean);
+    return { builds: builds.map((b) => ({ ...b, estado: estadoDoBuild(b) })) };
+  });
+}
+
+export async function deploysForge(env, dono, nome, { atualizar = false, buscar = fetch } = {}) {
+  await conferirDono(env, dono, buscar, atualizar);
+  return comCacheForge(`deploys:${dono}/${nome}`, TTL_DETALHE, atualizar, async () => {
+    const lista = await lerGithub(env, `${base(dono, nome)}/deployments?per_page=5`, buscar);
+    const deploys = [];
+    for (const d of Array.isArray(lista) ? lista : []) {
+      let status = null;
+      try {
+        const s = await lerGithub(env, `${base(dono, nome)}/deployments/${encodeURIComponent(d.id)}/statuses?per_page=1`, buscar);
+        status = Array.isArray(s) ? s[0] || null : null;
+      } catch (e) {
+        if (e instanceof ErroForge && e.codigo === "github_limite") throw e;
+      }
+      const m = mapearDeploy(d, status);
+      if (m) deploys.push(m);
+    }
+    return { deploys };
+  });
+}
+
+/**
+ * Resumo do que precisa de atenção nos repositórios mais recentes: último
+ * build da branch padrão e PRs abertos. É o que a barra Ctrl K usa para
+ * responder "quais builds falharam?" e "tem PR aguardando?".
+ */
+export async function atencaoForge(env, { atualizar = false, buscar = fetch, agora = Date.now(), quantos = 12 } = {}) {
+  return comCacheForge("atencao", TTL_REPOS, atualizar, async () => {
+    const { repos } = await listarReposForge(env, { atualizar, buscar, agora });
+    const alvo = repos.filter((r) => !r.arquivado).slice(0, quantos);
+    const itens = [];
+    for (let i = 0; i < alvo.length; i += 4) {
+      const lote = alvo.slice(i, i + 4);
+      itens.push(...await Promise.all(lote.map(async (r) => {
+        const caminho = base(r.dono, r.nome);
+        let build = null;
+        let prsAbertos = 0;
+        try {
+          const runs = await lerGithub(env, `${caminho}/actions/runs?per_page=1&branch=${encodeURIComponent(r.branchPadrao)}`, buscar);
+          const b = mapearBuild(runs?.workflow_runs?.[0]);
+          build = b ? { ...b, estado: estadoDoBuild(b) } : null;
+        } catch (e) {
+          if (e instanceof ErroForge && e.codigo === "github_limite") throw e;
+        }
+        try {
+          const prs = await lerGithub(env, `${caminho}/pulls?state=open&per_page=30`, buscar);
+          prsAbertos = Array.isArray(prs) ? prs.length : 0;
+        } catch (e) {
+          if (e instanceof ErroForge && e.codigo === "github_limite") throw e;
+        }
+        return { repo: r.completo, nome: r.nome, dono: r.dono, branchPadrao: r.branchPadrao, build, prsAbertos };
+      })));
+    }
+    return { itens, geradoEm: agora };
+  });
+}
+
 /**
  * Rotas GET /id/forge/* — chamar só com a sessão do Vetorial ID já validada.
  * Devolve null quando o caminho não é do Forge.
  */
 export async function tratarForge(env, { caminho, url, metodo, ehAdministrador, buscar = fetch }) {
-  if (caminho !== "/id/forge/repos" && !caminho.startsWith("/id/forge/repos/")) return null;
+  if (caminho !== "/id/forge/repos" && caminho !== "/id/forge/atencao" && !caminho.startsWith("/id/forge/repos/")) return null;
   if (metodo !== "GET") throw new ErroForge(405, "metodo_nao_permitido", "O Forge é somente leitura.");
   if (!ehAdministrador) {
     throw new ErroForge(403, "github_nao_conectado",
@@ -211,8 +346,9 @@ export async function tratarForge(env, { caminho, url, metodo, ehAdministrador, 
   }
   const atualizar = url.searchParams.get("atualizar") === "1";
   if (caminho === "/id/forge/repos") return listarReposForge(env, { atualizar, buscar });
+  if (caminho === "/id/forge/atencao") return atencaoForge(env, { atualizar, buscar });
 
-  const m = /^\/id\/forge\/repos\/([^/]+)\/([^/]+)\/(branches|commits)$/.exec(caminho);
+  const m = /^\/id\/forge\/repos\/([^/]+)\/([^/]+)\/(branches|commits|prs|builds|deploys)$/.exec(caminho);
   if (!m) throw new ErroForge(404, "nao_encontrado", "não encontrado");
   const dono = decodeURIComponent(m[1]);
   const nome = decodeURIComponent(m[2]);
@@ -220,5 +356,8 @@ export async function tratarForge(env, { caminho, url, metodo, ehAdministrador, 
     throw new ErroForge(400, "repo_invalido", "Nome de repositório inválido.");
   }
   if (m[3] === "branches") return branchesForge(env, dono, nome, { atualizar, buscar });
+  if (m[3] === "prs") return prsForge(env, dono, nome, { atualizar, buscar });
+  if (m[3] === "builds") return buildsForge(env, dono, nome, url.searchParams.get("branch") || "", { atualizar, buscar });
+  if (m[3] === "deploys") return deploysForge(env, dono, nome, { atualizar, buscar });
   return commitsForge(env, dono, nome, url.searchParams.get("branch") || "", { atualizar, buscar });
 }

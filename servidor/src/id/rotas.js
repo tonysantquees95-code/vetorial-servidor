@@ -10,6 +10,7 @@ import { paginaDeLogin, paginaSso } from "./pagina.js";
 import { ehAdmin } from "../dev/admin.js";
 import { comCors, preflight, origensPermitidas } from "../ia/cors.js";
 import { tratarForge, ErroForge } from "../one/forge.js";
+import { tratarAcoes, ErroAcoes } from "../one/acoes.js";
 
 // CORS de verdade vem de ia/cors.js (lista de origens), aplicado na porta de entrada de cada rota.
 const CORS = {};
@@ -129,6 +130,9 @@ async function tratarIdInterno(req, env, url, caminho) {
       caminho, url, metodo: req.method, ehAdministrador: ehAdmin(env, ctx.usuario.email),
     });
     if (forge) return json(forge);
+    // Registro das ações da Mayvis no Vetorial One (da própria conta). Ver src/one/acoes.js.
+    const acoes = await tratarAcoes(env, { caminho, url, metodo: req.method, ctx, lerCorpo: () => corpo(req) });
+    if (acoes) return json(acoes, req.method === "POST" ? 201 : 200);
     if (caminho === "/id/eu" && req.method === "GET") return json({ id: ctx.usuario.id, email: ctx.usuario.email, nome: ctx.usuario.nome, loja: ctx.usuario.loja });
     if (caminho === "/id/renovar" && req.method === "POST") return json({ ...(await renovarToken(env, ctx)), licenca: await licenca(env, ctx.usuario, origem, false, undefined, undefined, ctx.dispositivo) });
     if (caminho === "/id/sair" && req.method === "POST") { await encerrarSessao(env, ctx.usuario.id, ctx.sessao, "saiu"); return json({ ok: true }); }
@@ -158,6 +162,7 @@ async function tratarIdInterno(req, env, url, caminho) {
     }
     return json({ error: "não encontrado" }, 404);
   } catch (e) {
+    if (e instanceof ErroAcoes) return json({ error: e.message, codigo: e.codigo }, e.status);
     if (e instanceof ErroForge) return json({ error: e.message, codigo: e.codigo, ...(e.dados || {}) }, e.status);
     if (e instanceof ErroLoja) return json({ error: e.message, codigo: e.codigo, ...(e.dados || {}) }, e.status);
     console.error("id", caminho, e && e.stack ? e.stack : e);
