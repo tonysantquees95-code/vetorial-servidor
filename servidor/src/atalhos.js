@@ -6,7 +6,7 @@ export const VORTEX_BAIXAR = "https://github.com/tonysantquees95-code/royalhub/r
 export const VINDEX_BAIXAR = "https://github.com/tonysantquees95-code/vlop-clean/releases/latest/download";
 
 export function ehAtalho(caminho) {
-  return /^\/(venus|vindex|vortex)(\/(android|windows|web))?$|^\/venus\/mac$|^\/paineldev(\/(android|windows))?$|^\/(voxix|velox|vyntem)(\/(android|windows))?$|^\/(drive|vspace|vetogoshi|aetheris)(\/android)?$|^\/vexperyon\/(android|windows)$|^\/brazzuca\/android$|^\/vindex\/linux$|^\/deepnux(\/(windows|linux))?$|^\/vibemusic(\/(linux|appimage|rpm))?$|^\/marvin(\/android)?$/i.test(caminho.toLowerCase());
+  return /^\/(venus|vindex|vortex)(\/(android|windows|web))?$|^\/venus\/mac$|^\/paineldev(\/(android|windows))?$|^\/(voxix|velox|vyntem)(\/(android|windows))?$|^\/(drive|vspace|vetogoshi|aetheris)(\/android)?$|^\/vexperyon\/(android|windows)$|^\/brazzuca\/android$|^\/vindex\/linux$|^\/deepnux(\/(windows|linux))?$|^\/vibemusic(\/(linux|appimage|rpm))?$|^\/marvin(\/(android|windows|linux))?$/i.test(caminho.toLowerCase());
 }
 
 const pagina = (origem) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mayvis AI · Vetorial Tech</title>
@@ -36,7 +36,7 @@ const APPS_COM_PAGINA = {
   vspace: { nome: "V-Space", frase: "O launcher da suíte Vetorial. Sua tela inicial, do seu jeito. Baixe o app:", cor: "#22d3ee", botoes: [["android", "Baixar para Android"]] },
   aetheris: { nome: "Aetheris", frase: "RPG 3D de exploração e captura de criaturas. Em testes. Baixe o app:", cor: "#1f9e94", botoes: [["android", "Baixar para Android"]] },
   vetogoshi: { nome: "Vetogoshi", frase: "Seu bichinho virtual com minijogos. Baixe o app:", cor: "#e879f9", botoes: [["android", "Baixar para Android"]] },
-  marvin: { nome: "Marvin", frase: "Seu mordomo pessoal da Vetorial Tech, por voz ou texto. Baixe o app:", cor: "#e8b44a", botoes: [["android", "Baixar para Android"]] },
+  marvin: { nome: "Marvin", frase: "Seu mordomo pessoal da Vetorial Tech, por voz ou texto. Baixe o app:", cor: "#e8b44a", botoes: [["android", "Baixar para Android"], ["windows", "Baixar para Windows"], ["linux", "Baixar para Linux (.deb)"]] },
   drive: { nome: "Vetorial Drive", frase: "Seus arquivos na nuvem da Vetorial Tech. Baixe o app:", cor: "#7c3aed", botoes: [["android", "Baixar para Android"]] },
 };
 const paginaDoApp = (origem, id) => {
@@ -55,7 +55,7 @@ export function responderAtalho(url, caminho) {
   if (c === "/vindex/linux") return Response.redirect(`${origem}/atualizacao?app=vindex-linux&baixar=1`, 302);
   if (c === "/deepnux/windows" || c === "/deepnux/linux") return Response.redirect(`${origem}/atualizacao?app=vynx-${c.slice(9)}&baixar=1`, 302);
   if (c === "/vibemusic/linux" || c === "/vibemusic/appimage" || c === "/vibemusic/rpm") return Response.redirect(`${origem}/atualizacao?app=vibemusic-${c.slice(11)}&baixar=1`, 302);
-  if (c === "/marvin/android") return Response.redirect(`${origem}/atualizacao?app=marvin-android&baixar=1`, 302);
+  if (c === "/marvin/android" || c === "/marvin/windows" || c === "/marvin/linux") return Response.redirect(`${origem}/atualizacao?app=marvin-${c.slice(8)}&baixar=1`, 302);
   if (c === "/vortex/android") return Response.redirect(`${VORTEX_BAIXAR}/Vortex.apk`, 302);
   if (c === "/vortex/windows") return Response.redirect(`${VORTEX_BAIXAR}/VortexSetup.exe`, 302);
   if (c === "/vortex" || c === "/vortex/web") return new Response(paginaVortex(origem), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });

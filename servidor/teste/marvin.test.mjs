@@ -19,7 +19,17 @@ test("Marvin: login, atualização, atalho, assinatura, Painel Dev e feedback", 
   ], "marvin-android");
   assert.equal(v.numero, 3);
   assert.ok(ehAtalho("/marvin") && ehAtalho("/marvin/android"));
-  assert.ok(!ehAtalho("/marvin/windows"), "Windows e Linux entram quando houver instalador");
+  for (const so of ["linux", "windows"]) {
+    const c = appConhecido(`marvin-${so}`);
+    assert.ok(c && !c.publico, "PC também sai assinado");
+    assert.ok(ehAtalho(`/marvin/${so}`));
+    const rr = responderAtalho(new URL(`https://x.test/marvin/${so}`), `/marvin/${so}`);
+    assert.equal(rr.headers.get("location"), `https://x.test/atualizacao?app=marvin-${so}&baixar=1`);
+  }
+  const pc = [{ tag_name: "pc-1.7", assets: [{ name: "Marvin.deb" }, { name: "MarvinSetup.exe" }] }, { tag_name: "android-1.9", assets: [{ name: "Marvin.apk" }] }];
+  assert.equal(escolherVersao(pc, "marvin-linux").numero, 7);
+  assert.equal(escolherVersao(pc, "marvin-windows").numero, 7);
+  assert.equal(escolherVersao(pc, "marvin-android").numero, 9);
   const r = responderAtalho(new URL("https://x.test/marvin/android"), "/marvin/android");
   assert.equal(r.headers.get("location"), "https://x.test/atualizacao?app=marvin-android&baixar=1");
   const pagina = await responderAtalho(new URL("https://x.test/marvin"), "/marvin").text();
@@ -28,5 +38,5 @@ test("Marvin: login, atualização, atalho, assinatura, Painel Dev e feedback", 
   assert.equal(APPS.marvin, "Marvin");
   const p = PROJETOS.find((x) => x.id === "marvin");
   assert.equal(p.repo, "tonysantquees95-code/marvin");
-  assert.deepEqual(p.apks.map((a) => a.app), ["marvin-android"]);
+  assert.deepEqual(p.apks.map((a) => a.app), ["marvin-android", "marvin-windows", "marvin-linux"]);
 });
