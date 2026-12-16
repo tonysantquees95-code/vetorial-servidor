@@ -420,6 +420,16 @@ test("sync aceita os modos do Marvin (marvin-modos)", async () => {
   assert.equal((await lerSync(env, ctx, 0)).docs[0].valor.modos[0].nome, "Gamer");
 });
 
+test("sync aceita a memória do Marvin (marvin-memoria), também sem plano", async () => {
+  const env = ENV();
+  const a = await conta(env);
+  const ctx = await validarSessao(env, req(a.token), { agora: T0 + 1000 });
+  const memoria = { tratamento: "Toni", cidade: "Canoas", fatos: [{ texto: "gosta de rock gaúcho", quando: T0 }] };
+  assert.equal((await gravarSync(env, ctx, "marvin-memoria", memoria, 0, T0 + 1000)).versao, 1);
+  assert.match("/id/sync/marvin-memoria", /^\/id\/sync\/([a-z-]{3,20})$/);
+  assert.equal((await lerSync(env, ctx, 0)).docs[0].valor.tratamento, "Toni");
+});
+
 // ---------------------------------------------------------------- recuperação por senha de 6 números e pergunta secreta
 const REC = { pin: "482915", pinConfirma: "482915", pergunta: "Qual era o nome do meu primeiro cachorro?", resposta: "Rex Júnior", respostaConfirma: "rex junior" };
 const post = async (env, caminho, corpo, ip = "1.1.1.1") => {
