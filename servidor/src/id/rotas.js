@@ -17,7 +17,7 @@ import { tratarAcoes, ErroAcoes } from "../one/acoes.js";
 const CORS = {};
 const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...CORS } });
 /** O que a conta sem plano pode sincronizar: os apps gratuitos. */
-const SYNC_GRATIS = new Set(["velox", "velox-tema", "velox-senhas", "marvin-modos"]); // marvin-modos: os modos do Marvin (gamer, dev, ao vivo)
+const SYNC_GRATIS = new Set(["velox", "velox-tema", "velox-senhas", "marvin-modos", "marvin-memoria"]); // marvin-modos: os modos do Marvin (gamer, dev, ao vivo); marvin-memoria: como chamar a pessoa, a cidade e o que ela pediu para guardar
 export const ehRotaDoId = (c) => c === "/id" || c.startsWith("/id/");
 
 async function corpo(req) {
