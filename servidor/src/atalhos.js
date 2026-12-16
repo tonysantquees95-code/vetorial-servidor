@@ -14,7 +14,7 @@ const pagina = (origem) => `<!doctype html><html lang="pt-BR"><head><meta charse
 <body><main><h1>Mayvis AI</h1><p>Assistente e central da sua loja. Baixe o app:</p>
 <div class="q"><b>Android:</b> agora pela web, como assistente comercial. Abra o link e toque em Instalar para criar o atalho.</div>
 <a href="${origem}/app/">Android: usar pela web</a><a href="${origem}/venus/windows">Baixar para Windows</a><a href="${origem}/venus/mac">Baixar para Mac</a>
-<div class="q"><b>iPhone (pelo navegador):</b> só assistente comercial. Não funciona como assistente pessoal nem controla o aparelho. Abra o link, toque em Compartilhar e em "Adicionar à Tela de Início".</div>
+<div class="q"><b>iPhone (pelo navegador):</b> assistente comercial, igual aos outros aparelhos. Abra o link, toque em Compartilhar e em "Adicionar à Tela de Início".</div>
 <a href="${origem}/app/">Usar no navegador / iPhone</a>
 <div class="q"><b>Como a Mayvis AI funciona:</b> a inteligência (conversa, PDF, áudio, fotos, imagens) já vem do nosso servidor, sem você criar chave nenhuma. Você só configura a loja e, se quiser publicar no Instagram, a conexão com a Meta.<ul><li>Instagram: posts e stories automáticos, acompanhamento de seguidores e criação de imagens. Sem resposta automática no direct: a Mayvis AI escreve e você copia e cola nas respostas rápidas.</li></ul></div>
 <a class="s" href="${PAINEL_DEV}">Painel Dev (administrador)</a></main></body></html>`;

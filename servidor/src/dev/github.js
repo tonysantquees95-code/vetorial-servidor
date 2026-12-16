@@ -25,7 +25,7 @@ export const REPO_MARVIN = "tonysantquees95-code/marvin";
 export const PROJETOS = [
   {
     id: "venus", nome: "Mayvis AI", repo: REPO_VENUS,
-    descricao: "Assistente e plataforma do lojista: app Android, web/PWA, Windows, iOS e servidor.",
+    descricao: "Assistente comercial e plataforma do lojista: app Android, web/PWA, Windows, iOS e servidor.",
     apks: [
       { app: "venus", rotulo: "Mayvis AI (Android)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /\.apk$/i.test(n) && !/robo|dev/i.test(n) },
       { app: "windows", rotulo: "Mayvis AI (Windows)", tag: /^win-1\.(\d+)$/, arquivo: (n) => /\.exe$/i.test(n) },
