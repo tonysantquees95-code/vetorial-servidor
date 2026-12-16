@@ -249,6 +249,30 @@ test("/ia/v1: só com Vetorial ID, só modelos conhecidos, chave da Groq fica no
   assert.ok((await lista.json()).data.some((m) => m.id === MODELOS[0]));
 });
 
+test("/ia/v1/pesquisa: Tavily do servidor só com Vetorial ID, chave fica no servidor", async () => {
+  const logado = async () => ({ usuario: { id: "u1" } });
+  const deslogado = async () => { const e = new Error("Entre de novo."); e.status = 401; throw e; };
+  const env = criarEnv({ TAVILY_API_KEY: "tvly-SEGREDO" });
+  const pedir = (corpo, validar, e = env, metodo = "POST") =>
+    tratarProxyIA(new Request("https://x.dev/ia/v1/pesquisa", { method: metodo, headers: { "content-type": "application/json", authorization: "Bearer eyJa.b.c" }, body: metodo === "POST" ? JSON.stringify(corpo) : undefined }), e, ctx(), "/ia/v1/pesquisa", { validar });
+  mockFetch({});
+  assert.equal((await pedir({ pergunta: "oi" }, deslogado)).status, 401);
+  assert.equal(chamadas.length, 0);
+  assert.equal((await pedir({ pergunta: "oi" }, logado, criarEnv())).status, 503);
+  assert.equal((await pedir({ pergunta: "  " }, logado)).status, 400);
+  assert.equal((await pedir(null, logado, env, "GET")).status, 405);
+  mockFetch({ "api.tavily.com/search": () => new Response(JSON.stringify({ answer: "O Grêmio venceu.", results: [{ title: "GZH", url: "https://gzh/x", content: "texto" }] }), { status: 200 }) });
+  const r = await pedir({ pergunta: "quem ganhou o Gre-Nal" }, logado);
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), { resposta: "O Grêmio venceu.", fontes: [{ titulo: "GZH", url: "https://gzh/x", trecho: "texto" }] });
+  assert.equal(chamadas[0].init.headers.Authorization, "Bearer tvly-SEGREDO");
+  assert.equal(JSON.parse(chamadas[0].init.body).query, "quem ganhou o Gre-Nal");
+  mockFetch({ "api.tavily.com/search": () => new Response("limite", { status: 429 }) });
+  assert.equal((await pedir({ pergunta: "x" }, logado)).status, 429);
+  mockFetch({ "api.tavily.com/search": () => new Response("erro", { status: 500 }) });
+  assert.equal((await pedir({ pergunta: "x" }, logado)).status, 502);
+});
+
 test("/ia/gemini: Vetorial ID obrigatório, só rotas permitidas, chave do Google fica no servidor", async () => {
   const logado = async () => ({ usuario: { id: "u1" } });
   const deslogado = async () => { const e = new Error("Entre de novo."); e.status = 401; throw e; };

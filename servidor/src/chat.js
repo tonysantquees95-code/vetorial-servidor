@@ -86,7 +86,7 @@ async function buscar(url, init, tempo = TEMPO_MAXIMO_MS) {
 }
 
 // ------------------------------------------------------------------ Tavily
-async function pesquisarNaWeb(consulta, env) {
+export async function pesquisarNaWeb(consulta, env) {
   if (!env.TAVILY_API_KEY) throw new ErroDoProvedor("tavily", 500, "TAVILY_API_KEY ausente");
   if (!consulta.trim()) throw new ErroDoProvedor("tavily", 400, "busca vazia");
   const r = await buscar(
