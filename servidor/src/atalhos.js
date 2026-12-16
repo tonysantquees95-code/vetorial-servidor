@@ -1,12 +1,14 @@
 // Atalhos curtos e fáceis de digitar: /venus (página de download), /venus/android, /venus/windows e /paineldev. Também /voxix, /velox, /drive e /paineldev/android|windows.
 export const PAINEL_DEV = "https://tonysantquees95-code.github.io/vetorial-dev-center/";
 
+export const VETORIAL_ONE = "https://tonysantquees95-code.github.io/vetorial-one/";
+
 export const VORTEX_BAIXAR = "https://github.com/tonysantquees95-code/royalhub/releases/latest/download";
 
 export const VINDEX_BAIXAR = "https://github.com/tonysantquees95-code/vlop-clean/releases/latest/download";
 
 export function ehAtalho(caminho) {
-  return /^\/(venus|vindex|vortex)(\/(android|windows|web))?$|^\/venus\/mac$|^\/paineldev(\/(android|windows))?$|^\/(voxix|velox|vyntem)(\/(android|windows))?$|^\/(drive|vspace|vetogoshi|aetheris)(\/android)?$|^\/vexperyon\/(android|windows)$|^\/brazzuca\/android$|^\/vindex\/linux$|^\/deepnux(\/(windows|linux))?$|^\/vibemusic(\/(linux|appimage|rpm))?$|^\/marvin(\/(android|windows|linux))?$/i.test(caminho.toLowerCase());
+  return /^\/(venus|vindex|vortex)(\/(android|windows|web))?$|^\/venus\/mac$|^\/paineldev(\/(android|windows))?$|^\/(voxix|velox|vyntem)(\/(android|windows))?$|^\/(drive|vspace|vetogoshi|aetheris)(\/android)?$|^\/vexperyon\/(android|windows)$|^\/brazzuca\/android$|^\/vindex\/linux$|^\/deepnux(\/(windows|linux))?$|^\/vibemusic(\/(linux|appimage|rpm))?$|^\/marvin(\/(android|windows|linux))?$|^\/one$/i.test(caminho.toLowerCase());
 }
 
 const pagina = (origem) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mayvis AI · Vetorial Tech</title>
@@ -64,6 +66,7 @@ export function responderAtalho(url, caminho) {
   const m = /^\/(voxix|velox|vyntem|drive|vspace|vetogoshi|aetheris|brazzuca|vexperyon|paineldev)\/(android|windows)$/.exec(c);
   if (m) return Response.redirect(`${origem}/atualizacao?app=${m[1] === "drive" ? "drive" : m[1]}-${m[2]}&baixar=1`, 302);
   if (c === "/voxix" || c === "/velox" || c === "/vyntem" || c === "/drive" || c === "/vspace" || c === "/vetogoshi" || c === "/aetheris" || c === "/deepnux" || c === "/vibemusic" || c === "/marvin") return new Response(paginaDoApp(origem, c.slice(1)), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
+  if (c === "/one") return Response.redirect(VETORIAL_ONE, 302); // app web (PWA): não tem instalador, abre no navegador
   if (c === "/venus/web") return Response.redirect(`${origem}/app/`, 302);
   if (c === "/paineldev") return Response.redirect(PAINEL_DEV, 302);
   if (c === "/venus") return new Response(pagina(origem), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
