@@ -20,6 +20,7 @@ export const REPO_DEV_CENTER = "tonysantquees95-code/vetorial-dev-center";
 export const REPO_SERVIDOR = "tonysantquees95-code/vetorial-servidor";
 export const REPO_DESEJO = "tonysantquees95-code/desejo-de-intimidade";
 export const REPO_MARVIN = "tonysantquees95-code/marvin";
+export const REPO_ONE = "tonysantquees95-code/vetorial-one";
 
 /** Projetos do ecossistema. Vlop Clean e RoyalHub ganham repositório pelo painel (dev_config "repo:<id>") ou pela variável do Worker. */
 export const PROJETOS = [
@@ -85,6 +86,7 @@ export const PROJETOS = [
       { app: "marvin-windows", rotulo: "Marvin (Windows)", tag: /^pc-1\.(\d+)$/, arquivo: (n) => /^MarvinSetup\.exe$/i.test(n) },
       { app: "marvin-linux", rotulo: "Marvin (Linux)", tag: /^pc-1\.(\d+)$/, arquivo: (n) => /^Marvin\.deb$/i.test(n) },
     ] },
+  { id: "one", nome: "Vetorial One · Ambiente para desenvolvedores", repo: REPO_ONE, descricao: "App web instalável (PWA) para desenvolvedores: projetos do GitHub, barra Ctrl K da Mayvis e o Marvin como mordomo no PC. Não tem APK: abre no navegador e se instala na tela inicial.", apks: [] },
   { id: "vynx", nome: "DeepNux", repo: REPO_VYNX, descricao: "Espaço para desenvolver e testar no computador (Linux e Windows).", apks: [
       { app: "vynx-windows", rotulo: "DeepNux (Windows)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VynxSetup\.exe$/i.test(n) },
       { app: "vynx-linux", rotulo: "DeepNux (Linux)", tag: /^v?1\.(\d+)$/, arquivo: (n) => /^VynxOS\.deb$/i.test(n) },
