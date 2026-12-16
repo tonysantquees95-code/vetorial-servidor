@@ -317,3 +317,15 @@ test("limite no Groq e saldo esgotado (402) no DeepSeek caem no Gemini em vez de
     assert.equal(r.fallback, true);
   } finally { globalThis.fetch = original; }
 });
+
+test("raciocínio sob medida: lógica na Groq (reserva) pensa a fundo; papo continua rápido", async () => {
+  mockFetch({ "api.groq.com": () => ok("g"), "api.deepseek.com": () => new Response("fora", { status: 503 }) });
+  const env = criarEnv();
+  let r = await (await post("/v1/chat", { ...msg("se todos os gatos são mamíferos, algum gato voa?"), tarefa: "logica" }, env)).json();
+  assert.equal(r.provedor, "groq");
+  const groqLogica = chamadas.filter((c) => c.u.includes("api.groq.com")).at(-1);
+  assert.equal(JSON.parse(groqLogica.init.body).reasoning_effort, "high");
+  r = await (await post("/v1/chat", msg("bom dia, May"), env)).json();
+  assert.equal(r.provedor, "groq");
+  assert.equal(JSON.parse(chamadas.at(-1).init.body).reasoning_effort, "low");
+});

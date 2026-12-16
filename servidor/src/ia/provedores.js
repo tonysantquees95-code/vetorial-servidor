@@ -5,6 +5,7 @@ import { chavesGemini } from "./chaves.js";
 
 const TEMPO_PADRAO = 12_000; // conversa normal responde em 1-3 s; passou disso, vai logo para o provedor de reserva
 const TEMPO_RACIOCINIO = 110_000;
+const TEMPO_LOGICA_GROQ = 45_000; // a Groq no esforço alto responde em poucos segundos, mas lógica longa pode passar de 12 s
 
 /** Erro de provedor; `recuperavel` diz se vale tentar o provedor de reserva. */
 class ErroProvedor extends Error {
@@ -62,8 +63,10 @@ export async function groq(env, p) {
   for (const modelo of modelos) {
     try {
       const corpo = { model: modelo, messages: paraOpenAI(p.sistema, p.mensagens), temperature: p.temperatura, max_tokens: p.maxTokens };
-      if (modelo.startsWith("openai/gpt-oss")) corpo.reasoning_effort = "low"; // sem "pensar" demais: resposta em ~1 s e sem gastar o limite de saída
-      const dados = await postar("groq", "https://api.groq.com/openai/v1/chat/completions", { authorization: `Bearer ${env.GROQ_API_KEY}` }, corpo, TEMPO_PADRAO);
+      // papo sem "pensar" demais (resposta em ~1 s e sem gastar o limite de saída); lógica, quando a Groq atende, pensa a fundo
+      const pensa = p.tarefa === "logica";
+      if (modelo.startsWith("openai/gpt-oss")) corpo.reasoning_effort = pensa ? "high" : "low";
+      const dados = await postar("groq", "https://api.groq.com/openai/v1/chat/completions", { authorization: `Bearer ${env.GROQ_API_KEY}` }, corpo, pensa ? TEMPO_LOGICA_GROQ : TEMPO_PADRAO);
       return { ...extrairOpenAI("groq", dados), modelo };
     } catch (e) {
       ultimo = e;
