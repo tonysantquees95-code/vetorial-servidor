@@ -10,6 +10,7 @@
  *   POST /chat                           → conversa com busca na web (Groq + Tavily, reserva Gemini) — ver chat.js
  *   POST /v1/chat, POST /v1/ocr, GET /v1/rotas → roteador de IA por função (Groq / DeepSeek / Gemini só multimodal), CORS e cache vetorial — ver ia/
  *   POST /ia/v1/chat/completions, GET /ia/v1/models → IA para os apps (compatível com a OpenAI), só com Vetorial ID — ver ia/proxy.js
+ *   POST /ia/v1/pesquisa → pesquisa na internet (Tavily) para os apps, só com Vetorial ID — ver ia/proxy.js
  *  POST /organizar                      → V-Space: a IA separa os apps em categorias (só nomes de apps) — ver organizar.js
  *  /id, /id/*                           → Vetorial ID: login único (JWT), dispositivos (3) e sessões (2 ativas), sincronização — ver id/
  *  /misterio/*                          → Mistério no Boteco (Brazzuca): salas de detetive para 3 a 6 pessoas — ver misterio/

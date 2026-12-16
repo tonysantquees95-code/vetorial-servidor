@@ -3,10 +3,12 @@
 //
 //   GET  /ia/v1/models
 //   POST /ia/v1/chat/completions   (mesmo corpo da OpenAI: messages, tools, response_format…)
+//   POST /ia/v1/pesquisa           { "pergunta": "..." } → pesquisa na internet pelo Tavily (a mesma da conversa do site)
 import { validarSessao } from "../id/conta.js";
 import { contaComAcesso, MSG_SEM_ACESSO } from "../id/acesso.js";
 import { chavesGemini, trocaDeChave } from "./chaves.js";
 import { comPrazo } from "../prazo.js";
+import { pesquisarNaWeb } from "../chat.js";
 
 const GROQ = "https://api.groq.com/openai/v1";
 export const MODELOS = [
@@ -29,7 +31,8 @@ const PREFIXO_GEMINI = "/ia/gemini/";
 const GEMINI_PERMITIDO = /^models\/[A-Za-z0-9._-]{1,80}:(generateContent|batchEmbedContents|embedContent)$/;
 const MAX_CORPO_GEMINI = 24 * 1024 * 1024; // PDF e áudio vão em base64
 
-export const ehRotaDaIA = (caminho) => caminho === "/ia/v1/models" || caminho === "/ia/v1/chat/completions" || caminho.startsWith(PREFIXO_GEMINI);
+const PESQUISA = "/ia/v1/pesquisa";
+export const ehRotaDaIA = (caminho) => caminho === "/ia/v1/models" || caminho === "/ia/v1/chat/completions" || caminho === PESQUISA || caminho.startsWith(PREFIXO_GEMINI);
 
 export async function tratarProxyIA(req, env, ctx, caminho, { validar = validarSessao } = {}) {
   let quem;
@@ -44,6 +47,7 @@ export async function tratarProxyIA(req, env, ctx, caminho, { validar = validarS
     if (!success) return erro(429, "Muitas perguntas seguidas. Espere um instante.");
   }
   if (caminho.startsWith(PREFIXO_GEMINI)) return await tratarGemini(req, env, caminho.slice(PREFIXO_GEMINI.length));
+  if (caminho === PESQUISA) return await tratarPesquisa(req, env);
   if (req.method === "GET" && caminho === "/ia/v1/models") return json({ object: "list", data: MODELOS.map((id) => ({ id, object: "model" })) });
   if (req.method !== "POST" || caminho !== "/ia/v1/chat/completions") return erro(405, "Método não permitido.");
   if (!env.GROQ_API_KEY) return erro(503, "A IA do servidor não está configurada.");
@@ -73,6 +77,24 @@ export async function tratarProxyIA(req, env, ctx, caminho, { validar = validarS
   }
   // devolve o status e o corpo como vieram (429 vira "limite" no app, que tenta outro modelo)
   return new Response(r.body, { status: r.status, headers: { "content-type": r.headers.get("content-type") || "application/json", "cache-control": "no-store" } });
+}
+
+// Pesquisa na internet para os apps (o Marvin): o Tavily com a chave do servidor, a mesma da conversa do site.
+// Devolve a resposta curta e as fontes; o app passa isso para a IA, que responde à pessoa.
+async function tratarPesquisa(req, env) {
+  if (req.method !== "POST") return erro(405, "Método não permitido.");
+  if (!env.TAVILY_API_KEY) return erro(503, "A pesquisa do servidor não está configurada.");
+  let corpo;
+  try { corpo = JSON.parse((await req.text()).slice(0, 4000)); } catch { return erro(400, "JSON inválido."); }
+  const pergunta = typeof corpo?.pergunta === "string" ? corpo.pergunta.trim() : "";
+  if (!pergunta) return erro(400, "Envie a pergunta.");
+  try {
+    const r = await pesquisarNaWeb(pergunta.slice(0, 400), env);
+    return json({ resposta: r.answer || "", fontes: r.results.slice(0, 5).map((x) => ({ titulo: String(x.title || "").slice(0, 200), url: String(x.url || "").slice(0, 500), trecho: String(x.content || "").slice(0, 600) })) });
+  } catch (e) {
+    const status = e?.status === 429 ? 429 : 502;
+    return erro(status, status === 429 ? "A pesquisa chegou ao limite agora. Tente daqui a pouco." : "Não consegui pesquisar na internet agora.");
+  }
 }
 
 // Gemini da Mayvis AI: o app manda o pedido do Gemini como sempre, mas para cá, com o token do Vetorial ID;
