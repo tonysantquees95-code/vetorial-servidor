@@ -4,7 +4,7 @@ const PASSOS=[
  {aba:'Equipe',alvo:'#domingos',titulo:'Domingo de folga',texto:'Marque quem folga 1 domingo por mês e quem folga domingo sim, domingo não.'},
  {aba:'Regras',alvo:'#regra-domingo',titulo:'Regras do seu local',texto:'Diga se o domingo é folga a mais. Confira também o período do mês, o descanso e o mínimo por turno.'},
  {aba:'Escala',alvo:'#app [data-act="ausencia"]',titulo:'Férias e atestados',texto:'Marque de um dia até outro férias, atestado ou folga que já está combinada.'},
- {aba:'Escala',alvo:'#from',titulo:'Gerar e liberar',texto:'Toque em Gerar de novo, veja os problemas nos alertas e depois Liberar para a equipe.'}];
+ {aba:'Escala',alvo:'#acoes',titulo:'Gerar e liberar',texto:'Em Opções você gera de novo. Veja os problemas nos alertas e depois toque em Liberar.'}];
 let passoDoTour=-1,passosFeitos=[];
 
 function tour(){

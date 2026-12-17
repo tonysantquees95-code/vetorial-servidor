@@ -106,3 +106,22 @@ test("leitura por foto: só coordenador, 5 por dia, falha não gasta e a tabela 
   for (let i = 0; i < 4; i++) assert.equal((await pedir(boa)).s, 200);
   assert.equal((await pedir(boa)).s, 429);
 });
+
+test("ciente: colaborador confirma a escala e uma nova liberação zera a confirmação", async () => {
+  const env = novo();
+  const c = await coordenador(env, "chefe@x.com", 1);
+  await chamar(env, "POST", "/escala-api/publicar", { t: c.t, corpo: { publicado: ESCALA } });
+  const a = await acesso(env, c, "e0", "Ana");
+  const t = (await entrar(env, c.codigo, a)).j.token;
+  assert.equal((await chamar(env, "POST", "/escala-api/ciente")).s, 401, "sem login não confirma");
+  assert.equal((await chamar(env, "POST", "/escala-api/ciente", { t: c.t })).s, 401, "o coordenador não confirma por ninguém");
+  assert.equal((await chamar(env, "POST", "/escala-api/ciente", { t })).s, 403, "com senha provisória não confirma");
+  await chamar(env, "POST", "/escala-api/senha", { t, corpo: { nova: "minha-senha" } });
+  const ver = async () => (await chamar(env, "GET", "/escala-api/coordenador", { t: c.t })).j.acessos[0].ciente;
+  assert.equal(await ver(), 0);
+  assert.equal((await chamar(env, "POST", "/escala-api/ciente", { t })).s, 200);
+  assert.ok((await ver()) > 0);
+  assert.equal((await chamar(env, "GET", "/escala-api/minha", { t })).j.ciente, await ver());
+  await chamar(env, "POST", "/escala-api/publicar", { t: c.t, corpo: { publicado: ESCALA } });
+  assert.equal(await ver(), 0, "escala nova precisa de nova ciência");
+});

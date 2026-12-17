@@ -22,7 +22,7 @@ h2{font-size:16px;margin:0 0 8px}.mut{color:var(--mut);font-size:13px}.bad{color
 .scroll{overflow:auto}table{border-collapse:separate;border-spacing:0;font-size:12px;border-top:1px solid var(--grid);border-left:1px solid var(--grid)}th,td{text-align:center;padding:4px;white-space:nowrap;border-right:1px solid var(--grid);border-bottom:1px solid var(--grid)}tr>td{height:46px}.eow{border-right:3px solid var(--grid)}th.we{background:var(--bg)}.chip{display:inline-block;width:38px;min-height:30px;line-height:30px;border-radius:7px}.chip:empty{background:none}
 .months{align-items:center;flex-wrap:nowrap}.months b{flex:1;text-align:center;font-size:14px}.months b{min-width:0}@media (max-width:400px){.months{flex-wrap:wrap}.months [data-now]{flex:1 0 100%}}button:disabled{opacity:.35}.turno{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:14px;white-space:nowrap;font-size:15px}
 th.n,td.n{position:sticky;left:0;background:var(--card);text-align:left;z-index:1;min-width:112px;line-height:1.25;border-right:2px solid var(--grid)}
-td button{width:38px;height:34px;padding:0;border-radius:7px;font-size:12px;border:0}
+td button{width:36px;height:36px;padding:0;border-radius:7px;font-size:12px;border:0}
 .M{background:var(--M)}.I{background:var(--I)}.T{background:var(--T)}.N{background:var(--N)}.X{background:var(--off)}.FE{background:var(--FE)}
 td button.lock{opacity:.55}td button.man{box-shadow:inset 0 0 0 2px var(--tx)}td button.erro{outline:2px solid var(--bad);outline-offset:1px}th.erro{color:var(--bad);box-shadow:inset 0 -3px 0 var(--bad)}td button.chg{box-shadow:inset 0 0 0 2px var(--ac)}
 ul{margin:6px 0;padding-left:18px}li{margin:3px 0}textarea{width:100%;min-height:160px;font:12px ui-monospace,monospace}
@@ -45,12 +45,53 @@ a{color:inherit}[hidden]{display:none!important}.entrada{max-width:420px;margin:
 @page{size:A4 landscape;margin:5mm}
 @media print{body{background:#fff;padding:0}body>*{display:none!important}body>#impressao{display:block!important}#impressao img{display:block;width:100%;max-height:198mm;object-fit:contain;break-after:page}#impressao img:last-child{break-after:auto}}
 header>div{min-width:0}.topo{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:55%}.topo button{padding:7px 10px;font-size:14px}
+
+/* ---------- visual novo ---------- */
+body{font-size:15px}header{position:sticky;top:0;z-index:4;background:var(--bg)}header b{font-size:16px}
+header .topo{max-width:none;flex-wrap:nowrap}header .topo button{min-height:38px;border-radius:99px;padding:6px 11px;font-size:13px}
+header small{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{border-radius:20px;box-shadow:0 1px 2px #1b18300a,0 6px 18px #1b18300a}button{min-height:42px}.cheio{width:100%}
+.titulo{display:flex;justify-content:space-between;align-items:center;gap:10px}.titulo h2{margin:0}
+#nav:empty{display:none}#nav{position:fixed;left:0;right:0;bottom:0;z-index:4;max-width:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--ln)}
+#nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;border:0;background:none;color:var(--mut);font-size:11px;padding:6px 2px;min-height:52px;position:relative}
+#nav button.on{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);font-weight:700}
+#nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.selo{position:absolute;top:3px;left:calc(50% + 6px);background:var(--bad);color:#fff;border-radius:99px;font-size:10px;font-weight:700;padding:0 5px}
+body:has(#nav:not(:empty)){padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+/* com o guia aberto, o menu de baixo sai: sobra tela e nada fica coberto */
+@media (max-width:799px){body:has(#tour) #nav{display:none}}
+.alvo{scroll-margin-top:84px}
+@media (max-height:640px){header{position:static}.alvo{scroll-margin-top:8px}}
+.numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.numeros>*{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:10px 4px;text-align:center;min-width:0;white-space:normal;font-size:12px;color:var(--mut)}.numeros b{display:block;font-size:24px;color:var(--tx)}.numeros .bad b{color:var(--bad)}
+.pessoa{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--ln)}.pessoa>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.bola{flex:none;width:38px;height:38px;border-radius:99px;display:grid;place-items:center;font-weight:700;font-size:13px}
+details.gente{border-top:1px solid var(--ln)}details.gente summary{list-style:none;cursor:pointer;display:block}details.gente .pessoa{border:0}
+details.gente summary .pessoa::after{content:"›";color:var(--mut);font-size:20px}details.gente[open] summary .pessoa::after{content:"⌄"}
+.menu{display:flex;flex-direction:column;gap:8px}.menu button{display:flex;justify-content:space-between;align-items:center;text-align:left;min-height:56px;border-radius:16px;white-space:normal}.menu small{display:block;color:var(--mut)}
+.rel{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:11px;color:var(--mut);text-align:center;padding:4px 0 10px}.rel b{display:block;font-size:15px;color:var(--tx)}.ok{color:#1f8a4c}
+@media (min-width:800px){#nav{position:static;max-width:560px;margin:0 auto;border:0;background:none}body:has(#nav:not(:empty)){padding-bottom:0}}
+@media (max-width:420px){header img{display:none}}
+/* Escala: mês, forma de ver e ações, sempre no mesmo padrão */
+.topo-escala{display:flex;flex-direction:column;gap:8px;margin:0 auto 12px;max-width:620px}.painel,.acoes.duas{max-width:620px;margin-left:auto;margin-right:auto}
+.months{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;margin:0}.months b{font-size:15px}.months [data-now]{grid-column:1/-1}.months>button:not([data-now]){font-size:20px;min-height:44px}.months select{width:100%;min-width:0;text-align:center;font-weight:600}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border:1px solid var(--ln);border-radius:16px;background:var(--card)}.seg button{border:0}
+.acoes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.acoes.duas{grid-template-columns:1fr 1fr;margin-bottom:12px}
+.acoes button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:66px;padding:8px 2px;border-radius:16px;white-space:normal;font-size:12px;font-weight:600;line-height:1.2;text-align:center}
+.acoes svg{width:24px;height:24px;fill:none;stroke:var(--ac);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.acoes button.on{background:var(--ac);color:var(--act);border-color:var(--ac)}.acoes button.on svg{stroke:currentColor}
+.painel{border:2px solid var(--ac)}.painel label{flex:1;min-width:130px}.painel input{width:100%}button.perigo{color:var(--bad);border-color:var(--bad);background:none}
+.card.escala{padding:10px}.escala td{padding:2px}.escala .titulo{margin-bottom:8px}button.pilula{border-radius:99px;font-size:12px;min-height:34px;padding:4px 12px}button.pilula.bad{border-color:var(--bad);font-weight:700}
+.legenda summary{cursor:pointer;padding:10px 0 2px;font-size:13px;color:var(--mut)}.situacao{text-align:center}
+th.hoje{background:var(--ac);color:var(--act)}
+.pilha{display:flex;flex-direction:column;gap:8px}
+.exportar{display:grid;grid-template-columns:1fr 1fr}.exportar .pri{grid-column:1/-1}
+@media (max-width:420px){th.n,td.n{min-width:84px;max-width:96px;overflow:hidden;text-overflow:ellipsis}}
 </style></head><body>
 <header><img src="icone.svg" alt="" width="38" height="38">
 <div style="flex:1"><b>Vetorial Escala Inteligente</b><small id="quem">Vetorial Tech · versão de teste</small></div><div class="topo"><button id="instalar" class="pri">Instalar</button><button id="ajuda" hidden>Ajuda</button><button id="sair" hidden>Sair</button><button id="theme" aria-label="Claro ou escuro">◐</button></div></header>
 <nav id="nav"></nav><main id="app"></main><footer style="max-width:1280px;margin:0 auto;padding:0 12px 14px" class="mut"><span id="salvo" role="status"></span> Versão de teste. Os nomes e horários ficam no servidor da Vetorial Tech e só o coordenador e a equipe dele acessam. <a href="../privacidade.html">Privacidade</a></footer><dialog id="dlg"></dialog>
 <script src="app.js"></script>
 <script src="ajustes.js"></script>
+<script src="rh.js"></script>
 <script src="foto.js"></script>
 <script src="imprimir.js"></script>
 <script src="tour.js"></script>

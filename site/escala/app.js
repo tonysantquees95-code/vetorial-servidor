@@ -63,7 +63,7 @@ function optimize(plan,ids,from,prev){
  }
  const personCost=e=>{let run=tails[e.id],c=0,sa=0,any=0;
   for(const d of days){const x=plan[e.id][d];if(!x){run=0;continue}any++;
-   if(isOff(x)){run=0;if(dow(d)===6)sa++}else{run++;if(run>S.cfg.max)c+=300*(run-S.cfg.max)}
+   if(isOff(x)){run=0;if(dow(d)===6)sa++}else{run++;if(run>S.cfg.max)c+=300}
    if(prev&&d>=from&&prev[e.id]?.[d]&&prev[e.id][d].c!==x.c)c+=20}
   return c+sa*sa*14+(any>13&&!sa?250:0)};
  const dayCost=d=>{let c=0,inter=0,def=0;const n={M:0,I:0,T:0,N:0},off={M:0,I:0,T:0,N:0},tot={M:0,I:0,T:0,N:0};
@@ -283,8 +283,8 @@ function extract(p,dates){
 }
 
 /* ---------- telas ---------- */
-let tab='Escala',view=window.innerWidth<700?'dia':'grade',day,csv=null,imported=null,msg='';
-const TABS=['Escala','Equipe','Regras','Importar','Alertas'];
+let tab='Hoje',view='grade',painel='',day,csv=null,imported=null,msg='';
+
 function modal(html,ok){const d=$('#dlg');d.innerHTML=`<form>${html}<div class="row" style="justify-content:flex-end">${ok?'<button type="button" value="no">Cancelar</button><button class="pri">Confirmar</button>':'<button class="pri">Fechar</button>'}</div></form>`;
  d.querySelector('[value=no]')?.addEventListener('click',()=>d.close());
  d.querySelector('form').onsubmit=ev=>{ev.preventDefault();if(!ok||ok(new FormData(ev.target))!==false)d.close()};d.showModal()}
@@ -297,7 +297,7 @@ const opts=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${esc(k)}"${k==
 const sorted=()=>S.emps.filter(e=>e.start).sort((a,b)=>'MITN'.indexOf(a.g)-'MITN'.indexOf(b.g));
 
 const monthBar=()=>`<div class="row months"><button data-month="-1" ${month<0||(!month&&!Object.keys(S.hist).length)?'disabled':''} aria-label="Mês anterior">‹</button><b>${month<0?br(S.old[0])+' a '+br(S.old[1]):title(month)}</b><button data-month="1" ${month>=11?'disabled':''} aria-label="Próximo mês">›</button>${month!==0?'<button data-now>Voltar à atual</button>':''}</div>`;
-const head=(days,ruins)=>days.map(d=>`<th class="${[0,6].includes(dow(d))?'we':''} ${dow(d)===0?'eow':''} ${ruins?.has(d)?'erro':''}">${WD[dow(d)]}<br>${br(d)}</th>`).join('');
+const head=(days,ruins)=>days.map(d=>`<th class="${[0,6].includes(dow(d))?'we':''} ${dow(d)===0?'eow':''} ${ruins?.has(d)?'erro':''} ${d===hojeLocal()?'hoje':''}">${WD[dow(d)]}<br>${br(d)}</th>`).join('');
 function vOld(){
  return`<div class="card">${monthBar()}<p class="mut">Escala anterior, somente consulta. Em branco = trabalhou.</p><div class="scroll"><table><tr><th class="n">Nome</th>${head(OLD)}</tr>${Object.entries(S.hist).map(([n,r])=>`<tr><td class="n">${esc(n)}<br><span class="mut">${SN[r.g]}</span></td>${r.c.map((v,i)=>`<td class="${dow(OLD[i])===0?'eow':''}"><span class="chip ${v==='FE'?'FE':v&&isNaN(v)?'X':r.g}">${esc(v)}</span></td>`).join('')}</tr>`).join('')}</table></div></div>`;
 }
@@ -308,18 +308,24 @@ function vEscala(){
  let body;
  if(view==='grade')body=`<div class="scroll"><table><tr><th class="n">Nome</th>${head(days,erros.dias)}<th>Dom</th><th>Sáb</th></tr>${sorted().map(e=>`<tr><td class="n">${esc(e.name)}<br><span class="mut">${SN[e.g]}</span></td>${days.map(d=>{const c=S.plan[e.id]?.[d];return`<td class="${dow(d)===0?'eow':''}">${c?`<button class="${klass(e,c)} ${c.man?'man':''} ${S.changed?.includes(e.id+d)?'chg':''} ${erros.casas.has(e.id+d)?'erro':''}" data-cell="${e.id}|${d}" aria-label="${esc(e.name)} ${br(d)}">${label(e,c)}</button>`:'–'}</td>`}).join('')}${[0,6].map(w=>`<td>${days.filter(d=>dow(d)===w&&S.plan[e.id]?.[d]&&isOff(S.plan[e.id][d])).length}</td>`).join('')}</tr>`).join('')}</table></div>`;
  else{const on=sorted().filter(e=>S.plan[e.id]?.[day]);
-  body=`<div class="row"><button data-day="-1">‹ Anterior</button><select id="day">${opts(Object.fromEntries(days.map(d=>[d,WD[dow(d)]+' '+br(d)])),day)}</select><button data-day="1">Próximo ›</button></div>`+
+  body=`<div class="row months"><button data-day="-1" aria-label="Dia anterior">‹</button><select id="day" aria-label="Dia">${opts(Object.fromEntries(days.map(d=>[d,WD[dow(d)]+' '+br(d)])),day)}</select><button data-day="1" aria-label="Próximo dia">›</button></div>`+
   ['M','I','T','N','off'].map(g=>{const l=on.filter(e=>{const c=S.plan[e.id][day];return g==='off'?isOff(c):!isOff(c)&&(c.s||e.g)===g});
    return`<h2 class="turno"><span>${g==='off'?'De folga':SN[g]} · ${l.length}</span>${g==='off'?'':'<span class="mut">'+times(g)+'</span>'}</h2><div class="row">${l.map(e=>{const c=S.plan[e.id][day],h=g!=='off'&&faixa(horario(e,c));return`<button class="${klass(e,c)}" data-cell="${e.id}|${day}">${esc(e.name)}${training(e,day)?' (treino)':''}${g==='off'?(c.c==='X'?'':' · '+c.c):h===times(g)?'':' · '+h}</button>`}).join('')||'<span class="mut">ninguém</span>'}</div>`}).join('')}
- return`<div class="card">${monthBar()}<h2>Escala ${7-S.cfg.off}x${S.cfg.off}</h2>
- <div class="row"><button class="pri" data-act="ausencia">Marcar folga, férias ou atestado</button><button data-act="exportar">Imprimir ou exportar</button></div>
- <div class="row"><button class="${view==='dia'?'on':''}" data-view="dia">Por dia</button><button class="${view==='grade'?'on':''}" data-view="grade">Grade do mês</button><button data-tab="Alertas" class="${bad?'bad':''}">${bad} problema(s) · ${al.length-bad} aviso(s)</button></div>
- ${msg?`<p class="warn">${esc(msg)}</p>`:''}${body}
- <p class="mut">Casa colorida em branco = horário principal da pessoa · número = outro horário · + = hora extra · * = saída ajustada · X = folga · borda escura = ajuste manual · borda vermelha = problema. Toque em um nome ou casa para marcar folga, falta, atestado ou férias, mudar o horário ou trocar duas pessoas.</p></div>
- ${vAusencias()}
- <div class="card"><h2>Liberar para a equipe</h2><p class="mut">A escala é montada sozinha só na primeira vez. Depois, o que você mudar fica como você deixou.</p><div class="row"><label>Sugerir de novo a partir de<input type="date" id="from" min="${P0}" max="${P1}" value="${S.lock}"></label><button data-act="gen">Gerar de novo</button><button data-act="excluir">Excluir esta escala</button></div>
- <div class="row"><label>Quem fez a escala<input id="made" value="${esc(S.made)}"></label><label>Quem libera<input id="rel" value="${esc(S.released)}"></label><button class="pri" data-act="pub">Liberar para a equipe</button></div>
- <p class="mut">${S.pub?`Liberada por ${esc(S.pub.released)} · feita por ${esc(S.pub.made)}${S.pub.stale?' · <b class="warn">há alterações ainda não liberadas</b>':''}`:'Ainda não liberada.'}</p></div>`;
+ const situacao=S.pub?`Liberada por ${esc(S.pub.released)} · feita por ${esc(S.pub.made)}${S.pub.stale?' · <b class="warn">há alterações ainda não liberadas</b>':''}`:'Ainda não liberada.';
+ const paineis={
+  liberar:`<div class="card painel"><h2>Liberar para a equipe</h2><div class="row"><label>Quem fez a escala<input id="made" value="${esc(S.made)}"></label><label>Quem libera<input id="rel" value="${esc(S.released)}"></label></div><button class="pri cheio" data-act="pub">Liberar para a equipe</button></div>`,
+  opcoes:`<div class="card painel"><h2>Opções desta escala</h2><p class="mut">A escala é montada sozinha só na primeira vez. O que você mudar fica como você deixou.</p><div class="row"><label>Sugerir de novo a partir de<input type="date" id="from" min="${P0}" max="${P1}" value="${S.lock}"></label><button data-act="gen">Gerar de novo</button></div><button class="perigo cheio" data-act="excluir">Excluir esta escala</button></div>`};
+ const bloco=(attr,nome,d,extra='')=>`<button ${attr} ${extra}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${nome}</button>`;
+ const aba=k=>`class="${painel===k?'on':''}" aria-expanded="${painel===k}"`;
+ return`<div class="topo-escala">${monthBar()}
+ <div class="seg" role="group" aria-label="Como ver a escala"><button class="${view==='grade'?'on':''}" data-view="grade">Grade do mês</button><button class="${view==='dia'?'on':''}" data-view="dia">Por dia</button></div>
+ <div class="acoes" id="acoes">${bloco('data-act="ausencia"','Folga ou falta',ICONES_DE_ACAO.folga)}${bloco('data-painel="liberar"','Liberar',ICONES_DE_ACAO.liberar,aba('liberar'))}${bloco('data-act="exportar"','Imprimir',ICONES_DE_ACAO.imprimir)}${bloco('data-painel="opcoes"','Opções',ICONES_DE_ACAO.opcoes,aba('opcoes'))}</div></div>
+ ${paineis[painel]||''}
+ ${msg?`<p class="warn">${esc(msg)}</p>`:''}
+ <div class="card escala"><div class="titulo"><h2>Escala ${7-S.cfg.off}x${S.cfg.off}</h2><button class="pilula ${bad?'bad':''}" data-tab="Alertas">${bad} problema(s) · ${al.length-bad} aviso(s)</button></div>${body}
+ <details class="legenda"><summary>Como ler e editar a escala</summary><p class="mut">Casa colorida em branco = horário principal da pessoa · número = outro horário · + = hora extra · * = saída ajustada · X = folga · borda escura = ajuste manual · borda vermelha = problema. Toque em um nome ou casa para marcar folga, falta, atestado ou férias, mudar o horário ou trocar duas pessoas.</p></details></div>
+ <p class="mut situacao">${situacao}</p>
+ ${vAusencias()}`;
 }
 function excluirEscala(){
  const publicada=S.pub;
@@ -328,8 +334,8 @@ function excluirEscala(){
  if(publicada)coord('/escala-api/publicar',{metodo:'POST',corpo:{publicado:paraPublicar()}}).catch(e=>aviso('A equipe ainda vê a escala antiga: '+e.message));
 }
 function vEquipe(){
- return`<div class="card"><h2>Equipe</h2><div class="list">${S.emps.map(e=>`<div><span><b>${esc(e.name)}</b><br><span class="mut">${hsDe(e).map(h=>SN[h.g]+' '+faixaDe(h.t,h.g,h.f)).join(' ou ')} · ${!e.start?'início a definir':e.end?'desligado a partir de '+br(e.end):'desde '+br(e.start)}${e.train?' · treino até '+br(e.train.until):''}${AC[e.id]?' · login: '+esc(AC[e.id].login)+(AC[e.id].provisoria?' (ainda não entrou)':''):''}</span></span><span class="row">${!e.start?`<button data-start="${e.id}">Definir início</button>`:''}${!e.end?`<button data-edit="${e.id}">Editar</button><button data-access="${e.id}">${AC[e.id]?'Redefinir senha':'Criar acesso'}</button><button data-fire="${e.id}">Desligar</button>`:''}</span></div>`).join('')}</div>
- <div class="row"><button class="pri" data-start="new">Adicionar funcionário</button><button data-act="tour">Fazer o tour de configuração</button></div></div>${msg?`<p class="warn">${esc(msg)}</p>`:''}${vDomingos()}`;
+ return`<div class="card"><div class="titulo"><h2>Equipe · ${S.emps.filter(e=>!e.end).length}</h2></div><p><button class="pri cheio" data-start="new">+ Adicionar pessoa</button></p>
+ <div class="list">${S.emps.map(cartaoDePessoa).join('')}</div></div>${msg?`<p class="warn">${esc(msg)}</p>`:''}${vDomingos()}`;
 }
 /* entrada e saída digitadas viram [entrada, duração em minutos] */
 const deHoras=(a,b)=>[a,(hm(b)-hm(a)+1440)%1440||1440];
@@ -400,7 +406,7 @@ function criarEquipe(){
 function vAlertas(){
  const al=alerts(),pend=S.emps.filter(e=>!e.start);
  return`${vSugestoes(al.some(a=>a.bad))}<div class="card"><h2>Problemas e avisos</h2><ul>${al.map(a=>`<li class="${a.bad?'bad':'warn'}">${a.bad?'Problema':'Aviso'} · ${esc(a.t)}</li>`).join('')||'<li>Nenhum.</li>'}</ul></div>
- <div class="card"><h2>Dicas</h2><ul>${pend.length?`<li>${pend.length} contratação(ões) sem data de início: ainda não entram na escala.</li>`:''}<li>Um turno com 2 pessoas fica com 1 durante cada intervalo de 1h. Combinem os horários de intervalo.</li><li>Horários, folgas e mínimos são definidos na aba Regras. Confirme com o RH.</li></ul><p class="mut">Dicas por regra; o DeepSeek entra na próxima etapa.</p></div>
+ <div class="card"><h2>Dicas</h2><ul>${pend.length?`<li>${pend.length} contratação(ões) sem data de início: ainda não entram na escala.</li>`:''}<li>Um turno com 2 pessoas fica com 1 durante cada intervalo de 1h. Combinem os horários de intervalo.</li><li>Horários, folgas e mínimos são definidos na aba Regras. Confirme com o RH.</li></ul></div>
 `;
 }
 function vRegras(){
@@ -411,7 +417,7 @@ function vRegras(){
  <div class="row">${[['dia','De dia'],['noite','À noite (entrada a partir das 21h)']].map(([q,t])=>`<label>${t}<input data-jornada="${q}" inputmode="numeric" maxlength="5" placeholder="${emHoras(duracao(q==='dia'?'07:00':'23:00'))}" value="${tempo(q)}"></label>`).join('')}</div></div>
  <div class="card" id="regra-domingo"><h2>O domingo de folga conta como?</h2><div class="escolha" role="group">${[[true,'Folga a mais'],[false,'Uma das folgas da semana']].map(([v,t])=>`<button data-domextra="${v?1:0}" aria-pressed="${domingoExtra()===v}">${t}</button>`).join('')}</div><p class="mut">${domingoExtra()?`Na semana do domingo de folga a pessoa tem ${S.cfg.off+1} folgas.`:`Toda semana tem ${S.cfg.off} folga(s), com ou sem o domingo.`}</p></div>
  ${Object.keys(SN).map(g=>`<div class="card"><h2>${SN[g]}</h2><div class="row"><label>Entrada<input type="time" data-time="${g}" value="${S.cfg.time[g][0]}"></label><span class="mut">sai ${fm(hm(S.cfg.time[g][0])+duracao(S.cfg.time[g][0],P0,g))}</span>${g==='I'?'':`<label>Mínimo de pessoas<input type="number" min="0" max="9" data-min="${g}" value="${S.cfg.min[g]}"></label>`}</div></div>`).join('')}
- <div class="card"><div class="row"><button class="pri" data-act="rules">Gerar de novo com estas regras</button><button data-act="reset">Apagar tudo e começar de novo</button></div></div>`;
+ <div class="card pilha"><div class="pilha"><button class="pri" data-act="rules">Gerar de novo com estas regras</button><button data-act="reset">Apagar tudo e começar de novo</button></div></div>`;
 }
 const SITUACAO={W:'Trabalha',X:'Folga',FA:'Falta',AT:'Atestado',FE:'Férias',FN:'Folga de Natal',FAN:'Folga de Ano Novo',FF:'Folga feriado',AB:'Abono',JE:'Justiça Eleitoral',CB:'Compensa banco'};
 const quantos=(g,d)=>S.emps.filter(x=>{const c=S.plan[x.id]?.[d];return c&&active(x,d)&&!training(x,d)&&!isOff(c)&&turnoDe(x,c)===g}).length;
@@ -464,15 +470,21 @@ function sugerir(faltas){
 function render(){
  if(MODO!=='coord')return;
  if(!S.emps.length){$('#nav').innerHTML='';$('#app').innerHTML=vComeco();return}
- $('#nav').innerHTML=TABS.map(t=>`<button class="${t===tab?'on':''}" data-tab="${t}" aria-current="${t===tab}">${t}</button>`).join('');
- $('#app').innerHTML={Escala:vEscala,Equipe:vEquipe,Importar:vImportar,Alertas:vAlertas,Regras:vRegras}[tab]();
+ $('#nav').innerHTML=menuDeBaixo();
+ const rolado=$('#app .escala .scroll')?.scrollLeft;
+ $('#app').innerHTML=(EM_MAIS.includes(tab)?voltarAoMais():'')+{Hoje:vHoje,Escala:vEscala,Equipe:vEquipe,Relatórios:vRelatorios,Mais:vMais,Importar:vImportar,Alertas:vAlertas,Regras:vRegras}[tab]();
+ const grade=$('#app .escala .scroll'),hj=grade?.querySelector('th.hoje');
+ if(grade)grade.scrollLeft=rolado??(hj?hj.offsetLeft-grade.querySelector('th.n').offsetWidth-4:0);
  tourMarcar();
 }
 document.addEventListener('click',ev=>{
  const b=ev.target.closest('button');if(MODO!=='coord'||!b||b.closest('dialog')||b.closest('header'))return;const x=b.dataset;
  if(x.month){go(month+ +x.month);render()}
  else if('now'in x){go(0);render()}
- else if(x.tab){if(month<0&&x.tab!=='Escala')go(0);tab=x.tab;msg='';render()}
+ else if(x.tab){if(month<0&&x.tab!=='Escala'||x.tab==='Hoje'&&month)go(0);tab=x.tab;msg='';painel='';render();scrollTo(0,0)}
+ else if(x.act==='whats')compartilharDia();
+ else if(x.act==='csv')baixarRelatorio();
+ else if(x.painel){painel=painel===x.painel?'':x.painel;render()}
  else if(x.view){view=x.view;render()}
  else if(x.day){const n=add(day,+x.day);if(n>=P0&&n<=P1)day=n;render()}
  else if(x.cell)cellModal(...x.cell.split('|'));
@@ -498,10 +510,10 @@ document.addEventListener('click',ev=>{
  else if(x.act==='descartar'){imported=primeira2=null;csv='';msg='';limparFoto();render()}
  else if(x.act==='excluir')modal(`<h2>Excluir a escala de ${br(P0)} a ${br(P1)}?</h2><p>Os dias e ajustes deste mês são apagados${S.pub?' e a equipe deixa de ver':''}. A equipe, as regras e os acessos continuam.</p>`,excluirEscala);
  else if(x.act==='nova'){S.excluidas=S.excluidas.filter(k=>k!==P0);S.lock=P0;generate(P0);S.changed=[];msg='';save();render()}
- else if(x.act==='gen'){const f=$('#from').value||P0;S.lock=f;msg=`Recalculado a partir de ${br(f)}: ${generate(f)} casa(s) mudaram.`;render()}
+ else if(x.act==='gen'){const f=$('#from').value||P0;S.lock=f;painel='';msg=`Recalculado a partir de ${br(f)}: ${generate(f)} casa(s) mudaram.`;render()}
  else if(x.act==='rules')modal('<p>Gerar a escala deste mês de novo com as regras atuais? Os ajustes feitos à mão são mantidos.</p>',()=>{S.lock=P0;msg=`${generate(P0)} casa(s) mudaram.`;tab='Escala';render()});
  else if(x.act==='pub'){const made=$('#made').value.trim(),rel=$('#rel').value.trim();if(!made||!rel)return modal('<p>Preencha quem fez e quem libera.</p>');
-   const bad=alerts().filter(a=>a.bad).length;modal(`<h2>Liberar escala?</h2><p class="${bad?'bad':''}">${bad?bad+' problema(s) em aberto. Veja a aba Alertas.':'Sem problemas em aberto.'}</p>`,()=>{S.made=made;S.released=rel;S.pub={made,released:rel,plan:JSON.parse(JSON.stringify(S.plan))};save();render();liberar()})}
+   const bad=alerts().filter(a=>a.bad).length;modal(`<h2>Liberar escala?</h2><p class="${bad?'bad':''}">${bad?bad+' problema(s) em aberto. Veja a aba Alertas.':'Sem problemas em aberto.'}</p>`,()=>{S.made=made;S.released=rel;painel='';S.pub={made,released:rel,plan:JSON.parse(JSON.stringify(S.plan))};save();render();liberar()})}
  else if(x.act==='read'){csv=$('#csv').value;try{imported=receberImportada(parseCSV(csv));corteImportado=0;usoImportado='';msg=''}catch(e){imported=null;msg=String(e)}render()}
  else if(x.act==='use'){const usar=()=>{
     const dd=imported.dates,uso=usoDaImportacao();cortarTodos();Object.assign(S.cfg.time,imported.turnos||{});S.old=[dd[0],dd.at(-1)];periodo();const ini=add(dd.at(-1),1);S.cfg.corte=corteImportado||corteDaAnterior(dd);S.hist={};
@@ -559,8 +571,9 @@ function iniciarCoordenador(dados){
  if(S?.hist&&Object.keys(S.hist).join()===NOMES_DE_EXEMPLO&&!Object.keys(AC).length)S=null; /* era só o exemplo */
  if(!S?.old){S=vazio();periodo();[P0,P1]=bounds(0);day=P0}
  else{delete S.users;periodo();[P0,P1]=bounds(0);day=P0;const m=S.months[P0];if(m)Object.assign(S,{plan:m.plan,lock:m.lock,changed:m.changed,pub:m.pub})}
- tab='Escala';msg='';
+ tab='Hoje';msg='';
  if(normalizar()&&S.emps.length)atualizarAntiga();
+ if(msg)tab='Escala'; /* aviso importante aparece onde se ajusta */
  csv=imported=primeira2=null;limparFoto();const h=iso(new Date());if(h>=P0&&h<=P1)day=h;
  render();
 }

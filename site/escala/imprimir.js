@@ -95,7 +95,7 @@ function exportar(){
  modal(`<h2>Imprimir ou exportar</h2><p class="mut">Folha deitada (paisagem), com a legenda embaixo.</p><img id="previa" class="previa" alt="Como vai sair a escala">
  <label>Feriados da sua cidade (dia/mês)<input id="feriados" value="${esc(S.feriados||'')}" placeholder="ex.: 02/02, 20/09"></label>
  ${semNome.map(k=>`<label>O que significa ${esc(k)}?<input data-sigla="${esc(k)}" maxlength="30" value="${esc(S.legenda?.[k]||'')}"></label>`).join('')}
- <div class="col exportar"><button type="button" class="pri" id="b-imprimir">Imprimir</button><button type="button" id="b-pdf">Baixar PDF</button><button type="button" id="b-jpg">Baixar imagem (JPEG)</button></div>`);
+ <div class="col exportar"><button type="button" class="pri" id="b-imprimir">Imprimir</button><button type="button" id="b-pdf">Baixar PDF</button><button type="button" id="b-jpg">Baixar imagem</button></div>`);
  let folhas=paginasDaEscala();
  const d=$('#dlg'),ver=()=>{folhas=paginasDaEscala();d.querySelector('#previa').src=folhas[0].toDataURL('image/jpeg',.7)};ver();
  d.querySelector('#feriados').onchange=ev=>{S.feriados=ev.target.value.slice(0,200);save();ver()};

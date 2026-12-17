@@ -119,7 +119,13 @@ export async function tratarEscala(req, env, url, caminho, agora = Date.now(), o
       const a = await colaborador(env, req, agora);
       if (a.provisoria) return json({ trocar: true });
       const e = await env.DB.prepare("SELECT publicado FROM escalas WHERE usuario = ?").bind(a.usuario).first();
-      return json({ voce: a.emp, escala: e && e.publicado ? visaoDo(JSON.parse(e.publicado), a.emp) : null });
+      return json({ voce: a.emp, ciente: a.ciente || 0, escala: e && e.publicado ? visaoDo(JSON.parse(e.publicado), a.emp) : null });
+    }
+    if (caminho === "/escala-api/ciente" && m === "POST") {
+      const a = await colaborador(env, req, agora);
+      if (a.provisoria) throw erro(403, "troque_a_senha", "Crie a sua senha primeiro.");
+      await env.DB.prepare("UPDATE escala_acessos SET ciente = ? WHERE usuario = ? AND emp = ?").bind(agora, a.usuario, a.emp).run();
+      return json({ ok: true });
     }
     if (caminho === "/escala-api/sair" && m === "POST") {
       const a = await colaborador(env, req, agora);
@@ -131,7 +137,7 @@ export async function tratarEscala(req, env, url, caminho, agora = Date.now(), o
     const { usuario } = await validarSessao(env, req, { agora });
     const e = await escalaDe(env, usuario.id, agora);
     if (caminho === "/escala-api/coordenador" && m === "GET") {
-      const { results } = await env.DB.prepare("SELECT emp, login, provisoria FROM escala_acessos WHERE usuario = ?").bind(usuario.id).all();
+      const { results } = await env.DB.prepare("SELECT emp, login, provisoria, ciente FROM escala_acessos WHERE usuario = ?").bind(usuario.id).all();
       return json({ codigo: e.codigo, nome: usuario.nome || "", versao: e.versao, dados: e.dados ? JSON.parse(e.dados) : null, acessos: results });
     }
     if (caminho === "/escala-api/coordenador" && m === "PUT") {
@@ -144,6 +150,7 @@ export async function tratarEscala(req, env, url, caminho, agora = Date.now(), o
     if (caminho === "/escala-api/publicar" && m === "POST") {
       const limpo = limparPublicado((await corpo(req, MAX_DADOS)).publicado);
       await env.DB.prepare("UPDATE escalas SET publicado = ?, atualizado = ? WHERE usuario = ?").bind(JSON.stringify(limpo), agora, usuario.id).run();
+      await env.DB.prepare("UPDATE escala_acessos SET ciente = 0 WHERE usuario = ?").bind(usuario.id).run(); // escala nova pede nova ciência
       return json({ ok: true });
     }
     if (caminho === "/escala-api/leituras" && m === "GET") return json(await situacaoLeituras(env, usuario.id, agora));

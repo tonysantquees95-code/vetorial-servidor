@@ -76,7 +76,7 @@ function paraPublicar(){
  return{feita:S.made,liberada:S.released,corte:corte(),pessoas,dias};
 }
 async function liberar(){
- try{await coord('/escala-api/publicar',{metodo:'POST',corpo:{publicado:paraPublicar()}});aviso('Escala liberada. A equipe já pode ver.')}
+ try{await coord('/escala-api/publicar',{metodo:'POST',corpo:{publicado:paraPublicar()}});for(const a of Object.values(AC))delete a.ciente;registrar('Escala liberada para a equipe');save();render();aviso('Escala liberada. A equipe já pode ver.')}
  catch(e){S.pub.stale=true;save();render();aviso('A escala não foi liberada: '+e.message)}
 }
 async function criarAcesso(e){
@@ -120,21 +120,23 @@ function telaColaborador(){
  $('#quem').textContent=nome;
  const dias=Object.keys(p.dias).sort(),i=dias.indexOf(diaColab),hoje=hojeLocal();
  const rotulo=d=>(d===hoje?'Hoje, ':'')+WD[dow(d)]+' '+br(d);
- const rodape=`<p class="mut">Somente consulta. Feita por ${esc(p.feita||'—')} · liberada por ${esc(p.liberada||'—')}. <button data-atualizar>Atualizar</button></p>`;
+ const rodape=`<p class="mut">Somente consulta. Feita por ${esc(p.feita||'—')} · liberada por ${esc(p.liberada||'—')}. <button data-atualizar>Atualizar</button></p>${visao.ciente?`<p class="mut ok">✓ Você confirmou que viu esta escala em ${new Date(visao.ciente).toLocaleDateString('pt-BR')}.</p>`:''}`;
+ /* enquanto não confirmar, o pedido fica no alto, à vista */
+ const pedido=visao.ciente?'':'<p><button class="pri cheio" data-ciente>Li e estou ciente desta escala</button></p>';
  if(modoColab==='mes'){
   const mes=cicloDe(diaColab),doMes=dias.filter(d=>cicloDe(d)===mes),meses=[...new Set(dias.map(cicloDe))],k=meses.indexOf(mes),fimDoMes=add(noCorte(mes,p.corte||1,1),-1);
   const linhas=[...p.pessoas].sort((a,b)=>(b.id===eu)-(a.id===eu)||'MITN'.indexOf(a.g)-'MITN'.indexOf(b.g)).filter(x=>doMes.some(d=>p.dias[d][x.id]));
   const x_g=Object.fromEntries(linhas.map(x=>[x.id,x.g]));
   const principal=Object.fromEntries(linhas.map(x=>{const n={};for(const d of doMes){const v=p.dias[d][x.id];if(v?.includes(':'))n[v]=(n[v]||0)+1}return[x.id,Object.keys(n).sort((a,b)=>n[b]-n[a])[0]]}));
   const cel=(v,id)=>!v?'<span class="mut">–</span>':v.includes(':')?`<span class="chip ${x_g[id]}" title="${v}">${v===principal[id]?'&nbsp;':v.slice(0,2)+'h'}</span>`:`<span class="chip ${v==='FE'?'FE':'X'}">${esc(v)}</span>`;
-  $('#app').innerHTML=`<div class="card"><div class="row months"><button data-mes="${meses[k-1]||''}" ${k<=0?'disabled':''} aria-label="Mês anterior">‹</button><b>${br(mes)} a ${br(fimDoMes)}/${fimDoMes.slice(0,4)}</b><button data-mes="${meses[k+1]||''}" ${k>=meses.length-1?'disabled':''} aria-label="Próximo mês">›</button></div>
+  $('#app').innerHTML=`${pedido}<div class="card"><div class="row months"><button data-mes="${meses[k-1]||''}" ${k<=0?'disabled':''} aria-label="Mês anterior">‹</button><b>${br(mes)} a ${br(fimDoMes)}/${fimDoMes.slice(0,4)}</b><button data-mes="${meses[k+1]||''}" ${k>=meses.length-1?'disabled':''} aria-label="Próximo mês">›</button></div>
   <div class="scroll"><table><tr><th class="n">Nome</th>${head(doMes)}</tr>${linhas.map(x=>`<tr class="${x.id===eu?'eu':''}"><td class="n">${x.id===eu?'<span class="tag">Você</span><br>':''}${esc(x.nome)}</td>${doMes.map(d=>`<td class="${dow(d)===0?'eow':''}">${cel(p.dias[d][x.id],x.id)}</td>`).join('')}</tr>`).join('')}</table></div>
   <p class="mut">Casa colorida em branco = horário principal da pessoa; número = outra hora de entrada. Seu dia de folga aparece marcado; dos colegas aparece só quem trabalha.</p>${rodape}</div>`;
   return;
  }
  const linha=p.dias[diaColab],trabalham=p.pessoas.filter(x=>linha[x.id]?.includes(':')).sort((a,b)=>linha[a.id].localeCompare(linha[b.id])||a.nome.localeCompare(b.nome));
  const proximos=dias.slice(i+1,i+8);
- $('#app').innerHTML=`<div class="row months"><button data-dia="${dias[i-1]||''}" ${i<=0?'disabled':''} aria-label="Dia anterior">‹</button><b>${rotulo(diaColab)}</b><button data-dia="${dias[i+1]||''}" ${i>=dias.length-1?'disabled':''} aria-label="Próximo dia">›</button></div>
+ $('#app').innerHTML=`${pedido}<div class="row months"><button data-dia="${dias[i-1]||''}" ${i<=0?'disabled':''} aria-label="Dia anterior">‹</button><b>${rotulo(diaColab)}</b><button data-dia="${dias[i+1]||''}" ${i>=dias.length-1?'disabled':''} aria-label="Próximo dia">›</button></div>
  ${diaColab!==hoje?`<p class="mut">${dias.includes(hoje)?'<button data-dia="'+hoje+'">Voltar para hoje</button>':'A escala liberada não tem o dia de hoje.'}</p>`:''}
  <div class="card voce"><span class="tag">Você</span> <b>${esc(nome)}</b><div class="hora">${esc(meu(linha[eu]))}</div>${proximos.length?`<p class="mut">Seus próximos dias</p>${proximos.map(d=>`<div class="linha"><span>${WD[dow(d)]} ${br(d)}</span><b>${esc(meu(p.dias[d][eu]))}</b></div>`).join('')}`:''}</div>
  <div class="card"><h2>Quem trabalha ${diaColab===hoje?'hoje':'neste dia'} · ${trabalham.length}</h2>${trabalham.map(x=>`<div class="linha ${x.id===eu?'eu':''}"><span>${esc(x.nome)} ${x.id===eu?'<span class="tag">Você</span>':''}</span><span>${esc(meu(linha[x.id]))}</span></div>`).join('')||'<p class="mut">Ninguém escalado.</p>'}</div>${rodape}`;
@@ -143,12 +145,12 @@ function telaColaborador(){
 /* ---------- guia de primeiro acesso ---------- */
 const GUIA={
  coord:[
-  ['Sua equipe','Comece importando uma escala pronta ou cadastrando cada funcionário com o turno e o horário. A primeira escala é montada sozinha.'],
-  ['O mês e as regras','Em <b>Regras</b>, escolha de que dia a que dia vai o mês da sua empresa (ex.: do dia 16 ao dia 15), as folgas, o descanso e o mínimo por turno.'],
-  ['Ajuste à vontade','Em <b>Escala</b>, toque num nome para mudar o turno ou o horário do dia, dar folga ou trocar duas pessoas. Em <b>Equipe</b> › <b>Editar</b> muda o turno de sempre.'],
-  ['Folga, falta, atestado','Toque no dia da pessoa ou use <b>Marcar folga, férias ou atestado</b>, de um dia até outro. Se o turno ficar com gente de menos, a escala sugere quem pode cobrir.'],
-  ['Libere para a equipe','No fim da aba <b>Escala</b>, preencha quem fez e quem libera e toque em <b>Liberar para a equipe</b>. Mudou algo? Libere de novo.'],
-  ['Crie os acessos','Em <b>Equipe</b>, toque em <b>Criar acesso</b> e mande o link, o usuário e a senha pelo WhatsApp. Esqueceram a senha? <b>Redefinir senha</b> no mesmo lugar.']],
+  ['1. Monte a equipe','Importe uma escala pronta ou cadastre cada pessoa. Depois, em <b>Equipe</b> › <b>Editar</b>, preencha cargo, setor, matrícula, intervalo e horários.'],
+  ['2. Defina as regras','Em <b>Mais</b> › <b>Regras</b>, escolha o mês da empresa, o descanso e o mínimo por turno. Confira o acordo da categoria.'],
+  ['3. Ajuste a escala','Em <b>Escala</b>, toque num dia para trocar horário, dar folga, atestado ou férias. Se faltar gente, o app sugere quem cobre.'],
+  ['4. Confira os alertas','Em <b>Mais</b> › <b>Alertas</b>, resolva o que estiver em vermelho antes de liberar.'],
+  ['5. Libere e avise','No fim da <b>Escala</b>, toque em <b>Liberar para a equipe</b>. Em <b>Equipe</b>, crie o acesso de cada um e mande pelo WhatsApp.'],
+  ['6. Acompanhe','<b>Hoje</b> mostra quem trabalha agora. <b>Relatórios</b> mostra horas, folgas, domingos, quem já deu ciência e o histórico.']],
  colab:[
   ['Você','O primeiro cartão mostra o seu horário do dia e os seus próximos dias.'],
   ['Quem trabalha','Role para baixo para ver quem trabalha no mesmo dia. As setas no alto trocam o dia.'],
@@ -192,6 +194,7 @@ document.addEventListener('click',ev=>{
  else if(x.dia){diaColab=x.dia;telaColaborador()}
  else if(x.mes){const h=hojeLocal();diaColab=cicloDe(h)===x.mes&&visao.escala.dias[h]?h:Object.keys(visao.escala.dias).sort().find(d=>cicloDe(d)===x.mes);telaColaborador()}
  else if('atualizar'in x)abrirColaborador();
+ else if('ciente'in x)colab('/escala-api/ciente',{metodo:'POST'}).then(abrirColaborador).catch(e=>aviso(e.message));
 });
 async function sair(){
  if(MODO==='coord'){clearTimeout(espera);await enviar();if((pendente||enviando)&&!confirm('Há alterações que ainda não foram salvas. Sair mesmo assim?'))return;

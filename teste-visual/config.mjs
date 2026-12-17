@@ -18,7 +18,7 @@ async function importarEquipe(p, dias, nomes = EQUIPE) {
   await p.fill("#csv", csvDe(dias, nomes));
   await p.locator('[data-act="read"]').click();
   await p.locator('[data-act="use"]').click();
-  await p.locator('nav [data-tab="Escala"]').waitFor();
+  await p.locator('nav [data-tab="Escala"]').waitFor({ state: "attached" });
 }
 const mesPassado = () => { const h = new Date(); return diasSeguidos(new Date(Date.UTC(h.getFullYear(), h.getMonth() - 1, 1)), new Date(Date.UTC(h.getFullYear(), h.getMonth(), 0))); };
 async function escalaComoCoordenador(p, comGuia, vazia) {
@@ -586,7 +586,7 @@ export default {
       await p.locator('[data-month="1"]').click();
       if (!/^16\/01 a 15\/02\//.test(await titulo())) throw new Error("mês seguinte errado: " + (await titulo()));
       await p.locator('[data-now]').click();
-      await p.locator('nav [data-tab="Regras"]').click();
+      await p.locator('nav [data-tab="Mais"]').click(); await p.locator('#app [data-tab="Regras"]').click();
       await p.selectOption("[data-corte]", "21");
       await p.locator('#dlg button.pri').click();
       await p.locator('nav [data-tab="Escala"]').click();
@@ -636,7 +636,7 @@ export default {
       await p.locator('[data-act="criar"]').click();
       await p.locator('nav [data-tab="Equipe"]').click();
       // Ana ganha um segundo horário (tarde); a saída é calculada sozinha
-      await p.locator("[data-edit]").first().click();
+      await p.locator("details.gente summary").first().click(); await p.locator("[data-edit]").first().click();
       await p.fill("#dlg [name=t0]", "08:00"); await p.selectOption("#dlg [name=g1]", "T");
       if ((await p.locator("#dlg [name=f0]").inputValue()) !== "17:24") throw new Error("a saída de 08:00 deveria ser 17:24 (42h em 5x2)");
       await p.locator("#dlg button.pri").click();
@@ -706,6 +706,7 @@ export default {
       if (!(await p.getByText("Duas escalas juntas").isVisible())) throw new Error("as duas deveriam juntar");
       await p.locator('[data-act="use"]').click();
       if (!(await p.getByText("Também carreguei").isVisible())) throw new Error("a próxima deveria vir junto");
+      await p.locator("[data-painel=\"opcoes\"]").click();
       await p.locator('[data-act="excluir"]').click();
       await p.locator("#dlg button.pri").click();
       if (!(await p.getByText("Escala excluída").isVisible())) throw new Error("deveria ficar vazia");
@@ -727,7 +728,8 @@ export default {
     ["escala-saida-da-pessoa", "escala/", async (p) => {
       await escalaComoCoordenador(p);
       await p.locator('[data-tab="Equipe"]').first().click();
-      await p.locator("#app [data-edit]").first().click();
+      await p.locator("details.gente summary").nth(1).click();
+      await p.locator("details.gente[open] [data-edit]").click();
       await p.locator("#dlg [name=f0]").fill("14:00");
       if (!(await p.getByText("Saída ajustada por você").isVisible())) throw new Error("a saída da pessoa não foi marcada como ajustada");
     }],
@@ -774,13 +776,13 @@ export default {
       const alvo = await p.locator(".alvo").boundingBox(), caixa = await tour.boundingBox();
       if (alvo.y + alvo.height > caixa.y) throw new Error("o tour cobre o botão destacado");
       await tour.getByRole("button", { name: "Feito ✓" }).click();
-      await p.locator("#from.alvo").waitFor();
+      await p.locator("#acoes.alvo").waitFor();
       if ((await tour.locator(".passos .ok").count()) !== 3) throw new Error("deveriam ser 3 passos marcados");
       await p.screenshot({ path: "/tmp/tour.png" });
       await tour.getByRole("button", { name: "Concluir ✓" }).click();
       if (await tour.count()) throw new Error("o tour deveria fechar");
-      await p.locator('nav [data-tab="Equipe"]').click();
-      await p.getByRole("button", { name: "Fazer o tour de configuração" }).click();
+      await p.locator('nav [data-tab="Mais"]').click();
+      await p.locator('#app [data-act="tour"]').click();
       await p.locator("#tour").waitFor();
       await p.screenshot({ path: "/tmp/tour2.png" });
     }],
@@ -789,7 +791,7 @@ export default {
       await p.locator('[data-view="grade"]').click();
       // tira o domingo de folga de uma pessoa para ter o que corrigir
       await p.evaluate(() => { for (const d of Object.keys(S.plan.p1)) if (dow(d) === 0) S.plan.p1[d] = { c: "W" }; render(); });
-      await p.locator('nav [data-tab="Alertas"]').click();
+      await p.locator('nav [data-tab="Mais"]').click(); await p.locator('#app [data-tab="Alertas"]').click();
       const antes = await p.evaluate(() => JSON.stringify(S.plan));
       await p.locator('[data-act="sugerir"]').click();
       await p.locator("#sugestoes").waitFor();
@@ -807,9 +809,9 @@ export default {
     ["escala-acesso-do-colaborador", "escala/", async (p) => {
       await escalaComoCoordenador(p);
       await p.route("**/escala-api/acessos", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ login: "bruno", senha: "k7m2qd" }) }));
-      await p.locator('nav [data-tab="Equipe"]').click();
-      await p.locator("[data-access]").nth(1).click();
-      await p.getByText("Senha provisória").first().waitFor();
+      await p.locator('nav [data-tab="Equipe"]').click(); await p.locator("details.gente summary").nth(1).click();
+      await p.locator("details.gente[open] [data-access]").click();
+      await p.locator("#dlg").getByText("Senha provisória").first().waitFor();
       if (!(await p.locator('#dlg a[href^="https://wa.me/"]').isVisible()) || !(await p.locator("#b-copiar").isVisible())) throw new Error("falta mandar o acesso para a pessoa");
     }],
     ["escala-imprimir", "escala/", async (p) => {
@@ -966,9 +968,10 @@ export default {
       if (s1.length !== 16 || s1 === s2) throw new Error("a senha deveria ter 16 caracteres e mudar a cada geração");
       await ESPERA(p);
     }],
-    ...["Escala", "Equipe", "Regras", "Importar", "Alertas"].map((aba) => [`escala-${aba.toLowerCase()}`, "escala/", async (p) => {
+    ...["Hoje", "Escala", "Equipe", "Relatórios", "Mais", "Regras", "Importar", "Alertas"].map((aba) => [`escala-${aba.toLowerCase()}`, "escala/", async (p) => {
       await escalaComoCoordenador(p);
-      await p.locator(`nav [data-tab="${aba}"]`).click();
+      if (["Regras", "Importar", "Alertas"].includes(aba)) { await p.locator('nav [data-tab="Mais"]').click(); await p.locator(`#app [data-tab="${aba}"]`).click(); }
+      else await p.locator(`nav [data-tab="${aba}"]`).click();
       if (aba === "Importar") { await p.locator('[data-act="read"]').click(); await p.locator('[data-act="use"]').waitFor(); }
       await ESPERA(p);
     }]),

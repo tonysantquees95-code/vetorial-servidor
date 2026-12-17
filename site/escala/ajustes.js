@@ -121,13 +121,13 @@ const OPCOES_DE_DOMINGO={mes:'1 por mês',alt:'Domingo sim, domingo não'};
 const campoDeDomingo=e=>`<label>Domingo de folga<select name="dom">${opts(OPCOES_DE_DOMINGO,e?domingoDe(e):'mes')}</select></label>`;
 function vDomingos(){
  const gente=sorted().filter(e=>!e.end);if(!gente.length)return'';
- return`<div class="card" id="domingos"><h2>Domingo de folga</h2><p class="mut">Escolha o de cada pessoa. Depois toque em Gerar de novo, na aba Escala.</p>
+ return`<div class="card" id="domingos"><h2>Domingo de folga</h2><p class="mut">Escolha o de cada pessoa. Depois, na aba Escala, toque em Opções e Gerar de novo.</p>
  <div class="list">${gente.map(e=>`<div><span><b>${esc(e.name)}</b><br><span class="mut">${resumoDeDomingo(e)}</span></span><span class="escolha" role="group" aria-label="Domingo de ${esc(e.name)}">${Object.entries(OPCOES_DE_DOMINGO).map(([v,t])=>`<button data-dom="${e.id}|${v}" aria-pressed="${domingoDe(e)===v}">${t}</button>`).join('')}</span></div>`).join('')}</div>
  <details><summary>Por quê?</summary><p class="mut">Em geral, a convenção coletiva garante pelo menos 1 domingo por mês. Para mulheres, a CLT (art. 386) prevê revezamento a cada 15 dias, ou seja, domingo sim, domingo não. Confira a convenção da sua categoria com o RH.</p></details></div>`;
 }
 function mudarDomingo(id,v){
  const e=S.emps.find(x=>x.id===id);if(!e||domingoDe(e)===v)return;
- e.dom=v;mudou();msg=`O domingo de ${e.name} mudou. Toque em Gerar de novo para aplicar.`;render();
+ e.dom=v;mudou();msg=`O domingo de ${e.name} mudou. Na Escala, toque em Opções e Gerar de novo para aplicar.`;render();
 }
 
 /* quem voltou de uma ausência recebe as folgas das semanas devolvidas, nos dias com mais gente */
@@ -213,13 +213,13 @@ function personForm(id){
 }
 function editarPessoa(id){
  const e=S.emps.find(x=>x.id===id);
- modal(`<h2>Editar ${esc(e.name)}</h2><div class="row"><label>Nome<input name="name" required maxlength="40" value="${esc(e.name)}"></label></div>${camposDeHorarios(hsDe(e))}<div class="row">${campoDeDomingo(e)}</div><p class="mut">A escala só usa estes horários. A saída é calculada sozinha, mas você pode mudar. Ajustes feitos em um dia específico continuam.</p>`,f=>{
+ modal(`<h2>Editar ${esc(e.name)}</h2><div class="row"><label>Nome<input name="name" required maxlength="40" value="${esc(e.name)}"></label></div>${camposDeRH(e)}${camposDeHorarios(hsDe(e))}<div class="row">${campoDeDomingo(e)}</div><p class="mut">A escala só usa estes horários. A saída é calculada sozinha, mas você pode mudar. Ajustes feitos em um dia específico continuam.</p>`,f=>{
   const name=f.get('name').trim(),hs=lerHorarios(f);
   if(!name||nomeRepetido(name,id)){alertBox('Já existe alguém com esse nome. Use nome e sobrenome.');return false}
   if(name!==e.name&&S.hist[e.name]){S.hist[name]=S.hist[e.name];delete S.hist[e.name]}
   for(const m of[S,...Object.values(S.months)])for(const c of Object.values(m.plan[id]||{}))if(!c.man)delete c.s;
   const dom=f.get('dom'),mudouDom=dom!==domingoDe(e);
-  Object.assign(e,{name,hs,g:hs[0].g,dom});
+  Object.assign(e,{name,hs,g:hs[0].g,dom},lerRH(f));registrar('Cadastro de '+name+' atualizado');
   mudou();cover(S.plan,P0);csv=null;save();if(mudouDom)msg=`O domingo de ${name} mudou. Toque em Gerar de novo para aplicar.`;render()});
  ligarHorarios($('#dlg form'));
 }
@@ -237,7 +237,7 @@ function ausencia(){
   if(!ids.length){alertBox('Escolha pelo menos uma pessoa.');return false}
   if(ate<de){alertBox('A data final vem antes da inicial.');return false}
   if(ate>add(de,120)){alertBox('Marque no máximo 120 dias de uma vez.');return false}
-  const faltas=marcar(ids,cod,de,ate,f.get('m').trim());
+  const faltas=marcar(ids,cod,de,ate,f.get('m').trim());registrarMarca(ids,cod,de,ate);
   setTimeout(()=>depoisDeMarcar(ids,faltas),0)});
  const f=$('#dlg form');
  f.addEventListener('change',ev=>{if(ev.target.name==='c'||ev.target.name==='de'){const de=f.elements.de.value;if(de)f.elements.ate.value=fimSugerido(new FormData(f).get('c'),de)}});
@@ -276,13 +276,13 @@ function cellModal(id,d){
    const leva=(quem,dono,y)=>{const man=m||'trocou com '+dono.name;if(isOff(y))return{c:y.c,man};
     const g=turnoDe(dono,y),[t,du]=horario(dono,y),fixa=y.f||saidaFixa(dono,g,t);
     return casa(quem,'W',g,t,fixa?0:y.x,man,fixa?fm(hm(t)+du):'')};
-   recortar(id,d,d);recortar(com,d,d);S.plan[id][d]=leva(e,o,b);S.plan[com][d]=leva(o,e,a);mudou();render();return}
+   registrar(`Troca em ${br(d)}: ${e.name} e ${o.name}`);recortar(id,d,d);recortar(com,d,d);S.plan[id][d]=leva(e,o,b);S.plan[com][d]=leva(o,e,a);mudou();render();return}
   if(cod!=='W'){const ate=f.get('ate')>d?f.get('ate'):d;
    if(ate>add(d,120)){alertBox('Marque no máximo 120 dias de uma vez.');return false}
-   const faltas=marcar([id],cod,d,ate,m);setTimeout(()=>depoisDeMarcar([id],faltas),0);return}
+   const faltas=marcar([id],cod,d,ate,m);registrarMarca([id],cod,d,ate);setTimeout(()=>depoisDeMarcar([id],faltas),0);return}
   const[g2,t2]=f.get('hh')==='outro'?[f.get('g'),f.get('de')||entrada(e,f.get('g'))]:f.get('hh').split('|');
   const x=+f.get('x'),fim=f.get('fim'),digitada=manual&&fim&&fim!==t2&&fim!==fm(hm(t2)+duracaoDe(e,g2,t2,x));
-  recortar(id,d,d);S.plan[id][d]=casa(e,'W',g2,t2,digitada?0:x,m||'ajuste',digitada?fim:'');mudou();render()});
+  registrar(`Ajuste de ${e.name} em ${br(d)}`);recortar(id,d,d);S.plan[id][d]=casa(e,'W',g2,t2,digitada?0:x,m||'ajuste',digitada?fim:'');mudou();render()});
  const f=$('#dlg form');
  let manual=!!c.f;
  const ver=()=>{
