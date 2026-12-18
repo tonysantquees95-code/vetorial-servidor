@@ -8,7 +8,7 @@ export const VORTEX_BAIXAR = "https://github.com/tonysantquees95-code/royalhub/r
 export const VINDEX_BAIXAR = "https://github.com/tonysantquees95-code/vlop-clean/releases/latest/download";
 
 export function ehAtalho(caminho) {
-  return /^\/(venus|vindex|vortex)(\/(android|windows|web))?$|^\/venus\/mac$|^\/paineldev(\/(android|windows))?$|^\/(voxix|velox|vyntem)(\/(android|windows))?$|^\/(drive|vspace|vetogoshi|aetheris)(\/android)?$|^\/vexperyon\/(android|windows)$|^\/brazzuca\/android$|^\/vindex\/linux$|^\/deepnux(\/(windows|linux))?$|^\/vibemusic(\/(linux|appimage|rpm))?$|^\/marvin(\/(android|windows|linux))?$|^\/one$/i.test(caminho.toLowerCase());
+  return /^\/(venus|vindex|vortex)(\/(android|windows|web))?$|^\/venus\/mac$|^\/paineldev(\/(android|windows))?$|^\/(voxix|velox|vyntem)(\/(android|windows))?$|^\/(drive|vspace|vetogoshi|aetheris)(\/android)?$|^\/vexperyon\/(android|windows)$|^\/brazzuca\/android$|^\/vindex\/linux$|^\/deepnux(\/(windows|linux))?$|^\/vibemusic(\/(linux|appimage|rpm))?$|^\/marvin(\/(android|windows|linux))?$|^\/mudanux(\/(windows|portatil|linux|rpm|appimage))?$|^\/one$/i.test(caminho.toLowerCase());
 }
 
 const pagina = (origem) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mayvis AI · Vetorial Tech</title>
@@ -39,6 +39,7 @@ const APPS_COM_PAGINA = {
   aetheris: { nome: "Aetheris", frase: "RPG 3D de exploração e captura de criaturas. Em testes. Baixe o app:", cor: "#1f9e94", botoes: [["android", "Baixar para Android"]] },
   vetogoshi: { nome: "Vetogoshi", frase: "Seu bichinho virtual com minijogos. Baixe o app:", cor: "#e879f9", botoes: [["android", "Baixar para Android"]] },
   marvin: { nome: "Marvin", frase: "Seu mordomo pessoal da Vetorial Tech, por voz ou texto. Baixe o app:", cor: "#e8b44a", botoes: [["android", "Baixar para Android"], ["windows", "Baixar para Windows"], ["linux", "Baixar para Linux (.deb)"]] },
+  mudanux: { nome: "Mudanux", frase: "Leve seus arquivos e favoritos do Windows para o Linux, grátis. No Windows, baixe para fazer a mudança; no Linux, para trazer tudo:", cor: "#3ddc97", botoes: [["windows", "Baixar para Windows"], ["portatil", "Windows sem instalar (portátil)"], ["linux", "Baixar para Linux (.deb)"], ["rpm", "Baixar para Fedora e openSUSE (.rpm)"], ["appimage", "Baixar AppImage (qualquer Linux)"]] },
   drive: { nome: "Vetorial Drive", frase: "Seus arquivos na nuvem da Vetorial Tech. Baixe o app:", cor: "#7c3aed", botoes: [["android", "Baixar para Android"]] },
 };
 const paginaDoApp = (origem, id) => {
@@ -58,6 +59,8 @@ export function responderAtalho(url, caminho) {
   if (c === "/deepnux/windows" || c === "/deepnux/linux") return Response.redirect(`${origem}/atualizacao?app=vynx-${c.slice(9)}&baixar=1`, 302);
   if (c === "/vibemusic/linux" || c === "/vibemusic/appimage" || c === "/vibemusic/rpm") return Response.redirect(`${origem}/atualizacao?app=vibemusic-${c.slice(11)}&baixar=1`, 302);
   if (c === "/marvin/android" || c === "/marvin/windows" || c === "/marvin/linux") return Response.redirect(`${origem}/atualizacao?app=marvin-${c.slice(8)}&baixar=1`, 302);
+  const mx = /^\/mudanux\/(windows|portatil|linux|rpm|appimage)$/.exec(c);
+  if (mx) return Response.redirect(`${origem}/atualizacao?app=mudanux-${mx[1]}&baixar=1`, 302);
   if (c === "/vortex/android") return Response.redirect(`${VORTEX_BAIXAR}/Vortex.apk`, 302);
   if (c === "/vortex/windows") return Response.redirect(`${VORTEX_BAIXAR}/VortexSetup.exe`, 302);
   if (c === "/vortex" || c === "/vortex/web") return new Response(paginaVortex(origem), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
@@ -65,7 +68,7 @@ export function responderAtalho(url, caminho) {
   if (c === "/voxix" || c === "/voxix/android" || c === "/voxix/windows") return Response.redirect(`${origem}/voxix.html`, 302); // ainda não liberado: vai para a página "em breve"
   const m = /^\/(voxix|velox|vyntem|drive|vspace|vetogoshi|aetheris|brazzuca|vexperyon|paineldev)\/(android|windows)$/.exec(c);
   if (m) return Response.redirect(`${origem}/atualizacao?app=${m[1] === "drive" ? "drive" : m[1]}-${m[2]}&baixar=1`, 302);
-  if (c === "/voxix" || c === "/velox" || c === "/vyntem" || c === "/drive" || c === "/vspace" || c === "/vetogoshi" || c === "/aetheris" || c === "/deepnux" || c === "/vibemusic" || c === "/marvin") return new Response(paginaDoApp(origem, c.slice(1)), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
+  if (c === "/voxix" || c === "/velox" || c === "/vyntem" || c === "/drive" || c === "/vspace" || c === "/vetogoshi" || c === "/aetheris" || c === "/deepnux" || c === "/vibemusic" || c === "/marvin" || c === "/mudanux") return new Response(paginaDoApp(origem, c.slice(1)), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
   if (c === "/one") return Response.redirect(VETORIAL_ONE, 302); // app web (PWA): não tem instalador, abre no navegador
   if (c === "/venus/web") return Response.redirect(`${origem}/app/`, 302);
   if (c === "/paineldev") return Response.redirect(PAINEL_DEV, 302);

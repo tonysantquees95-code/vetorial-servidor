@@ -20,6 +20,8 @@ export const REPO_DO_BRAZZUCA = "tonysantquees95-code/brazzuca";
 export const REPO_DO_PAINEL = "tonysantquees95-code/vetorial-dev-center";
 // Marvin (mordomo da suíte): repositório privado, tags android-1.N (Marvin.apk) e pc-1.N (Marvin.deb, MarvinSetup.exe); o link sai assinado pelo token do servidor.
 export const REPO_DO_MARVIN = "tonysantquees95-code/marvin";
+// Mudanux (mudança do Windows para o Linux, grátis): repositório privado, tags 1.N com Mudanux.deb, .rpm, .AppImage e MudanuxSetup.exe; link assinado pelo token do servidor.
+export const REPO_DO_MUDANUX = "tonysantquees95-code/mudanux";
 
 /** VibeMusic Hub publica em semver (v0.1.2, v0.2.0); o cadastro antigo esperava v1.N.
  *  O "numero" continua um inteiro comparável: semver vira maior*1e6 + menor*1e3 + correção
@@ -65,6 +67,11 @@ const APPS = {
   // Marvin no computador: a mesma release pc-1.N traz o .deb (Linux) e o instalador do Windows.
   "marvin-linux": { repo: REPO_DO_MARVIN, tag: /^pc-1\.(\d+)$/, arquivo: (n) => /^Marvin\.deb$/i.test(n) },
   "marvin-windows": { repo: REPO_DO_MARVIN, tag: /^pc-1\.(\d+)$/, arquivo: (n) => /^MarvinSetup\.exe$/i.test(n) },
+  "mudanux-windows": { repo: REPO_DO_MUDANUX, tag: /^1\.(\d+)$/, arquivo: (n) => /^MudanuxSetup\.exe$/i.test(n) },
+  "mudanux-portatil": { repo: REPO_DO_MUDANUX, tag: /^1\.(\d+)$/, arquivo: (n) => /^MudanuxPortatil\.exe$/i.test(n) },
+  "mudanux-linux": { repo: REPO_DO_MUDANUX, tag: /^1\.(\d+)$/, arquivo: (n) => /^Mudanux\.deb$/i.test(n) },
+  "mudanux-rpm": { repo: REPO_DO_MUDANUX, tag: /^1\.(\d+)$/, arquivo: (n) => /^Mudanux\.rpm$/i.test(n) },
+  "mudanux-appimage": { repo: REPO_DO_MUDANUX, tag: /^1\.(\d+)$/, arquivo: (n) => /^Mudanux\.AppImage$/i.test(n) },
   "velox-windows": { repo: REPO_DO_VELOX, tag: /^windows-1\.(\d+)$/, arquivo: (n) => /^Velox-Instalador-.*\.exe$/i.test(n), publico: true },
 };
 

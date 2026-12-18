@@ -18,7 +18,7 @@ import { tratarOrbit, ErroOrbit } from "../one/orbit.js";
 const CORS = {};
 const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...CORS } });
 /** O que a conta sem plano pode sincronizar: os apps gratuitos. */
-const SYNC_GRATIS = new Set(["velox", "velox-tema", "velox-senhas", "marvin-modos", "marvin-memoria"]); // marvin-modos: os modos do Marvin (gamer, dev, ao vivo); marvin-memoria: como chamar a pessoa, a cidade e o que ela pediu para guardar
+const SYNC_GRATIS = new Set(["velox", "velox-tema", "velox-senhas", "marvin-modos", "marvin-memoria", "mudanux"]); // marvin-modos: os modos do Marvin (gamer, dev, ao vivo); marvin-memoria: como chamar a pessoa, a cidade e o que ela pediu para guardar; mudanux: a lista de equivalentes do Mudanux (app grátis)
 export const ehRotaDoId = (c) => c === "/id" || c.startsWith("/id/");
 
 async function corpo(req) {
