@@ -536,7 +536,7 @@ export default {
     ["cabecalho-igual", "enterprises.html", async (p) => {
       const base = new URL(p.url()).origin; // o cabeçalho e o menu de baixo são os MESMOS em toda página (o Toni reclamou que o layout mudava ao entrar num app)
       const ref = {};
-      for (const pg of ["index.html", "mayvis-ai.html", "suite.html", "enterprises.html", "gaming.html", "gratis.html", "vyntenial.html", "vlop-clean.html", "15-browser.html", "royalhub.html", "voxix.html", "quem-somos.html"]) {
+      for (const pg of ["index.html", "mayvis-ai.html", "suite.html", "enterprises.html", "gaming.html", "gratis.html", "vyntenial.html", "vlop-clean.html", "15-browser.html", "royalhub.html", "voxix.html", "mudanux.html", "quem-somos.html"]) {
         await p.goto("about:blank"); await p.goto(`${base}/${pg}`);
         const f = await p.evaluate(() => ({
           menus: [...document.querySelectorAll(".topo nav > details > summary")].map((e) => e.textContent.trim()).join("|"),
