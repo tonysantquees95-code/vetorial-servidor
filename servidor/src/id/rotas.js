@@ -145,7 +145,11 @@ async function tratarIdInterno(req, env, url, caminho) {
     const acoes = await tratarAcoes(env, { caminho, url, metodo: req.method, ctx, lerCorpo: () => corpo(req) });
     if (acoes) return json(acoes, req.method === "POST" ? 201 : 200);
     // Orbit do Vetorial One: aparelhos ligados e envios entre eles. Ver src/one/orbit.js.
-    const orbit = await tratarOrbit(env, { caminho, metodo: req.method, ctx, lerCorpo: () => corpo(req) });
+    const orbit = await tratarOrbit(env, {
+      caminho, metodo: req.method, ctx, lerCorpo: () => corpo(req),
+      lerBytes: async () => new Uint8Array(await req.arrayBuffer()), tamanho: Number(req.headers.get("content-length") || 0),
+    });
+    if (orbit instanceof Response) return orbit; // partes de arquivo da ponte (bytes cifrados)
     if (orbit) return json(orbit);
     if (caminho === "/id/eu" && req.method === "GET") return json({ id: ctx.usuario.id, email: ctx.usuario.email, nome: ctx.usuario.nome, loja: ctx.usuario.loja });
     if (caminho === "/id/renovar" && req.method === "POST") return json({ ...(await renovarToken(env, ctx)), licenca: await licenca(env, ctx.usuario, origem, false, undefined, undefined, ctx.dispositivo) });

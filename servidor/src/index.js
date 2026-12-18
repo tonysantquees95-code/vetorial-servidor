@@ -46,6 +46,7 @@ import { ehRotaIcone, tratarIcone } from "./icone.js";
 import { ehRotaVortex, tratarVortex } from "./vortex/saves.js";
 import { ehRotaDrive, tratarDrive, limparDrive } from "./drive/drive.js";
 import { ehRotaEntrada, tratarEntrada, limparEntrada } from "./entrada/entrada.js";
+import { limparPonte } from "./one/ponte.js";
 import { ehRotaCi, tratarCi } from "./ci/assinatura.js";
 import { ehRotaVexperyon, tratarVexperyon } from "./vexperyon/resultados.js";
 import { ehRotaFinancas, tratarFinancas } from "./financas/ia.js";
@@ -179,6 +180,7 @@ export default {
     await limpezaDeSessoes(env);
     await limparTrafego(env);
     try { await limparEntrada(env); } catch (e) { console.error("entrada limpeza", e); }
+    try { await limparPonte(env); } catch (e) { console.error("ponte limpeza", e); }
     try { await limparDrive(env); } catch (e) { console.error("drive limpeza", e); }
     try { await apagarProjetosVencidos(env); } catch (e) { console.error("criador limpeza", e); }
     try { await limparAgenda(env); } catch (e) { console.error("agenda limpeza", e); }
