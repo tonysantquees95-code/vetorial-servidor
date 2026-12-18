@@ -20,6 +20,13 @@ html body .topo .ig{display:inline-flex;align-items:center;min-height:44px;backg
 html body .faixa-ig{display:none}
 /* ícone animado de cada app em destaque, como o orbe da Mayvis AI */
 .anim-vyntem img{border-radius:28%!important;animation:vy-brilha 3.2s ease-in-out infinite,vx-flutua 5s ease-in-out infinite}
+/* Mudanux: a luz corre pela seta de uma tela para a outra, como os arquivos na mudança */
+.anim-mudanux svg{border-radius:22%;animation:mx-brilha 3.2s ease-in-out infinite,vl-flutua 5s ease-in-out infinite}
+.anim-mudanux .mx-luz{stroke-dasharray:14 86;stroke-dashoffset:0;opacity:.85;animation:mx-corre 2.6s linear infinite}
+.anim-mudanux .mx-p{animation:mx-pisca 2.6s ease-in-out infinite}.anim-mudanux .p2{animation-delay:.25s}.anim-mudanux .p3{animation-delay:.5s}
+@keyframes mx-brilha{0%,100%{filter:drop-shadow(0 0 6px #3ddc9755) brightness(1)}50%{filter:drop-shadow(0 0 26px #7aa2ffbb) brightness(1.1)}}
+@keyframes mx-corre{to{stroke-dashoffset:-100}}
+@keyframes mx-pisca{0%,100%{opacity:.15}40%{opacity:1}}
 @keyframes vy-brilha{0%,100%{filter:drop-shadow(0 0 6px #22e3c455) brightness(1)}50%{filter:drop-shadow(0 0 26px #22e3c4bb) brightness(1.1)}}
 @media(max-width:860px){html body .hero{padding-top:14px}html body .hero .selo-app{order:-1}html body .hero .anim{--t:150px}html body .hero .anim-vortex,html body .hero .anim-velox{--t:180px}}
 @media(max-width:700px){

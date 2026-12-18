@@ -39,7 +39,7 @@ const APPS_COM_PAGINA = {
   aetheris: { nome: "Aetheris", frase: "RPG 3D de exploração e captura de criaturas. Em testes. Baixe o app:", cor: "#1f9e94", botoes: [["android", "Baixar para Android"]] },
   vetogoshi: { nome: "Vetogoshi", frase: "Seu bichinho virtual com minijogos. Baixe o app:", cor: "#e879f9", botoes: [["android", "Baixar para Android"]] },
   marvin: { nome: "Marvin", frase: "Seu mordomo pessoal da Vetorial Tech, por voz ou texto. Baixe o app:", cor: "#e8b44a", botoes: [["android", "Baixar para Android"], ["windows", "Baixar para Windows"], ["linux", "Baixar para Linux (.deb)"]] },
-  mudanux: { nome: "Mudanux", frase: "Leve seus arquivos e favoritos do Windows para o Linux, grátis. No Windows, baixe para fazer a mudança; no Linux, para trazer tudo:", cor: "#3ddc97", botoes: [["windows", "Baixar para Windows"], ["portatil", "Windows sem instalar (portátil)"], ["linux", "Baixar para Linux (.deb)"], ["rpm", "Baixar para Fedora e openSUSE (.rpm)"], ["appimage", "Baixar AppImage (qualquer Linux)"]] },
+  mudanux: { nome: "Mudanux", frase: "Leve seus arquivos e favoritos do Windows para o Linux, grátis. No Windows, baixe para fazer a mudança; no Linux, para trazer tudo:", cor: "#3ddc97", botoes: [["windows", "Baixar para Windows"], ["portatil", "Windows sem instalar (portátil)"], ["linux", "Baixar para Linux (.deb)"], ["rpm", "Baixar para Fedora e openSUSE (.rpm)"], ["appimage", "Baixar AppImage (qualquer Linux)"]], pagina: "mudanux.html" },
   drive: { nome: "Vetorial Drive", frase: "Seus arquivos na nuvem da Vetorial Tech. Baixe o app:", cor: "#7c3aed", botoes: [["android", "Baixar para Android"]] },
 };
 const paginaDoApp = (origem, id) => {
