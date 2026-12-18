@@ -15,7 +15,8 @@ export const APPS_COM_LIMITE = new Set(["venus", "vindex", "vortex", "vyntem"]);
 // "one" = Vetorial One (ambiente dev): entra com o Vetorial ID sem limite de
 // aparelhos/sessões, sem bloqueio pago e sem começar o teste da Mayvis.
 // "marvin" = Marvin, o mordomo pessoal da suíte (Android, Windows e Linux): sem limite de aparelhos e sem começar o teste.
-const APPS_DE_LOGIN = new Set([...APPS_COM_LIMITE, "velox", "drive", "voxix", "vspace", "vynx", "brazzuca", "one", "marvin"]);
+// "mudanux" = Mudanux, grátis; o login é opcional e só guarda a lista de equivalentes: sem limite e sem teste.
+const APPS_DE_LOGIN = new Set([...APPS_COM_LIMITE, "velox", "drive", "voxix", "vspace", "vynx", "brazzuca", "one", "marvin", "mudanux"]);
 export function appDeLogin(app, dispositivoId = "") {
   // versões antigas do Vlop Clean não diziam o app: o identificador do aparelho começa com "vindex-"
   const a = String(app || (String(dispositivoId).startsWith("vindex-") ? "vindex" : "venus")).trim().toLowerCase();
@@ -295,7 +296,7 @@ export async function listarDispositivos(env, ctx, agora = Date.now()) {
 
 // ------------------------------------------------------------------ sincronização (última escrita vence, com versão)
 export const chaveDeSync = (c) => CHAVES_SYNC.has(c) || /^empresa-[a-f0-9]{6,16}$/.test(String(c)); // "empresa-<loja>": o cadastro de cada loja extra
-export const CHAVES_SYNC = new Set(["tema", "preferencias", "modo", "sessoes", "catalogo", "marketing", "empresa", "ideiaspost", "postagens", "stories", "instagram", "velox", "velox-tema", "velox-senhas", "velox-abas", "voz", "conexoes", "marvin-modos", "marvin-memoria"]);
+export const CHAVES_SYNC = new Set(["tema", "preferencias", "modo", "sessoes", "catalogo", "marketing", "empresa", "ideiaspost", "postagens", "stories", "instagram", "velox", "velox-tema", "velox-senhas", "velox-abas", "voz", "conexoes", "marvin-modos", "marvin-memoria", "mudanux"]);
 const MAX_DOC = 64_000;
 
 export async function lerSync(env, ctx, desde = 0) {
