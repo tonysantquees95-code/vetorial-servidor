@@ -14,7 +14,12 @@ h1{margin:0 0 4px;font-size:22px}p.s{margin:0 0 18px;color:#b9b9d0;font-size:14p
 .abas button{flex:1;border:0;border-radius:9px;padding:9px;background:none;color:#b9b9d0;font-weight:600}
 .abas button[aria-selected=true]{background:#ffffff1c;color:#fff}
 label{display:block;font-size:13px;color:#b9b9d0;margin:12px 0 4px}
-input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #ffffff2a;background:#0008;color:#fff;font-size:16px}
+input{width:100%;min-height:48px;padding:12px 14px;border-radius:12px;border:1px solid #ffffff33;background:#0008;color:#fff;font-size:16px;outline:none}
+input::placeholder{color:#8d8da8}
+input:focus{border-color:#7aa2ff;box-shadow:0 0 0 2px #7aa2ff66}
+.senha-linha{display:flex;gap:8px}.senha-linha input{flex:1;min-width:0}
+.ver-senha{flex:none;min-height:48px;padding:0 12px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff1a;color:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.ver-senha:hover{background:#ffffff26}
 .go{width:100%;margin-top:18px;padding:13px;border:0;border-radius:12px;font-weight:700;font-size:16px;color:#08080F;background:linear-gradient(90deg,#EC6FD6,#7aa2ff)}
 .go:disabled{opacity:.6}#msg{min-height:20px;margin-top:12px;font-size:14px;color:#ff9db0}#msg.ok{color:#8ff0b4}
 .aviso{margin-top:14px;padding:14px;border-radius:14px;background:#ffffff10;border:1px solid #ffffff22;font-size:14px}
@@ -50,8 +55,8 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #ffffff2a
 <div class="abas" id="abas" role="tablist"><button id="tEntrar" role="tab" aria-selected="true">Entrar</button><button id="tCriar" role="tab" aria-selected="false">Criar conta</button></div>
 <form id="f" autocomplete="on">
 <div id="cNome" hidden><label for="nome">Nome da loja ou seu nome</label><input id="nome" autocomplete="organization"></div>
-<label for="email">E-mail</label><input id="email" type="email" required autocomplete="username">
-<label for="senha">Senha</label><input id="senha" type="password" required minlength="8" autocomplete="current-password">
+<label for="email">E-mail</label><input id="email" type="email" required autocomplete="username" inputmode="email" placeholder="voce@exemplo.com">
+<label for="senha">Senha</label><div class="senha-linha"><input id="senha" type="password" required minlength="8" autocomplete="current-password" placeholder="Sua senha do Vetorial ID"><button type="button" class="ver-senha" data-ver="senha" aria-pressed="false">Mostrar</button></div>
 <div id="cRec" hidden><h2 class="rt">Recuperação da conta</h2><p class="s">Sem e-mail por enquanto, a recuperação é por aqui: guarde estas duas coisas, elas servem para trocar a senha se você esquecer.</p>
 <label for="pin">Senha de recuperação (6 números)</label><input id="pin" inputmode="numeric" maxlength="6" autocomplete="off" type="password">
 <label for="pin2">Repita a senha de recuperação</label><input id="pin2" inputmode="numeric" maxlength="6" autocomplete="off" type="password">
@@ -71,19 +76,20 @@ input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #ffffff2a
 <p class="s" style="text-align:center"><a href="#" class="rvolta">Voltar ao login</a></p></div>
 <form id="r2" hidden><h2 class="rt">Digite o código</h2><p class="s" id="rinfo"></p>
 <label for="rc">Código de 6 dígitos</label><input id="rc" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
-<label for="rn">Nova senha</label><input id="rn" type="password" minlength="8" autocomplete="new-password">
+<label for="rn">Nova senha</label><div class="senha-linha"><input id="rn" type="password" minlength="8" autocomplete="new-password" placeholder="Nova senha"><button type="button" class="ver-senha" data-ver="rn" aria-pressed="false">Mostrar</button></div>
 <button class="go" id="rok" type="submit">Trocar a senha</button>
 <p class="s" style="text-align:center"><a href="#" id="routro">Usar outro e-mail</a> · <a href="#" class="rvolta">Voltar ao login</a></p></form>
 <form id="r3" hidden><h2 class="rt" id="r3t"></h2><p class="s" id="r3info"></p>
 <label for="r3v" id="r3l"></label><input id="r3v" autocomplete="off">
-<label for="rn3">Nova senha (mínimo 8 caracteres)</label><input id="rn3" type="password" minlength="8" autocomplete="new-password">
-<label for="rn4">Repita a nova senha</label><input id="rn4" type="password" minlength="8" autocomplete="new-password">
+<label for="rn3">Nova senha (mínimo 8 caracteres)</label><div class="senha-linha"><input id="rn3" type="password" minlength="8" autocomplete="new-password" placeholder="Nova senha"><button type="button" class="ver-senha" data-ver="rn3" aria-pressed="false">Mostrar</button></div>
+<label for="rn4">Repita a nova senha</label><div class="senha-linha"><input id="rn4" type="password" minlength="8" autocomplete="new-password" placeholder="Repita a nova senha"><button type="button" class="ver-senha" data-ver="rn4" aria-pressed="false">Mostrar</button></div>
 <button class="go" type="submit">Trocar a senha</button>
 <p class="s" style="text-align:center"><a href="#" id="r3volta">Escolher outro jeito</a> · <a href="#" class="rvolta">Voltar ao login</a></p></form></section>
 <div class="rod">Até 3 aparelhos vinculados, 2 usando ao mesmo tempo.</div></main>
 <script>
 const CFG=${cfg};
 const $=(i)=>document.getElementById(i);
+document.querySelectorAll("[data-ver]").forEach((b)=>{b.onclick=()=>{const c=$(b.dataset.ver);const mostrar=c.type==="password";c.type=mostrar?"text":"password";b.textContent=mostrar?"Ocultar":"Mostrar";b.setAttribute("aria-pressed",mostrar);};});
 const q=new URLSearchParams(location.search);
 let criar=false,pendente=null;
 function aba(c){criar=c;$("tEntrar").setAttribute("aria-selected",!c);$("tCriar").setAttribute("aria-selected",c);$("cNome").hidden=!c;$("cRec").hidden=!c;$("ok").textContent=c?"Criar conta":"Entrar";$("senha").autocomplete=c?"new-password":"current-password";}
